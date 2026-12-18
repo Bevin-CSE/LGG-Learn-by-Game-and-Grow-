@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LGG - Level 5 Quiz Intro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #0b0e14;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --primary-soft: #a29bfe;
+            --secondary-soft: #81ecec;
+            --accent-purple: #6c5ce7;
+            --text-dark: #2d3436;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- Space Background Animation --- */
+        .space-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+            z-index: -1;
+        }
+
+        .stars {
+            width: 2px; height: 2px;
+            background: white;
+            box-shadow: 400px 200px #FFF, 800px 400px #FFF, 1200px 600px #FFF, 200px 800px #FFF, 1600px 200px #FFF;
+            animation: animStar 100s linear infinite;
+        }
+        
+        @keyframes animStar {
+            from { transform: translateY(0px); }
+            to { transform: translateY(-2000px); }
+        }
+
+        /* --- Layout --- */
+        .quiz-wrapper {
+            width: 90%;
+            max-width: 800px;
+            z-index: 10;
+        }
+
+        .quiz-card {
+            background: var(--card-bg);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            position: relative;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.5s ease;
+        }
+
+        /* --- Intro Screen Style --- */
+        #intro-screen {
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .welcome-icon {
+            font-size: 4rem;
+            color: var(--accent-purple);
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 10px rgba(108, 92, 231, 0.3));
+        }
+
+        .welcome-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            color: var(--text-dark);
+            margin-bottom: 10px;
+            font-weight: 900;
+        }
+
+        .welcome-subtitle {
+            color: #636e72;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        .rules-container {
+            background: #f1f2f6;
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 35px;
+            text-align: left;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .rules-container h4 {
+            margin-bottom: 10px;
+            color: var(--accent-purple);
+            font-family: 'Orbitron';
+            font-size: 0.9rem;
+        }
+
+        .rule-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            color: #2d3436;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, var(--accent-purple), var(--primary-soft));
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-family: 'Orbitron';
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(108, 92, 231, 0.3);
+            transition: 0.3s;
+        }
+
+        .start-btn:hover { transform: translateY(-3px); box-shadow: 0 15px 25px rgba(108, 92, 231, 0.5); }
+
+        .back-home-btn {
+            background: #dfe6e9;
+            color: #2d3436;
+            border: none;
+            padding: 15px 40px;
+            font-family: 'Orbitron';
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .back-home-btn:hover { background: #b2bec3; }
+
+        /* --- Quiz Elements (Hidden by default) --- */
+        #quiz-main-content { display: none; }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 15px;
+        }
+
+        .timer-circle {
+            width: 55px; height: 55px;
+            border-radius: 50%;
+            border: 4px solid var(--primary-soft);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-family: 'Orbitron';
+        }
+
+        .timer-pulse { animation: pulse 1s infinite; color: #ff7675; border-color: #ff7675; }
+
+        .progress-bar-wrap { width: 100%; height: 8px; background: #eee; border-radius: 10px; margin-bottom: 25px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; width: 0%; background: var(--accent-purple); transition: 0.4s; }
+
+        .question-text { font-size: 1.3rem; font-weight: 600; color: var(--text-dark); margin-bottom: 25px; }
+
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        .option-btn {
+            background: #f8f9fa; border: 2px solid #e9ecef; border-radius: 15px;
+            padding: 18px; text-align: left; font-size: 1rem; cursor: pointer;
+            transition: all 0.2s; color: var(--text-dark);
+        }
+
+        .option-btn:hover { border-color: var(--primary-soft); background: #f1f2f6; }
+        .option-btn.correct { background: #55efc4 !important; border-color: #00b894; color: white; }
+        .option-btn.wrong { background: #ff7675 !important; border-color: #d63031; color: white; }
+
+        /* --- Results & Overlays --- */
+        #result-screen { display: none; text-align: center; }
+        .overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); border-radius: 30px;
+            display: none; flex-direction: column; justify-content: center; align-items: center;
+            color: white; z-index: 100;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+
+        @media (max-width: 600px) {
+            .options-grid { grid-template-columns: 1fr; }
+            .welcome-title { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="space-container">
+        <div class="stars"></div>
+    </div>
+
+    <div class="quiz-wrapper">
+        <div class="quiz-card">
+            
+            <!-- INTRO SCREEN -->
+            <div id="intro-screen">
+                <div class="welcome-icon"><i class="fas fa-rocket"></i></div>
+                <h1 class="welcome-title">Welcome to Python Arena</h1>
+                <p class="welcome-subtitle">Level 5: The Ultimate Logic Challenge</p>
+                
+                <div class="rules-container">
+                    <h4><i class="fas fa-info-circle"></i> MISSION BRIEFING:</h4>
+                    <div class="rule-item"><i class="fas fa-check-circle"></i> 20 Questions on Control Structures & Loops</div>
+                    <div class="rule-item"><i class="fas fa-clock"></i> 10 Seconds per question</div>
+                    <div class="rule-item"><i class="fas fa-bolt"></i> Quick responses earn respect!</div>
+                    <div class="rule-item"><i class="fas fa-shield-alt"></i> No negative markings</div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="back-home-btn" onclick="location.href='csc12thgaradehome.html'">BACK</button>
+                    <button class="start-btn" onclick="startQuiz()">START MISSION</button>
+                </div>
+            </div>
+
+            <!-- MAIN QUIZ CONTENT -->
+            <div id="quiz-main-content">
+                <div class="quiz-header">
+                    <div>
+                        <p style="font-size: 0.8rem; color: #636e72; font-weight: bold;">QUESTION</p>
+                        <h3 id="q-count" style="font-family: 'Orbitron'; color: var(--accent-purple);">1 / 20</h3>
+                    </div>
+                    <div>
+                        <p style="font-size: 0.8rem; color: #636e72; font-weight: bold; text-align: center;">SCORE</p>
+                        <h3 id="score-val" style="font-family: 'Orbitron'; color: #00b894; text-align: center;">0</h3>
+                    </div>
+                    <div class="timer-circle" id="timer-box">10</div>
+                </div>
+
+                <div class="progress-bar-wrap">
+                    <div class="progress-bar-fill" id="p-bar"></div>
+                </div>
+
+                <div class="question-text" id="q-text">Loading question...</div>
+                <div class="options-grid" id="options-box"></div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 30px;">
+                    <button onclick="togglePause()" style="border:none; background:#ffeaa7; padding:8px 15px; border-radius:5px; cursor:pointer; font-weight:bold;"><i class="fas fa-pause"></i> PAUSE</button>
+                    <button onclick="location.href='csc12thgaradehome.html'" style="border:none; background:#fab1a0; padding:8px 15px; border-radius:5px; cursor:pointer; font-weight:bold; color:#d63031;"><i class="fas fa-times"></i> EXIT</button>
+                </div>
+            </div>
+
+            <!-- RESULT SCREEN -->
+            <div id="result-screen">
+                <h1 style="font-family: 'Orbitron'; margin-bottom: 10px;">MISSION COMPLETE</h1>
+                <div id="star-rating" style="font-size: 2.5rem; color: #f1c40f; margin: 20px 0;"></div>
+                <div style="font-size: 3rem; font-weight: 800; color: var(--accent-purple);" id="final-score-text">0/20</div>
+                <p id="result-msg" style="margin: 15px 0; font-weight: 600; color: #636e72;"></p>
+                <div class="btn-group" style="margin-top: 20px;">
+                    <button class="back-home-btn" onclick="location.reload()">RETRY</button>
+                    <button class="start-btn" onclick="location.href='csc12thgaradehome.html'">FINISH</button>
+                </div>
+            </div>
+
+            <!-- PAUSE OVERLAY -->
+            <div class="overlay" id="pause-overlay">
+                <h2 style="font-family: 'Orbitron'; margin-bottom: 20px;">QUIZ PAUSED</h2>
+                <button class="start-btn" onclick="togglePause()">RESUME MISSION</button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "How many important control structures are there in Python?", a: ["3", "4", "5", "6"], c: 0 },
+            { q: "elif can be considered to be abbreviation of:", a: ["nested if", "if..else", "else if", "if..elif"], c: 2 },
+            { q: "What plays a vital role in Python programming?", a: ["Statements", "Control", "Structure", "Indentation"], c: 3 },
+            { q: "Which statement is generally used as a placeholder?", a: ["continue", "break", "pass", "goto"], c: 2 },
+            { q: "Which control structure is also known as a Looping structure?", a: ["Sequential", "Iterative", "Alternative", "Branching"], c: 1 },
+            { q: "The 'if' statement in Python ends with which symbol?", a: [";", ".", ":", ","], c: 2 },
+            { q: "Which statement is used to skip the current iteration of a loop?", a: ["pass", "break", "continue", "skip"], c: 2 },
+            { q: "Which structure checks a condition and executes a block?", a: ["Sequential", "Alternative", "Indentation", "List"], c: 1 },
+            { q: "What is the default step value in range() function?", a: ["0", "1", "-1", "2"], c: 1 },
+            { q: "Which of these is NOT a valid control structure in Python?", a: ["if..else", "for", "while", "do..while"], c: 3 },
+            { q: "Which block runs when if condition is false?", a: ["if block", "else block", "for block", "while block"], c: 1 },
+            { q: "Which keyword is used between if and else for another condition?", a: ["then", "loop", "elif", "pass"], c: 2 },
+            { q: "Which loop is used when condition remains true?", a: ["for", "while", "if", "else"], c: 1 },
+            { q: "Which loop is used for each item in a sequence?", a: ["for", "while", "if", "pass"], c: 0 },
+            { q: "Which of these is correct if...else syntax?", a: ["if condition then", "if <condition>: ... else:", "if = else", "else if true"], c: 1 },
+            { q: "Which of these is correct for loop syntax?", a: ["for x in sequence:", "for while in print:", "loop counter:", "for <condition> else"], c: 0 },
+            { q: "Which of these is correct while loop syntax?", a: ["while counter in sequence:", "while <condition>:", "while else if", "while print"], c: 1 },
+            { q: "In nested if...elif...else, what if the first condition is false?", a: ["ends", "next elif is checked", "while runs", "for runs"], c: 1 },
+            { q: "What is the output idea of while loop 10 to 15?", a: ["10 11 12 13 14 15", "15 14 13", "1 2 3", "nothing"], c: 0 },
+            { q: "What is the main purpose of control structures?", a: ["decorate screen", "control program flow", "print only text", "delete variables"], c: 1 }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+        let timer = 10;
+        let timerInt;
+        let isPaused = false;
+        let active = false;
+
+        function startQuiz() {
+            document.getElementById('intro-screen').style.display = 'none';
+            document.getElementById('quiz-main-content').style.display = 'block';
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if(currentQ >= questions.length) return endQuiz();
+            
+            active = true;
+            timer = 10;
+            document.getElementById('timer-box').innerText = timer;
+            document.getElementById('timer-box').classList.remove('timer-pulse');
+            
+            const q = questions[currentQ];
+            document.getElementById('q-text').innerText = q.q;
+            document.getElementById('q-count').innerText = `${currentQ + 1} / ${questions.length}`;
+            document.getElementById('p-bar').style.width = `${((currentQ + 1) / questions.length) * 100}%`;
+            
+            const optionsBox = document.getElementById('options-box');
+            optionsBox.innerHTML = '';
+            
+            q.a.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkAns(i, btn);
+                optionsBox.appendChild(btn);
+            });
+
+            clearInterval(timerInt);
+            startTimer();
+        }
+
+        function startTimer() {
+            timerInt = setInterval(() => {
+                if(!isPaused) {
+                    timer--;
+                    document.getElementById('timer-box').innerText = timer;
+                    if(timer <= 3) document.getElementById('timer-box').classList.add('timer-pulse');
+                    if(timer <= 0) {
+                        clearInterval(timerInt);
+                        checkAns(-1); // Timeout
+                    }
+                }
+            }, 1000);
+        }
+
+        function checkAns(idx, btn) {
+            if(!active) return;
+            active = false;
+            clearInterval(timerInt);
+
+            const correct = questions[currentQ].c;
+            const options = document.querySelectorAll('.option-btn');
+
+            if(idx === correct) {
+                btn.classList.add('correct');
+                score++;
+                document.getElementById('score-val').innerText = score;
+            } else if(idx !== -1) {
+                btn.classList.add('wrong');
+                options[correct].classList.add('correct');
+            } else {
+                options[correct].classList.add('correct'); // Highlight correct on timeout
+            }
+
+            setTimeout(() => {
+                currentQ++;
+                loadQuestion();
+            }, 1200);
+        }
+
+        function togglePause() {
+            isPaused = !isPaused;
+            document.getElementById('pause-overlay').style.display = isPaused ? 'flex' : 'none';
+        }
+
+        function endQuiz() {
+            document.getElementById('quiz-main-content').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'block';
+            
+            document.getElementById('final-score-text').innerText = `${score} / ${questions.length}`;
+            const perc = (score/questions.length)*100;
+            
+            let stars = '';
+            let msg = '';
+            if(perc >= 90) { stars = '⭐⭐⭐⭐⭐'; msg = 'Excellent! Python Control Master!'; }
+            else if(perc >= 70) { stars = '⭐⭐⭐⭐'; msg = 'Great Job! Keep practicing!'; }
+            else if(perc >= 50) { stars = '⭐⭐⭐'; msg = 'Good attempt! Try harder!'; }
+            else { stars = '⭐'; msg = 'Need more practice!'; }
+            
+            document.getElementById('star-rating').innerText = stars;
+            document.getElementById('result-msg').innerText = msg;
+        }
+    </script>
+</body>
+</html>

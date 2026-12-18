@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LGG – Level 4 | Control Structures Mission</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #e8f5e2;
+  --bg2: #d4edca;
+  --card: #ffffff;
+  --card2: #f4faf0;
+  --green: #4caf50;
+  --green2: #66bb6a;
+  --green3: #2e7d32;
+  --teal: #26c6da;
+  --blue: #42a5f5;
+  --yellow: #ffd54f;
+  --orange: #ff8a65;
+  --red: #ef5350;
+  --purple: #ab47bc;
+  --text: #2d4a2d;
+  --text2: #4a6741;
+  --shadow: 0 8px 32px rgba(60,120,60,0.13);
+  --shadow2: 0 4px 16px rgba(60,120,60,0.18);
+  --radius: 22px;
+  --radius2: 14px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+.screen{display:none;min-height:100vh;animation:fadeIn .5s ease;}
+.screen.active{display:flex;flex-direction:column;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+@keyframes bounceIn{0%{transform:scale(0.7);opacity:0;}70%{transform:scale(1.08);}100%{transform:scale(1);opacity:1;}}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(76,175,80,.4);}70%{box-shadow:0 0 0 12px rgba(76,175,80,0);}}
+@keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-8px);}40%{transform:translateX(8px);}60%{transform:translateX(-6px);}80%{transform:translateX(6px);}}
+@keyframes slideInRight{from{transform:translateX(40px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+@keyframes glow{0%,100%{box-shadow:0 0 8px 2px #4caf50;}50%{box-shadow:0 0 22px 8px #66bb6a;}}
+@keyframes timerPulse{0%,100%{color:#ef5350;transform:scale(1);}50%{color:#c62828;transform:scale(1.18);}}
+@keyframes tileDrop{0%{transform:translateY(-80px) scale(0.8);opacity:0;}60%{transform:translateY(6px) scale(1.04);opacity:1;}100%{transform:translateY(0) scale(1);opacity:1;}}
+@keyframes popIn{0%{transform:scale(0.5);opacity:0;}80%{transform:scale(1.1);}100%{transform:scale(1);opacity:1;}}
+@keyframes bannerSlideIn{0%{transform:translate(-50%,-50%) translateY(-40px);opacity:0;}20%{transform:translate(-50%,-50%) translateY(0);opacity:1;}70%{transform:translate(-50%,-50%) translateY(0);opacity:1;}100%{transform:translate(-50%,-50%) translateY(-20px);opacity:0;}}
+@keyframes laserShot{0%{opacity:1;width:0;}80%{opacity:1;}100%{opacity:0;}}
+@keyframes impactBurst{0%{transform:translate(-50%,-50%) scale(0);opacity:1;}100%{transform:translate(-50%,-50%) scale(2.5);opacity:0;}}
+
+/* HEADER */
+.game-header{background:linear-gradient(135deg,#388e3c,#43a047);color:#fff;padding:0 24px;height:58px;display:flex;align-items:center;gap:12px;box-shadow:0 3px 14px rgba(40,100,40,.22);flex-shrink:0;position:sticky;top:0;z-index:100;}
+.game-header .title{font-size:1.05rem;font-weight:800;flex:1;letter-spacing:-.3px;}
+.game-header .score-box{background:rgba(255,255,255,.18);border-radius:10px;padding:4px 14px;font-size:.85rem;font-weight:700;}
+.hdr-btn{background:rgba(255,255,255,.22);border:none;color:#fff;border-radius:10px;padding:6px 14px;font-family:'Nunito',sans-serif;font-weight:700;font-size:.82rem;cursor:pointer;transition:background .2s,transform .15s;}
+.hdr-btn:hover{background:rgba(255,255,255,.38);transform:scale(1.06);}
+.timer-box{background:#ff5252;border-radius:10px;padding:4px 14px;font-size:.95rem;font-weight:800;min-width:52px;text-align:center;transition:background .3s;}
+.timer-box.urgent{animation:timerPulse .6s infinite;}
+.content{flex:1;display:flex;align-items:center;justify-content:center;padding:28px 20px;}
+
+/* LEVEL MAIN */
+#screen-main .content{flex-direction:column;gap:28px;}
+.level-hero{text-align:center;animation:bounceIn .7s ease;}
+.level-hero h1{font-size:2.4rem;font-weight:900;color:var(--green3);margin-bottom:8px;}
+.level-hero p{font-size:1.1rem;color:var(--text2);font-weight:600;}
+.level-badge{background:linear-gradient(135deg,#4caf50,#81c784);color:#fff;border-radius:50px;padding:6px 22px;font-size:.9rem;font-weight:800;display:inline-block;margin-bottom:16px;box-shadow:var(--shadow2);}
+.modes-grid{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;}
+.mode-card{background:var(--card);border-radius:var(--radius);padding:28px 26px;width:210px;text-align:center;box-shadow:var(--shadow);cursor:pointer;transition:transform .25s,box-shadow .25s;animation:float 3.5s ease-in-out infinite;}
+.mode-card:nth-child(2){animation-delay:.5s;}
+.mode-card:nth-child(3){animation-delay:1s;}
+.mode-card:hover{transform:translateY(-10px) scale(1.04);box-shadow:0 16px 40px rgba(60,120,60,.22);}
+.mode-icon{font-size:3rem;margin-bottom:12px;}
+.mode-card h3{font-size:1.15rem;font-weight:800;color:var(--text);margin-bottom:6px;}
+.mode-card p{font-size:.82rem;color:var(--text2);line-height:1.5;}
+.mode-btn{margin-top:14px;border:none;border-radius:12px;padding:8px 22px;font-family:'Nunito',sans-serif;font-weight:700;font-size:.9rem;cursor:pointer;color:#fff;transition:transform .15s,opacity .2s;width:100%;}
+.mode-btn:hover{transform:scale(1.05);}
+.btn-easy{background:linear-gradient(135deg,#4caf50,#66bb6a);}
+.btn-medium{background:linear-gradient(135deg,#42a5f5,#26c6da);}
+.btn-hard{background:linear-gradient(135deg,#ef5350,#ff8a65);}
+
+/* MODE SELECT */
+.mode-select-card{background:var(--card);border-radius:var(--radius);padding:44px 48px;max-width:480px;width:100%;text-align:center;box-shadow:var(--shadow);animation:bounceIn .6s ease;}
+.mode-select-card h2{font-size:1.7rem;font-weight:900;margin-bottom:8px;}
+.mode-select-card p{color:var(--text2);font-size:.97rem;margin-bottom:30px;}
+.ms-btn{display:block;width:100%;border:none;border-radius:14px;padding:14px;font-family:'Nunito',sans-serif;font-weight:800;font-size:1rem;cursor:pointer;margin-bottom:14px;color:#fff;transition:transform .2s,box-shadow .2s;}
+.ms-btn:hover{transform:scale(1.04);box-shadow:0 8px 24px rgba(0,0,0,.15);}
+.ms-btn-bot{background:linear-gradient(135deg,#4caf50,#66bb6a);}
+.ms-btn-friend{background:linear-gradient(135deg,#42a5f5,#26c6da);}
+.ms-btn-back{background:#e0e0e0;color:#555;}
+.ms-btn-back:hover{background:#d0d0d0;}
+
+/* CONCEPT */
+.concept-page{background:var(--card);border-radius:var(--radius);padding:32px;max-width:680px;width:100%;box-shadow:var(--shadow);}
+.concept-page h2{font-size:1.5rem;font-weight:900;margin-bottom:18px;color:var(--green3);}
+.anim-stage{background:var(--bg);border-radius:16px;height:200px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;position:relative;overflow:hidden;}
+.char-bubble{background:#fff;border-radius:14px;padding:14px 18px;text-align:center;box-shadow:var(--shadow2);cursor:pointer;transition:transform .2s;animation:float 2.5s ease-in-out infinite;}
+.char-bubble:hover{transform:scale(1.08);}
+.char-bubble .age{font-size:1.6rem;font-weight:900;color:var(--green3);}
+.char-bubble .label{font-size:.8rem;color:var(--text2);}
+.concept-explain{background:var(--bg2);border-radius:12px;padding:14px 18px;font-size:.92rem;line-height:1.65;margin-bottom:18px;}
+.concept-explain strong{color:var(--green3);}
+.next-btn{background:linear-gradient(135deg,#4caf50,#66bb6a);color:#fff;border:none;border-radius:14px;padding:12px 32px;font-family:'Nunito',sans-serif;font-weight:800;font-size:1rem;cursor:pointer;transition:transform .2s;display:block;margin:0 auto;}
+.next-btn:hover{transform:scale(1.05);}
+
+/* FLOWCHART */
+.fc-page{background:var(--card);border-radius:var(--radius);padding:30px;max-width:720px;width:100%;box-shadow:var(--shadow);}
+.fc-page h2{font-size:1.4rem;font-weight:900;margin-bottom:20px;color:var(--green3);text-align:center;}
+.fc-layout{display:flex;gap:28px;align-items:flex-start;}
+.fc-diagram{flex:0 0 220px;}
+.fc-node{border-radius:12px;padding:10px 14px;text-align:center;font-size:.82rem;font-weight:700;margin-bottom:6px;position:relative;box-shadow:0 3px 10px rgba(0,0,0,.09);}
+.fc-start{background:linear-gradient(135deg,#a5d6a7,#66bb6a);color:#1b5e20;}
+.fc-cond{background:linear-gradient(135deg,#fff59d,#ffd54f);color:#5d4037;}
+.fc-true{background:linear-gradient(135deg,#90caf9,#42a5f5);color:#0d3b72;}
+.fc-false{background:linear-gradient(135deg,#ef9a9a,#ef5350);color:#fff;}
+.fc-end{background:linear-gradient(135deg,#ce93d8,#ab47bc);color:#fff;}
+.fc-body{background:linear-gradient(135deg,#80cbc4,#26a69a);color:#fff;}
+.fc-arrow{text-align:center;font-size:.9rem;color:#888;line-height:1.4;}
+.fc-syntax{flex:1;background:var(--bg2);border-radius:14px;padding:18px;}
+.fc-syntax h4{font-size:.88rem;font-weight:800;margin-bottom:10px;color:var(--green3);}
+.code-block{background:#1e2a1e;color:#a5d6a7;border-radius:10px;padding:14px;font-family:'Fira Code',monospace;font-size:.82rem;line-height:1.75;white-space:pre;}
+.start-game-btn{background:linear-gradient(135deg,#ff8a65,#ff5252);color:#fff;border:none;border-radius:14px;padding:13px 36px;font-family:'Nunito',sans-serif;font-weight:800;font-size:1rem;cursor:pointer;transition:transform .2s,box-shadow .2s;display:block;margin:22px auto 0;box-shadow:0 4px 16px rgba(255,82,82,.35);}
+.start-game-btn:hover{transform:scale(1.06);box-shadow:0 8px 24px rgba(255,82,82,.45);}
+
+/* GAME LAYOUT */
+.game-layout{display:flex;gap:14px;width:100%;max-width:1200px;height:calc(100vh - 58px);padding:14px;overflow:hidden;}
+.game-panel-left{width:210px;flex-shrink:0;display:flex;flex-direction:column;gap:12px;}
+.game-panel-center{flex:1;background:linear-gradient(160deg,#1b5e20,#2e7d32,#388e3c);border-radius:var(--radius);position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;box-shadow:inset 0 0 40px rgba(0,0,0,.18);}
+.game-panel-right{width:260px;flex-shrink:0;display:flex;flex-direction:column;gap:12px;}
+.side-card{background:var(--card);border-radius:var(--radius2);padding:14px;box-shadow:var(--shadow);}
+.side-card h4{font-size:.82rem;font-weight:800;color:var(--green3);margin-bottom:8px;}
+.syn-ref{font-family:'Fira Code',monospace;font-size:.72rem;background:#1e2a1e;color:#a5d6a7;border-radius:8px;padding:10px;line-height:1.7;white-space:pre;}
+
+/* ANSWER BOX LEFT SIDE */
+.answer-box{background:#1e2a1e;border-radius:10px;padding:10px;font-family:'Fira Code',monospace;font-size:.72rem;line-height:1.85;min-height:80px;color:#555;border:2px solid #2d3d2d;}
+.answer-line{color:#555;transition:color .3s;}
+.answer-line.filled{color:#a5d6a7;animation:slideInRight .3s ease;}
+
+/* PLAY ZONE */
+.play-zone{flex:1;width:100%;position:relative;overflow:hidden;}
+
+/* CANON */
+.shooter{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-size:2.8rem;cursor:default;user-select:none;z-index:10;transition:left .15s;filter:drop-shadow(0 4px 12px rgba(0,0,0,.6));}
+
+/* LASER — clean straight beam */
+.laser-beam{
+  position:absolute;
+  height:3px;
+  background:linear-gradient(90deg,rgba(255,220,0,0.3),#ffe000,#ffffff,#ffe000,rgba(255,220,0,0.1));
+  border-radius:2px;
+  transform-origin:0 50%;
+  pointer-events:none;
+  z-index:20;
+  box-shadow:0 0 6px 2px #ffe000, 0 0 14px 4px rgba(255,220,0,.45);
+  animation:laserShot 0.28s ease-out forwards;
+}
+.laser-impact{
+  position:absolute;
+  width:36px;height:36px;
+  border-radius:50%;
+  background:radial-gradient(circle,#fff 0%,#ffe000 40%,rgba(255,200,0,.2) 70%,transparent 100%);
+  pointer-events:none;
+  z-index:21;
+  animation:impactBurst .3s ease-out forwards;
+}
+
+/* TILES */
+.syn-tile{position:absolute;background:linear-gradient(135deg,#fff9c4,#fff176);border-radius:30px;padding:8px 18px;font-family:'Fira Code',monospace;font-size:.8rem;font-weight:600;color:#2d4a2d;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18);user-select:none;transition:transform .15s,box-shadow .15s;animation:tileDrop .55s cubic-bezier(.22,.68,0,1.2) both;border:2px solid transparent;white-space:nowrap;}
+.syn-tile:hover{transform:scale(1.08) translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,.3);}
+.syn-tile.correct{border-color:#4caf50;background:linear-gradient(135deg,#c8e6c9,#a5d6a7);pointer-events:none;}
+.syn-tile.wrong{animation:shake .4s ease;border-color:#ef5350;}
+.syn-tile.distractor{background:linear-gradient(135deg,#fce4ec,#f48fb1);}
+
+/* BUILDER SLOTS RIGHT */
+.builder-slot{background:var(--bg);border-radius:10px;padding:8px 12px;margin-bottom:7px;font-family:'Fira Code',monospace;font-size:.75rem;color:#aaa;border:2px dashed #ccc;min-height:36px;display:flex;align-items:center;transition:all .3s;}
+.builder-slot.filled{background:linear-gradient(135deg,#e8f5e9,#c8e6c9);border-color:#4caf50;color:#1b5e20;animation:slideInRight .35s ease;}
+.builder-slot .slot-num{font-size:.65rem;color:#aaa;margin-right:8px;flex-shrink:0;}
+.builder-slot.filled .slot-num{color:#4caf50;}
+.progress-bar-wrap{background:#e8f5e2;border-radius:50px;height:12px;overflow:hidden;margin-top:10px;}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,#4caf50,#66bb6a);border-radius:50px;transition:width .4s ease;}
+
+/* CHECK & OUTPUT */
+.check-output-btn{background:linear-gradient(135deg,#26c6da,#0097a7);color:#fff;border:none;border-radius:12px;padding:10px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.88rem;cursor:pointer;width:100%;margin-top:10px;transition:transform .2s;display:none;}
+.check-output-btn.visible{display:block;}
+.check-output-btn:hover{transform:scale(1.04);}
+
+/* PAUSE */
+.pause-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:999;backdrop-filter:blur(4px);}
+.pause-overlay.show{display:flex;}
+.pause-card{background:var(--card);border-radius:var(--radius);padding:40px 52px;text-align:center;animation:bounceIn .4s ease;}
+.pause-card h2{font-size:2rem;font-weight:900;margin-bottom:18px;}
+.pause-card button{background:linear-gradient(135deg,#4caf50,#66bb6a);color:#fff;border:none;border-radius:14px;padding:12px 36px;font-family:'Nunito',sans-serif;font-weight:800;font-size:1rem;cursor:pointer;transition:transform .2s;}
+.pause-card button:hover{transform:scale(1.05);}
+
+.turn-banner{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(135deg,#4caf50,#26c6da);color:#fff;padding:18px 48px;border-radius:var(--radius);font-size:1.4rem;font-weight:900;z-index:500;pointer-events:none;animation:bannerSlideIn 1.4s ease forwards;}
+
+/* OUTPUT SCREEN */
+#screen-output{background:var(--bg);}
+.output-screen-card{background:var(--card);border-radius:var(--radius);padding:36px 40px;max-width:700px;width:100%;box-shadow:var(--shadow);animation:bounceIn .5s ease;}
+.output-screen-card h2{font-size:1.5rem;font-weight:900;color:var(--green3);margin-bottom:6px;}
+.output-prog-display{background:#1e2a1e;color:#a5d6a7;border-radius:14px;padding:18px;font-family:'Fira Code',monospace;font-size:.85rem;line-height:1.85;margin:16px 0;white-space:pre;}
+.output-highlight{color:#ffd54f;font-weight:700;}
+.input-row{display:flex;gap:10px;align-items:center;margin:10px 0;flex-wrap:wrap;}
+.input-row label{font-size:.88rem;font-weight:700;color:var(--text2);min-width:120px;}
+.input-row input{border:2px solid #ccc;border-radius:10px;padding:8px 14px;font-family:'Fira Code',monospace;font-size:.85rem;background:#f9f9f9;flex:1;transition:border-color .2s;}
+.input-row input:focus{outline:none;border-color:#4caf50;}
+.run-btn{background:linear-gradient(135deg,#4caf50,#66bb6a);color:#fff;border:none;border-radius:12px;padding:12px 32px;font-family:'Nunito',sans-serif;font-weight:800;font-size:1rem;cursor:pointer;transition:transform .2s;margin-top:10px;}
+.run-btn:hover{transform:scale(1.05);}
+.output-result-box{background:#1e2a1e;color:#69ff47;border-radius:12px;padding:16px;font-family:'Fira Code',monospace;font-size:.9rem;margin-top:14px;min-height:50px;border:2px solid #2d3d2d;animation:popIn .4s ease;display:none;}
+.output-result-box.show{display:block;}
+.next-prog-btn{background:linear-gradient(135deg,#42a5f5,#26c6da);color:#fff;border:none;border-radius:12px;padding:11px 28px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.95rem;cursor:pointer;transition:transform .2s;margin-top:14px;}
+.next-prog-btn:hover{transform:scale(1.05);}
+
+/* QUIZ */
+.quiz-card{background:var(--card);border-radius:var(--radius);padding:36px 40px;max-width:680px;width:100%;box-shadow:var(--shadow);}
+.quiz-card h2{font-size:1.6rem;font-weight:900;margin-bottom:6px;color:var(--green3);}
+.quiz-sub{color:var(--text2);font-size:.9rem;margin-bottom:24px;}
+.quiz-q{background:var(--bg2);border-radius:14px;padding:18px 20px;margin-bottom:22px;}
+.quiz-q p{font-size:1rem;font-weight:700;margin-bottom:14px;}
+.quiz-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.quiz-opt{background:#fff;border:2px solid #ddd;border-radius:10px;padding:10px 14px;font-family:'Nunito',sans-serif;font-size:.88rem;cursor:pointer;transition:border-color .2s,background .2s,transform .15s;font-weight:600;text-align:left;}
+.quiz-opt:hover{border-color:var(--green);background:var(--bg2);transform:scale(1.02);}
+.quiz-opt.correct{border-color:#4caf50;background:#e8f5e9;color:#1b5e20;}
+.quiz-opt.wrong{border-color:#ef5350;background:#ffebee;color:#c62828;animation:shake .4s ease;}
+.quiz-progress{display:flex;gap:6px;margin-bottom:22px;}
+.qprog-dot{width:14px;height:14px;border-radius:50%;background:#ddd;transition:background .3s;}
+.qprog-dot.done{background:#4caf50;}
+.qprog-dot.active{background:#ff8a65;animation:pulse 1s infinite;}
+.result-card{text-align:center;animation:popIn .5s ease;}
+.stars{font-size:3rem;margin:14px 0;}
+.result-score{background:var(--bg2);border-radius:14px;padding:16px;margin:14px 0;font-size:1.1rem;font-weight:700;}
+.res-btn{border:none;border-radius:12px;padding:11px 26px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.9rem;cursor:pointer;color:#fff;transition:transform .15s;}
+.res-btn:hover{transform:scale(1.05);}
+.res-retry{background:linear-gradient(135deg,#ff8a65,#ff5252);}
+.res-back{background:linear-gradient(135deg,#66bb6a,#4caf50);}
+.res-next{background:linear-gradient(135deg,#42a5f5,#26c6da);}
+.score-badge{background:linear-gradient(135deg,#ffd54f,#ff8a65);color:#fff;border-radius:50px;padding:4px 16px;font-size:.85rem;font-weight:800;display:inline-block;margin:4px;}
+.person-anim{font-size:2.5rem;animation:float 1.8s ease-in-out infinite;}
+
+@media(max-width:900px){
+  .game-layout{flex-direction:column;height:auto;overflow:auto;}
+  .game-panel-left,.game-panel-right{width:100%;}
+  .game-panel-center{height:320px;}
+  .fc-layout{flex-direction:column;}
+  .modes-grid{flex-direction:column;align-items:center;}
+}
+</style>
+</head>
+<body>
+
+<!-- PAUSE OVERLAY -->
+<div class="pause-overlay" id="pauseOverlay">
+  <div class="pause-card">
+    <h2>⏸ Game Paused</h2>
+    <p style="margin-bottom:20px;color:#666;">Take a deep breath!</p>
+    <button onclick="resumeGame()">▶ Resume</button>
+  </div>
+</div>
+
+<!-- SCREEN 1: LEVEL 4 MAIN -->
+<div class="screen active" id="screen-main">
+  <div style="background:linear-gradient(135deg,#388e3c,#43a047);color:#fff;padding:16px 28px;display:flex;align-items:center;gap:14px;box-shadow:0 3px 14px rgba(40,100,40,.2);">
+    <button class="hdr-btn" onclick="window.location.href='csc12thgaradehome.html'">← Back</button>
+    <span style="font-size:1.15rem;font-weight:900;flex:1;">🎮 LGG – Learn by Gaming & Grow</span>
+    <span style="font-size:.85rem;opacity:.8;">Computer Science · Grade 12</span>
+  </div>
+  <div class="content" style="flex-direction:column;gap:26px;padding:36px 20px;">
+    <div class="level-hero">
+      <div class="level-badge">⭐ Level 4 — The Highlight</div>
+      <h1>🎯 Control Structures Mission</h1>
+      <p>Master if-else, loops, and nested conditions through interactive games!</p>
+    </div>
+    <div class="modes-grid">
+      <div class="mode-card">
+        <div class="mode-icon">🟢</div>
+        <h3>Easy Mode</h3>
+        <p>Syntax Shooter<br><small>Learn basic syntax of control structures</small></p>
+        <button class="mode-btn btn-easy" onclick="goTo('screen-easy-select')">Play Easy</button>
+      </div>
+      <div class="mode-card">
+        <div class="mode-icon">🔵</div>
+        <h3>Medium Mode</h3>
+        <p>Code Builder<br><small>Build real programs with if-else</small></p>
+        <button class="mode-btn btn-medium" onclick="goTo('screen-med-select')">Play Medium</button>
+      </div>
+      <div class="mode-card">
+        <div class="mode-icon">🔴</div>
+        <h3>Hard Mode</h3>
+        <p>Loop Builder<br><small>Construct loop programs</small></p>
+        <button class="mode-btn btn-hard" onclick="goTo('screen-hard-select')">Play Hard</button>
+      </div>
+    </div>
+    <p style="color:var(--text2);font-size:.88rem;opacity:.75;">Complete all 3 modes to unlock the Final Quiz!</p>
+  </div>
+</div>
+
+<!-- EASY SELECT -->
+<div class="screen" id="screen-easy-select">
+  <div class="game-header">
+    <button class="hdr-btn" onclick="goTo('screen-main')">← Back</button>
+    <span class="title">🟢 Easy Mode – Syntax Shooter</span>
+  </div>
+  <div class="content">
+    <div class="mode-select-card">
+      <div style="font-size:3.5rem;margin-bottom:16px;">🎯</div>
+      <h2>Easy Mode</h2>
+      <p>Choose how you want to play the Syntax Shooter!</p>
+      <button class="ms-btn ms-btn-bot" onclick="startEasy('bot')">🤖 Play with Bot</button>
+      <button class="ms-btn ms-btn-friend" onclick="startEasy('friend')">👫 Play with Friend</button>
+      <button class="ms-btn ms-btn-back" onclick="goTo('screen-main')">← Go Back</button>
+    </div>
+  </div>
+</div>
+
+<!-- EASY CONCEPT SCREENS -->
+<div class="screen" id="screen-easy-anim1">
+  <div class="game-header">
+    <button class="hdr-btn" onclick="goTo('screen-easy-select')">← Back</button>
+    <span class="title">💡 Concept: if...else</span>
+  </div>
+  <div class="content">
+    <div class="concept-page">
+      <h2>🤔 Who is Older? — Understanding if...else</h2>
+      <div class="anim-stage" id="anim1-stage">
+        <div style="display:flex;gap:40px;align-items:center;">
+          <div class="char-bubble" id="char-a" onclick="selectChar('A')" style="border:3px solid transparent;">
+            <div style="font-size:2rem;">👦</div>
+            <div class="age">20</div>
+            <div class="label">Alex</div>
+          </div>
+          <div style="text-align:center;font-size:1.1rem;font-weight:800;color:var(--text2);">
+            <div style="font-size:2rem;">❓</div>
+            <div>Who is older?</div>
+            <div style="font-size:.8rem;margin-top:4px;">Click the older person!</div>
+          </div>
+          <div class="char-bubble" id="char-b" onclick="selectChar('B')" style="border:3px solid transparent;">
+            <div style="font-size:2rem;">👩</div>
+            <div class="age">25</div>
+            <div class="label">Bella</div>
+          </div>
+        </div>
+      </div>
+      <div id="anim1-result" class="concept-explain" style="display:none;"></div>
+      <div class="concept-explain">
+        <strong>🧠 if...else explained:</strong><br>
+        If the condition is <strong>True</strong> → the <em>if block</em> runs.<br>
+        If the condition is <strong>False</strong> → the <em>else block</em> runs.<br>
+        Only one block executes — never both!
+      </div>
+      <button class="next-btn" onclick="goTo('screen-easy-fc1')">Next: See Flowchart →</button>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-easy-fc1">
+  <div class="game-header">
+    <button class="hdr-btn" onclick="goTo('screen-easy-anim1')">← Back</button>
+    <span class="title">📊 Flowchart: if...else</span>
+  </div>
+  <div class="content">
+    <div class="fc-page">
+      <h2>📊 if...else Flowchart</h2>
+      <div class="fc-layout">
+        <div class="fc-diagram">
+          <div class="fc-node fc-start">🟢 Start</div>
+          <div class="fc-arrow">↓</div>
+          <div class="fc-node fc-cond">🔶 Check Condition<br><small>if &lt;condition&gt;</small></div>
+          <div style="display:flex;gap:8px;margin:4px 0;justify-content:center;align-items:flex-start;">
+            <div style="flex:1;text-align:center;">
+              <div style="font-size:.72rem;color:#2e7d32;font-weight:700;">✅ True</div>
+              <div class="fc-node fc-true" style="margin:0;font-size:.75rem;">Block 1 Executes</div>
+            </div>
+            <div style="flex:1;text-align:center;">
+              <div style="font-size:.72rem;color:#c62828;font-weight:700;">❌ False</div>
+              <div class="fc-node fc-false" style="margin:0;font-size:.75rem;">Block 2 Executes</div>
+            </div>
+          </div>
+          <div class="fc-arrow">↓</div>
+          <div class="fc-node fc-end">🟣 End</div>
+        </div>
+        <div class="fc-syntax">
+          <h4>📝 Python Syntax:</h4>
+          <div class="code-block">if &lt;condition&gt;:
+    statements-block 1
+else:
+    statements-block 2</div>
+          <div style="margin-top:14px;background:var(--bg);border-radius:10px;padding:12px;font-size:.82rem;line-height:1.7;">
+            <strong>Example:</strong><br>age = 18<br>if age &gt;= 18:<br>&nbsp;&nbsp;&nbsp;&nbsp;print("Adult")<br>else:<br>&nbsp;&nbsp;&nbsp;&nbsp;print("Minor")
+          </div>
+        </div>
+      </div>
+      <button class="start-game-btn" onclick="startEasyGame(0)">🎯 Start Syntax Shooter!</button>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-easy-anim2">
+  <div class="game-header">
+    <button class="hdr-btn" onclick="goTo('screen-easy-fc1')">← Back</button>
+    <span class="title">💡 Concept: if...elif...else</span>
+  </div>
+  <div class="content">
+    <div class="concept-page">
+      <h2>📊 Student Grade Checker — elif Explained</h2>
+      <div class="anim-stage">
+        <div style="text-align:center;width:100%;">
+          <div style="font-size:1rem;font-weight:700;margin-bottom:10px;">🎓 Score: <span id="score-val" style="font-size:1.4rem;color:#2e7d32;font-weight:900;">75</span></div>
+          <div id="grade-steps" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;"></div>
+          <div id="grade-result" style="margin-top:10px;font-size:1rem;font-weight:800;color:var(--green3);"></div>
+        </div>
+      </div>
+      <div class="concept-explain">
+        <strong>🧠 elif (else if) explained:</strong><br>
+        We check the <strong>first condition</strong> → if false, check <strong>elif</strong> → if false, go to <strong>else</strong>.<br>
+        Like going through a checklist until one matches!
+      </div>
+      <button class="next-btn" onclick="goTo('screen-easy-fc2')">Next: See Flowchart →</button>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-easy-fc2">
+  <div class="game-header">
+    <button class="hdr-btn" onclick="goTo('screen-easy-anim2')">← Back</button>
+    <span class="title">📊 Flowchart: if...elif...else</span>
+  </div>
+  <div class="content">
+    <div class="fc-page">
+      <h2>📊 if...elif...else Flowchart</h2>
+      <div class="fc-layout">
+        <div class="fc-diagram">
+          <div class="fc-node fc-start" style="font-size:.75rem;">🟢 Start</div>
+          <div class="fc-arrow">↓</div>
+          <div class="fc-node fc-cond" style="font-size:.72rem;">Test Condition 1<br><small>if &lt;cond-1&gt;</small></div>
+          <div style="display:flex;gap:6px;margin:3px 0;">
+            <div style="flex:1;text-align:center;">
+              <div style="font-size:.65rem;color:#2e7d32;font-weight:700;">✅ True</div>
+              <div class="fc-node fc-true" style="margin:0;font-size:.65rem;">Body of if</div>
+            </div>
+            <div style="flex:1;">
+              <div style="font-size:.65rem;color:#c62828;font-weight:700;text-align:center;">❌ False</div>
+              <div class="fc-node fc-cond" style="margin:0;font-size:.65rem;">Test Cond 2<br><small>elif &lt;cond-2&gt;</small></div>
+              <div style="display:flex;gap:4px;margin:3px 0;">
+                <div style="flex:1;text-align:center;">
+                  <div style="font-size:.6rem;color:#2e7d32;font-weight:700;">✅</div>
+                  <div class="fc-node fc-body" style="margin:0;font-size:.6rem;">Body elif</div>
+                </div>
+                <div style="flex:1;text-align:center;">
+                  <div style="font-size:.6rem;color:#c62828;font-weight:700;">❌</div>
+                  <div class="fc-node fc-false" style="margin:0;font-size:.6rem;">Body else</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="fc-arrow">↓</div>
+          <div class="fc-node fc-end" style="font-size:.75rem;">🟣 End</div>
+        </div>
+        <div class="fc-syntax">
+          <h4>📝 Python Syntax:</h4>
+          <div class="code-block">if &lt;condition-1&gt;:
+    block 1
+elif &lt;condition-2&gt;:
+    block 2
+else:
+    block n</div>
+        </div>
+      </div>
+      <button class="start-game-btn" onclick="startEasyGame(1)">🎯 Start Syntax Shooter!</button>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-easy-anim3">
+  <div class="game-header">
+    <button class="hdr-btn" onclick="goTo('screen-easy-fc2')">← Back</button>
+    <span class="title">💡 Concept: for loop</span>
+  </div>
+  <div class="content">
+    <div class="concept-page">
+      <h2>🍎 Carrying Apples — Understanding for loop</h2>
+      <div class="anim-stage">
+        <div style="display:flex;gap:24px;align-items:center;justify-content:center;width:100%;">
+          <div style="text-align:center;"><div style="font-size:.8rem;font-weight:700;margin-bottom:6px;">Basket</div><div id="basket" style="font-size:1.3rem;">🍎🍎🍎🍎🍎</div></div>
+          <div style="text-align:center;"><div id="person3" class="person-anim">🧑</div><div id="carrying" style="font-size:.75rem;font-weight:700;color:var(--green3);margin-top:4px;"></div></div>
+          <div style="text-align:center;"><div style="font-size:.8rem;font-weight:700;margin-bottom:6px;">Carried</div><div id="carried-box" style="font-size:1.3rem;min-height:24px;"></div></div>
+        </div>
+      </div>
+      <div class="concept-explain">
+        <strong>🔄 for loop explained:</strong><br>
+        When we know <strong>exactly how many times</strong> to repeat, we use a <em>for loop</em>.<br>
+        It goes through each item in a sequence — one by one!
+      </div>
+      <button class="next-btn" onclick="goTo('screen-easy-fc3')">Next: See Flowchart →</button>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-easy-fc3">
+  <div class="game-header">
+    <button class="hdr-btn" onclick="goTo('screen-easy-anim3')">← Back</button>
+    <span class="title">📊 Flowchart: for loop</span>
+  </div>
+  <div class="content">
+    <div class="fc-page">
+      <h2>📊 for Loop Flowchart</h2>
+      <div class="fc-layout">
+        <div class="fc-diagram">
+          <div class="fc-node fc-start">🟢 Start</div>
+          <div class="fc-arrow">↓</div>
+          <div class="fc-node fc-cond">for each item<br>in sequence</div>
+          <div class="fc-arrow">↓ (item exists)</div>
+          <div class="fc-node fc-body">Body of for Executes</div>
+          <div class="fc-arrow">↓</div>
+          <div class="fc-node fc-cond">Last item?</div>
+          <div style="display:flex;gap:8px;margin:3px 0;">
+            <div style="flex:1;text-align:center;"><div style="font-size:.65rem;color:#c62828;font-weight:700;">No → Loop again</div><div style="font-size:1.2rem;">↺</div></div>
+            <div style="flex:1;text-align:center;"><div style="font-size:.65rem;color:#2e7d32;font-weight:700;">Yes</div><div class="fc-node fc-end" style="margin:0;font-size:.7rem;">Exit Loop</div></div>
+          </div>
+        </div>
+        <div class="fc-syntax">
+          <h4>📝 Python Syntax:</h4>
+          <div class="code-block">for counter_var in sequence:
+    statements-block 1</div>
+          <div style="margin-top:12px;background:var(--bg);border-radius:10px;padding:10px;font-size:.8rem;line-height:1.7;">
+            <strong>Example:</strong><br>for i in range(5):<br>&nbsp;&nbsp;&nbsp;&nbsp;print(i)<br><br>Output: 0 1 2 3 4
+          </div>
+        </div>
+      </div>
+      <button class="start-game-btn" onclick="startEasyGame(2)">🎯 Start Syntax Shooter!</button>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-easy-anim4">
+  <div class="game-header">
+    <button class="hdr-btn" onclick="goTo('screen-easy-fc3')">← Back</button>
+    <span class="title">💡 Concept: while loop</span>
+  </div>
+  <div class="content">
+    <div class="concept-page">
+      <h2>🚶 Filling a Glass — Understanding while loop</h2>
+      <div class="anim-stage">
+        <div style="text-align:center;width:100%;">
+          <div style="font-size:.9rem;font-weight:700;margin-bottom:8px;">💧 Filling the glass while not full...</div>
+          <div style="display:flex;gap:20px;justify-content:center;align-items:flex-end;">
+            <div style="text-align:center;"><div style="font-size:1.5rem;margin-bottom:4px;">🚰</div><div style="font-size:.8rem;color:var(--text2);">Source</div></div>
+            <div>
+              <div id="glass-fill" style="width:60px;border-radius:4px 4px 8px 8px;border:3px solid #42a5f5;height:80px;background:linear-gradient(to top,#42a5f5 0%,#e3f2fd 0%);transition:background .5s;"></div>
+              <div id="glass-pct" style="text-align:center;font-size:.8rem;font-weight:700;margin-top:4px;color:#1565c0;">0%</div>
+            </div>
+            <div style="font-size:2rem;" id="anim4-person">😐</div>
+          </div>
+          <div id="while-status" style="margin-top:10px;font-size:.85rem;font-weight:700;color:var(--green3);"></div>
+        </div>
+      </div>
+      <div class="concept-explain">
+        <strong>🔄 while loop explained:</strong><br>
+        A while loop keeps repeating as long as the condition is <strong>True</strong>.<br>
+        Once the condition becomes <strong>False</strong> — the loop stops!
+      </div>
+      <button class="next-btn" onclick="goTo('screen-easy-fc4')">Next: See Flowchart →</button>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-easy-fc4">
+  <div class="game-header">
+    <button class="hdr-btn" onclick="goTo('screen-easy-anim4')">← Back</button>
+    <span class="title">📊 Flowchart: while loop</span>
+  </div>
+  <div class="content">
+    <div class="fc-page">
+      <h2>📊 while Loop Flowchart</h2>
+      <div class="fc-layout">
+        <div class="fc-diagram">
+          <div class="fc-node fc-start">🟢 Start</div>
+          <div class="fc-arrow">↓</div>
+          <div class="fc-node fc-cond">🔶 Condition<br><small>while &lt;cond&gt;</small></div>
+          <div style="display:flex;gap:8px;margin:3px 0;">
+            <div style="flex:1;text-align:center;"><div style="font-size:.65rem;color:#2e7d32;font-weight:700;">✅ True</div><div class="fc-node fc-body" style="margin:0;font-size:.7rem;">Execute Code Block</div><div style="font-size:.7rem;color:#888;">↩ Loop back</div></div>
+            <div style="flex:1;text-align:center;"><div style="font-size:.65rem;color:#c62828;font-weight:700;">❌ False</div><div class="fc-node fc-end" style="margin:0;font-size:.7rem;">Exit Loop</div></div>
+          </div>
+        </div>
+        <div class="fc-syntax">
+          <h4>📝 Python Syntax:</h4>
+          <div class="code-block">while &lt;condition&gt;:
+    statements-block 1</div>
+          <div style="margin-top:12px;background:var(--bg);border-radius:10px;padding:10px;font-size:.8rem;line-height:1.7;">
+            <strong>Example:</strong><br>i = 1<br>while i &lt;= 5:<br>&nbsp;&nbsp;&nbsp;&nbsp;print(i)<br>&nbsp;&nbsp;&nbsp;&nbsp;i += 1<br><br>Output: 1 2 3 4 5
+          </div>
+        </div>
+      </div>
+      <button class="start-game-btn" onclick="startEasyGame(3)">🎯 Start Syntax Shooter!</button>
+    </div>
+  </div>
+</div>
+
+<!-- EASY GAME SCREEN -->
+<div class="screen" id="screen-easy-game">
+  <div class="game-header" id="easy-header">
+    <button class="hdr-btn" id="easy-back-btn">← Back</button>
+    <span class="title" id="easy-title">🟢 Easy – Syntax Shooter</span>
+    <div class="score-box">P1: <span id="easy-p1">0</span></div>
+    <div class="score-box" id="easy-p2-box">P2: <span id="easy-p2">0</span></div>
+    <div class="timer-box" id="easy-timer">10</div>
+    <div class="score-box" id="easy-turn-box">Turn: P1</div>
+    <button class="hdr-btn" onclick="pauseGame()">⏸</button>
+    <button class="hdr-btn" onclick="goTo('screen-main')">✕ Exit</button>
+  </div>
+  <div class="game-layout">
+    <div class="game-panel-left">
+      <div class="side-card">
+        <h4>📝 Syntax Reference</h4>
+        <div class="syn-ref" id="easy-syn-ref"></div>
+      </div>
+      <div class="side-card">
+        <h4>✅ Answer Progress</h4>
+        <div class="answer-box" id="easy-answer-box"></div>
+      </div>
+    </div>
+    <div class="game-panel-center" id="easy-play-zone">
+      <div class="play-zone" id="easy-tiles-zone"></div>
+      <div class="shooter" id="easy-shooter">🫧<span style="font-size:2rem;">💣</span></div>
+    </div>
+    <div class="game-panel-right">
+      <div class="side-card">
+        <h4>📌 Instructions</h4>
+        <p style="font-size:.78rem;line-height:1.7;color:var(--text2);">💣 Shoot the correct syntax tile!<br>✅ Correct = laser fires + slot fills<br>❌ Wrong = tile shakes<br>⏱ 10 sec timer per turn</p>
+      </div>
+      <div class="side-card">
+        <h4>🏗️ Code Builder</h4>
+        <div id="easy-builder"></div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="easy-prog" style="width:0%"></div></div>
+        <button class="check-output-btn" id="easy-check-btn" onclick="goToOutputScreen('easy')">✅ Check Output!</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MEDIUM SELECT -->
+<div class="screen" id="screen-med-select">
+  <div class="game-header">
+    <button class="hdr-btn" onclick="goTo('screen-main')">← Back</button>
+    <span class="title">🔵 Medium Mode – Code Builder Shooter</span>
+  </div>
+  <div class="content">
+    <div class="mode-select-card">
+      <div style="font-size:3.5rem;margin-bottom:16px;">🏗️</div>
+      <h2>Medium Mode</h2>
+      <p>Build real if-else programs by shooting the correct code lines!</p>
+      <button class="ms-btn ms-btn-bot" onclick="startMedium('bot')">🤖 Play with Bot</button>
+      <button class="ms-btn ms-btn-friend" onclick="startMedium('friend')">👫 Play with Friend</button>
+      <button class="ms-btn ms-btn-back" onclick="goTo('screen-main')">← Go Back</button>
+    </div>
+  </div>
+</div>
+
+<!-- MEDIUM FLOWCHART -->
+<div class="screen" id="screen-med-fc">
+  <div class="game-header">
+    <button class="hdr-btn" onclick="goTo('screen-med-select')">← Back</button>
+    <span class="title">📊 Medium Mode – Concept Review</span>
+  </div>
+  <div class="content" style="flex-direction:column;gap:22px;">
+    <div class="fc-page" style="max-width:800px;width:100%;">
+      <h2>🔵 Code Builder — if...else & elif</h2>
+      <p style="text-align:center;color:var(--text2);font-size:.9rem;margin-bottom:18px;">Build real Python programs by shooting the correct code lines in order!</p>
+      <div style="display:flex;gap:22px;flex-wrap:wrap;justify-content:center;">
+        <div style="background:var(--bg2);border-radius:14px;padding:16px;flex:1;min-width:200px;">
+          <h4 style="color:var(--green3);margin-bottom:8px;">📦 Program 1: Even/Odd</h4>
+          <div class="code-block" style="font-size:.75rem;">a = int(input("Enter number:"))
+if a%2==0:
+    print(a," is even")
+else:
+    print(a," is odd")</div>
+        </div>
+        <div style="background:var(--bg2);border-radius:14px;padding:16px;flex:1;min-width:200px;">
+          <h4 style="color:var(--green3);margin-bottom:8px;">📦 Program 2: Grade</h4>
+          <div class="code-block" style="font-size:.75rem;">m1=int(input("Mark 1:"))
+m2=int(input("Mark 2:"))
+avg=(m1+m2)/2
+if avg>=80: Grade A
+elif avg>=70: Grade B
+elif avg>=60: Grade C
+elif avg>=50: Grade D
+else: Grade E</div>
+        </div>
+      </div>
+      <button class="start-game-btn" onclick="startMediumGame(0)">🎯 Start Code Builder Shooter!</button>
+    </div>
+  </div>
+</div>
+
+<!-- MEDIUM GAME -->
+<div class="screen" id="screen-med-game">
+  <div class="game-header">
+    <button class="hdr-btn" id="med-back-btn">← Back</button>
+    <span class="title" id="med-title">🔵 Medium – Code Builder</span>
+    <div class="score-box">P1: <span id="med-p1">0</span></div>
+    <div class="score-box" id="med-p2-box">P2: <span id="med-p2">0</span></div>
+    <div class="timer-box" id="med-timer">10</div>
+    <div class="score-box" id="med-turn-box">Turn: P1</div>
+    <button class="hdr-btn" onclick="pauseGame()">⏸</button>
+    <button class="hdr-btn" onclick="goTo('screen-main')">✕ Exit</button>
+  </div>
+  <div class="game-layout">
+    <div class="game-panel-left">
+      <div class="side-card">
+        <h4>📌 Instructions</h4>
+        <p style="font-size:.78rem;line-height:1.7;color:var(--text2);">💣 Shoot code lines in correct order!<br>✅ Laser fires on correct tile<br>Fill all slots then check output!</p>
+      </div>
+    </div>
+    <div class="game-panel-center">
+      <div class="play-zone" id="med-tiles-zone"></div>
+      <div class="shooter" id="med-shooter">🫧<span style="font-size:2rem;">💣</span></div>
+    </div>
+    <div class="game-panel-right">
+      <div class="side-card">
+        <h4>🏗️ Code Builder</h4>
+        <div id="med-builder"></div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="med-prog" style="width:0%"></div></div>
+        <button class="check-output-btn" id="med-check-btn" onclick="goToOutputScreen('med')">✅ Check Output!</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HARD SELECT -->
+<div class="screen" id="screen-hard-select">
+  <div class="game-header">
+    <button class="hdr-btn" onclick="goTo('screen-main')">← Back</button>
+    <span class="title">🔴 Hard Mode – Loop Builder Shooter</span>
+  </div>
+  <div class="content">
+    <div class="mode-select-card">
+      <div style="font-size:3.5rem;margin-bottom:16px;">🔁</div>
+      <h2>Hard Mode</h2>
+      <p>Build loop programs and predict their output!</p>
+      <button class="ms-btn" style="background:linear-gradient(135deg,#ef5350,#ff8a65);color:#fff;" onclick="startHard('bot')">🤖 Play with Bot</button>
+      <button class="ms-btn ms-btn-friend" onclick="startHard('friend')">👫 Play with Friend</button>
+      <button class="ms-btn ms-btn-back" onclick="goTo('screen-main')">← Go Back</button>
+    </div>
+  </div>
+</div>
+
+<!-- HARD FLOWCHART -->
+<div class="screen" id="screen-hard-fc">
+  <div class="game-header">
+    <button class="hdr-btn" onclick="goTo('screen-hard-select')">← Back</button>
+    <span class="title">📊 Hard Mode – Loop Concepts</span>
+  </div>
+  <div class="content" style="flex-direction:column;gap:22px;padding:20px;">
+    <div class="fc-page" style="max-width:900px;width:100%;">
+      <h2>🔴 Loop Builder — while & for</h2>
+      <div style="display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-bottom:18px;">
+        <div style="background:var(--bg2);border-radius:14px;padding:14px;flex:1;min-width:180px;">
+          <h4 style="color:var(--green3);margin-bottom:8px;">🔁 Program 1: while</h4>
+          <div class="code-block" style="font-size:.75rem;">i = 10
+while (i<=15):
+    print(i,end='\t')
+    i = i + 1
+Output: 10 11 12 13 14 15</div>
+        </div>
+        <div style="background:var(--bg2);border-radius:14px;padding:14px;flex:1;min-width:180px;">
+          <h4 style="color:var(--green3);margin-bottom:8px;">🔁 Program 2: for string</h4>
+          <div class="code-block" style="font-size:.75rem;">for word in 'Computer':
+    print(word,end=' ')
+else:
+    print("\nEnd of the loop")
+Output: C o m p u t e r</div>
+        </div>
+        <div style="background:var(--bg2);border-radius:14px;padding:14px;flex:1;min-width:180px;">
+          <h4 style="color:var(--green3);margin-bottom:8px;">🔁 Program 3: nested</h4>
+          <div class="code-block" style="font-size:.75rem;">i=1
+while (i<=6):
+    for j in range(1,i):
+        print(j,end='\t')
+    print(end='\n')
+    i += 1
+Output: triangle pattern</div>
+        </div>
+      </div>
+      <button class="start-game-btn" style="background:linear-gradient(135deg,#ef5350,#ff8a65);" onclick="startHardGame(0)">🎯 Start Loop Builder Shooter!</button>
+    </div>
+  </div>
+</div>
+
+<!-- HARD GAME -->
+<div class="screen" id="screen-hard-game">
+  <div class="game-header">
+    <button class="hdr-btn" id="hard-back-btn">← Back</button>
+    <span class="title" id="hard-title">🔴 Hard – Loop Builder</span>
+    <div class="score-box">P1: <span id="hard-p1">0</span></div>
+    <div class="score-box" id="hard-p2-box">P2: <span id="hard-p2">0</span></div>
+    <div class="timer-box" id="hard-timer">10</div>
+    <div class="score-box" id="hard-turn-box">Turn: P1</div>
+    <button class="hdr-btn" onclick="pauseGame()">⏸</button>
+    <button class="hdr-btn" onclick="goTo('screen-main')">✕ Exit</button>
+  </div>
+  <div class="game-layout">
+    <div class="game-panel-left">
+      <div class="side-card">
+        <h4>📌 Tips</h4>
+        <p style="font-size:.78rem;line-height:1.7;color:var(--text2);">💣 Watch indentation!<br>Loop bodies are indented.<br>Shoot in exact order.<br>✨ Laser fires on hit!</p>
+      </div>
+      <div class="side-card">
+        <h4>✅ Answer Progress</h4>
+        <div class="answer-box" id="hard-answer-box"></div>
+      </div>
+    </div>
+    <div class="game-panel-center">
+      <div class="play-zone" id="hard-tiles-zone"></div>
+      <div class="shooter" id="hard-shooter">🫧<span style="font-size:2rem;">💣</span></div>
+    </div>
+    <div class="game-panel-right">
+      <div class="side-card">
+        <h4>🏗️ Code Builder</h4>
+        <div id="hard-builder"></div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="hard-prog" style="width:0%"></div></div>
+        <button class="check-output-btn" id="hard-check-btn" onclick="goToOutputScreen('hard')">✅ Check Output!</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- OUTPUT SCREEN — Program display + user input + run -->
+<div class="screen" id="screen-output">
+  <div class="game-header">
+    <button class="hdr-btn" id="output-back-btn">← Back</button>
+    <span class="title" id="output-title">🖥️ Program Output</span>
+  </div>
+  <div class="content" style="flex-direction:column;align-items:center;padding:30px 20px;">
+    <div class="output-screen-card">
+      <h2 id="output-prog-title">Program: Even/Odd Checker</h2>
+      <p style="color:var(--text2);font-size:.9rem;margin-top:4px;">Great job building the program! Now let's run it with real inputs.</p>
+      <div class="output-prog-display" id="output-prog-display"></div>
+      <div id="output-inputs-area"></div>
+      <button class="run-btn" onclick="runProgram()">▶ Run Program</button>
+      <div class="output-result-box" id="output-result-box"></div>
+      <div style="display:flex;gap:12px;margin-top:18px;flex-wrap:wrap;" id="output-nav-btns"></div>
+    </div>
+  </div>
+</div>
+
+<!-- FINAL QUIZ -->
+<div class="screen" id="screen-quiz">
+  <div class="game-header">
+    <button class="hdr-btn" onclick="goTo('screen-main')">← Back</button>
+    <span class="title">🏆 Level 4 Final Quiz</span>
+    <button class="hdr-btn" onclick="pauseGame()">⏸</button>
+  </div>
+  <div class="content" id="quiz-content"></div>
+</div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+let gameMode = 'bot';
+let currentTopic = 0;
+let paused = false;
+let timerInterval = null;
+let timeLeft = 10;
+let currentPlayer = 1;
+let scores = {p1:0, p2:0};
+let currentSlot = 0;
+let totalSlots = 0;
+let currentMode = 'easy';
+let botBusy = false;           // Replaces botBannerActive — cleaner gate
+let outputContext = {};        // Stores info for output screen
+
+// ============================================================
+// DATA
+// ============================================================
+const easyTopics = [
+  {
+    title: 'if...else',
+    synRef: 'if <condition>:\n    statements-block 1\nelse:\n    statements-block 2',
+    lines: ['if <condition>:', '    statements-block 1', 'else:', '    statements-block 2'],
+    distractors: ['for i in range(n):', 'while condition:', 'elif condition:', 'break', 'continue', 'print("hello")', 'def function():'],
+    backScreen: 'screen-easy-fc1',
+    // Output screen config
+    progTitle: 'if...else: Age Checker',
+    progDisplay: 'age = <span class="output-highlight">INPUT</span>\nif age >= 18:\n    print("Adult")\nelse:\n    print("Minor")',
+    inputs: [{label: 'Enter age:', key: 'age', type: 'number'}],
+    runner: (vals) => {
+      const age = parseInt(vals.age);
+      if (isNaN(age)) return '⚠ Please enter a number!';
+      return age >= 18 ? `Adult` : `Minor`;
+    },
+    nextAction: () => { goTo('screen-easy-anim2'); setTimeout(initAnim2, 400); }
+  },
+  {
+    title: 'if...elif...else',
+    synRef: 'if <condition-1>:\n    block 1\nelif <condition-2>:\n    block 2\nelse:\n    block n',
+    lines: ['if <condition-1>:', '    block 1', 'elif <condition-2>:', '    block 2', 'else:', '    block n'],
+    distractors: ['for i in range(n):', 'while condition:', 'break', 'continue', 'def f():', 'return x'],
+    backScreen: 'screen-easy-fc2',
+    progTitle: 'if...elif...else: Grade Checker',
+    progDisplay: 'score = <span class="output-highlight">INPUT</span>\nif score >= 80:\n    print("Grade: A")\nelif score >= 70:\n    print("Grade: B")\nelif score >= 60:\n    print("Grade: C")\nelif score >= 50:\n    print("Grade: D")\nelse:\n    print("Grade: E")',
+    inputs: [{label: 'Enter score (0-100):', key: 'score', type: 'number'}],
+    runner: (vals) => {
+      const s = parseInt(vals.score);
+      if (isNaN(s)) return '⚠ Enter a number!';
+      if (s >= 80) return 'Grade: A';
+      if (s >= 70) return 'Grade: B';
+      if (s >= 60) return 'Grade: C';
+      if (s >= 50) return 'Grade: D';
+      return 'Grade: E';
+    },
+    nextAction: () => { goTo('screen-easy-anim3'); setTimeout(initAnim3, 400); }
+  },
+  {
+    title: 'for loop',
+    synRef: 'for counter_var in sequence:\n    statements-block 1',
+    lines: ['for counter_var in sequence:', '    statements-block 1'],
+    distractors: ['while condition:', 'if condition:', 'else:', 'break', 'continue', 'elif:', 'import os'],
+    backScreen: 'screen-easy-fc3',
+    progTitle: 'for loop: Print Numbers',
+    progDisplay: 'for i in range(<span class="output-highlight">START</span>, <span class="output-highlight">END</span>):\n    print(i, end=" ")',
+    inputs: [
+      {label: 'Start (range start):', key: 'start', type: 'number'},
+      {label: 'End (range end):', key: 'end', type: 'number'}
+    ],
+    runner: (vals) => {
+      const s = parseInt(vals.start), e = parseInt(vals.end);
+      if (isNaN(s)||isNaN(e)) return '⚠ Enter numbers!';
+      if (e - s > 50) return '⚠ Range too large! Try smaller.';
+      return Array.from({length: e-s}, (_,i) => s+i).join(' ');
+    },
+    nextAction: () => { goTo('screen-easy-anim4'); setTimeout(initAnim4, 400); }
+  },
+  {
+    title: 'while loop',
+    synRef: 'while <condition>:\n    statements-block 1',
+    lines: ['while <condition>:', '    statements-block 1'],
+    distractors: ['for i in range(n):', 'if condition:', 'else:', 'break', 'continue', 'elif:', 'print(x)'],
+    backScreen: 'screen-easy-fc4',
+    progTitle: 'while loop: Count Up',
+    progDisplay: 'i = 1\nwhile i <= <span class="output-highlight">LIMIT</span>:\n    print(i, end=" ")\n    i += 1',
+    inputs: [{label: 'Count up to:', key: 'limit', type: 'number'}],
+    runner: (vals) => {
+      const n = parseInt(vals.limit);
+      if (isNaN(n)) return '⚠ Enter a number!';
+      if (n > 50) return '⚠ Too large! Try ≤ 50.';
+      return Array.from({length: n}, (_,i) => i+1).join(' ');
+    },
+    nextAction: () => goTo('screen-med-select')
+  }
+];
+
+const medProgs = [
+  {
+    title: 'Even/Odd Checker',
+    lines: ['a = int(input("Enter any number :"))', 'if a%2==0:', '    print(a," is even")', 'else:', '    print(a," is odd")'],
+    distractors: ['if a%2==1:', '    print(a," is zero")', 'elif a==0:', 'for i in range(a):', 'while a>0:', 'a = a + 1'],
+    progTitle: 'Medium: Even/Odd Checker',
+    progDisplay: 'a = int(input("Enter any number:"))\nif a%2==0:\n    print(a," is even")\nelse:\n    print(a," is odd")',
+    inputs: [{label: 'Enter any number:', key: 'a', type: 'number'}],
+    runner: (vals) => {
+      const a = parseInt(vals.a);
+      if (isNaN(a)) return '⚠ Enter a number!';
+      return a % 2 === 0 ? `${a}  is even` : `${a}  is odd`;
+    },
+    nextAction: () => startMediumGame(1)
+  },
+  {
+    title: 'Grade Calculator',
+    lines: ['m1=int(input("Mark 1:"))', 'm2=int(input("Mark 2:"))', 'avg=(m1+m2)/2', 'if avg>=80:', '    print("Grade: A")', 'elif avg>=70:', '    print("Grade: B")', 'elif avg>=60:', '    print("Grade: C")', 'elif avg>=50:', '    print("Grade: D")', 'else:', '    print("Grade: E")'],
+    distractors: ['if avg>90:', '    print("Grade: S")', 'while avg>0:', 'for i in avg:', 'avg=m1*m2', 'print(m1+m2)'],
+    progTitle: 'Medium: Grade Calculator',
+    progDisplay: 'm1 = int(input("Mark 1:"))\nm2 = int(input("Mark 2:"))\navg = (m1+m2)/2\nif avg>=80:   print("Grade: A")\nelif avg>=70: print("Grade: B")\nelif avg>=60: print("Grade: C")\nelif avg>=50: print("Grade: D")\nelse:         print("Grade: E")',
+    inputs: [
+      {label: 'Mark 1 (0-100):', key: 'm1', type: 'number'},
+      {label: 'Mark 2 (0-100):', key: 'm2', type: 'number'}
+    ],
+    runner: (vals) => {
+      const m1 = parseInt(vals.m1), m2 = parseInt(vals.m2);
+      if (isNaN(m1)||isNaN(m2)) return '⚠ Enter both marks!';
+      const avg = (m1+m2)/2;
+      if (avg>=80) return 'Grade: A';
+      if (avg>=70) return 'Grade: B';
+      if (avg>=60) return 'Grade: C';
+      if (avg>=50) return 'Grade: D';
+      return 'Grade: E';
+    },
+    nextAction: () => goTo('screen-hard-select')
+  }
+];
+
+const hardProgs = [
+  {
+    title: 'while: 10 to 15',
+    lines: ['i = 10', 'while (i<=15):', "    print(i,end='\\t')", '    i = i + 1'],
+    distractors: ['i = 0', 'while (i<=10):', "    print(i,end='\\n')", 'i = i - 1', 'for i in range(10):', 'if i<=15:'],
+    progTitle: 'Hard: while Loop (10 to 15)',
+    progDisplay: "i = 10\nwhile (i<=15):\n    print(i, end='\\t')\n    i = i + 1",
+    inputs: [],
+    runner: () => '10\t11\t12\t13\t14\t15',
+    nextAction: () => startHardGame(1)
+  },
+  {
+    title: 'for loop on string',
+    lines: ["for word in 'Computer':", "    print(word,end=' ')", 'else:', '    print("\\nEnd of the loop")'],
+    distractors: ["for word in 'Python':", "    print(word,end='\\t')", 'while word:', "    print(word+'!')", 'break', 'continue'],
+    progTitle: "Hard: for Loop on String",
+    progDisplay: "for word in 'Computer':\n    print(word, end=' ')\nelse:\n    print('\\nEnd of the loop')",
+    inputs: [],
+    runner: () => 'C o m p u t e r \nEnd of the loop',
+    nextAction: () => startHardGame(2)
+  },
+  {
+    title: 'Nested loop triangle',
+    lines: ['i=1', 'while (i<=6):', '    for j in range(1,i):', "        print(j,end='\\t')", "    print(end='\\n')", '    i += 1'],
+    distractors: ['i=0', 'while (i<=5):', '    for j in range(i):', "        print(i,end='\\t')", '    i -= 1', 'break'],
+    progTitle: 'Hard: Nested Loop Triangle',
+    progDisplay: "i = 1\nwhile (i<=6):\n    for j in range(1,i):\n        print(j, end='\\t')\n    print(end='\\n')\n    i += 1",
+    inputs: [],
+    runner: () => {
+      let out = '';
+      for (let i=1;i<=6;i++){
+        let row='';
+        for(let j=1;j<i;j++) row+=j+'\t';
+        out+=row+'\n';
+      }
+      return out.trimEnd();
+    },
+    nextAction: () => initQuiz()
+  }
+];
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+  if (id==='screen-easy-anim1') initAnim1();
+  if (id==='screen-easy-anim2') setTimeout(initAnim2,400);
+  if (id==='screen-easy-anim3') setTimeout(initAnim3,400);
+  if (id==='screen-easy-anim4') setTimeout(initAnim4,400);
+}
+
+// ============================================================
+// LASER — Clean straight beam
+// ============================================================
+function fireLaser(shooterEl, tileEl, zone) {
+  const sRect = shooterEl.getBoundingClientRect();
+  const tRect = tileEl.getBoundingClientRect();
+  const zRect = zone.getBoundingClientRect();
+
+  // Start: top-center of shooter, End: center of tile
+  const sx = sRect.left + sRect.width/2 - zRect.left;
+  const sy = sRect.top - zRect.top;         // top of shooter
+  const tx = tRect.left + tRect.width/2 - zRect.left;
+  const ty = tRect.top + tRect.height/2 - zRect.top;
+
+  const dx = tx - sx, dy = ty - sy;
+  const len = Math.sqrt(dx*dx + dy*dy);
+  const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+
+  const beam = document.createElement('div');
+  beam.className = 'laser-beam';
+  beam.style.cssText = `left:${sx}px;top:${sy}px;width:${len}px;transform-origin:0 50%;transform:rotate(${angle}deg);`;
+  zone.appendChild(beam);
+
+  const burst = document.createElement('div');
+  burst.className = 'laser-impact';
+  burst.style.cssText = `left:${tx}px;top:${ty}px;`;
+  zone.appendChild(burst);
+
+  setTimeout(() => { beam.remove(); burst.remove(); }, 320);
+}
+
+// ============================================================
+// ANSWER BOX — Left side live progress
+// ============================================================
+function buildAnswerBox(containerId, lines) {
+  const box = document.getElementById(containerId);
+  if (!box) return;
+  box.innerHTML = lines.map((l,i) =>
+    `<div class="answer-line" id="${containerId}-line-${i}">${l.replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/ /g,'&nbsp;') || '&nbsp;'}</div>`
+  ).join('');
+}
+
+function fillAnswerLine(containerId, idx) {
+  const line = document.getElementById(`${containerId}-line-${idx}`);
+  if (line) line.classList.add('filled');
+}
+
+// ============================================================
+// EASY MODE
+// ============================================================
+function startEasy(mode) {
+  gameMode = mode;
+  scores = {p1:0, p2:0};
+  currentPlayer = 1;
+  goTo('screen-easy-anim1');
+}
+
+function startEasyGame(topicIdx) {
+  currentTopic = topicIdx;
+  currentMode = 'easy';
+  currentSlot = 0;
+  botBusy = false;
+  const t = easyTopics[topicIdx];
+  totalSlots = t.lines.length;
+
+  document.getElementById('easy-back-btn').onclick = () => goTo(t.backScreen);
+  document.getElementById('easy-title').textContent = `🟢 Easy – ${t.title}`;
+  document.getElementById('easy-syn-ref').textContent = t.synRef;
+  document.getElementById('easy-p1').textContent = 0;
+  document.getElementById('easy-p2').textContent = 0;
+  document.getElementById('easy-p2-box').style.opacity = gameMode==='bot' ? '.5' : '1';
+  document.getElementById('easy-check-btn').classList.remove('visible');
+
+  buildBuilder('easy-builder', t.lines, 'easy');
+  buildAnswerBox('easy-answer-box', t.lines);
+  document.getElementById('easy-prog').style.width = '0%';
+  spawnTilesForMode('easy-tiles-zone', t.lines, t.distractors, (tile) => {
+    tile.onclick = () => easyShoot(tile, t);
+  });
+  resetTimer('easy-timer');
+  goTo('screen-easy-game');
+}
+
+function easyShoot(tile, topic) {
+  if (paused) return;
+  const zone = document.getElementById('easy-tiles-zone');
+  const shooter = document.getElementById('easy-shooter');
+  const expected = topic.lines[currentSlot];
+
+  if (tile.dataset.text === expected) {
+    fireLaser(shooter, tile, zone);
+    tile.classList.add('correct');
+    tile.style.pointerEvents = 'none';
+    setTimeout(() => tile.remove(), 400);
+    fillSlot('easy-slot-'+currentSlot, expected);
+    fillAnswerLine('easy-answer-box', currentSlot);
+    currentSlot++;
+    document.getElementById('easy-prog').style.width = Math.round(currentSlot/totalSlots*100)+'%';
+    addScore('easy');
+    if (currentSlot < totalSlots) {
+      spawnNextTile('easy-tiles-zone', topic.lines, topic.distractors, currentSlot, (tile) => {
+        tile.onclick = () => easyShoot(tile, topic);
+      });
+    } else {
+      clearInterval(timerInterval);
+      document.getElementById('easy-check-btn').classList.add('visible');
+    }
+  } else {
+    tile.classList.add('wrong');
+    setTimeout(() => tile.classList.remove('wrong'), 450);
+    if (gameMode === 'bot') triggerBot(() => {
+      const correct = findTile('easy-tiles-zone', expected);
+      if (correct) easyShoot(correct, topic);
+    });
+  }
+}
+
+// ============================================================
+// MEDIUM MODE
+// ============================================================
+function startMedium(mode) {
+  gameMode = mode;
+  scores = {p1:0, p2:0};
+  goTo('screen-med-fc');
+}
+
+function startMediumGame(progIdx) {
+  currentTopic = progIdx;
+  currentMode = 'med';
+  currentSlot = 0;
+  botBusy = false;
+  const p = medProgs[progIdx];
+  totalSlots = p.lines.length;
+
+  document.getElementById('med-back-btn').onclick = () => goTo('screen-med-fc');
+  document.getElementById('med-title').textContent = `🔵 Medium – ${p.title}`;
+  document.getElementById('med-p1').textContent = 0;
+  document.getElementById('med-p2').textContent = 0;
+  document.getElementById('med-p2-box').style.opacity = gameMode==='bot' ? '.5' : '1';
+  document.getElementById('med-check-btn').classList.remove('visible');
+
+  buildBuilder('med-builder', p.lines, 'med');
+  document.getElementById('med-prog').style.width = '0%';
+  spawnTilesForMode('med-tiles-zone', p.lines, p.distractors, (tile) => {
+    tile.onclick = () => medShoot(tile, p);
+  });
+  resetTimer('med-timer');
+  goTo('screen-med-game');
+}
+
+function medShoot(tile, prog) {
+  if (paused) return;
+  const zone = document.getElementById('med-tiles-zone');
+  const shooter = document.getElementById('med-shooter');
+  const expected = prog.lines[currentSlot];
+
+  if (tile.dataset.text === expected) {
+    fireLaser(shooter, tile, zone);
+    tile.classList.add('correct');
+    tile.style.pointerEvents = 'none';
+    setTimeout(() => tile.remove(), 400);
+    fillSlot('med-slot-'+currentSlot, expected);
+    currentSlot++;
+    document.getElementById('med-prog').style.width = Math.round(currentSlot/totalSlots*100)+'%';
+    addScore('med');
+    if (currentSlot < totalSlots) {
+      spawnNextTile('med-tiles-zone', prog.lines, prog.distractors, currentSlot, (tile) => {
+        tile.onclick = () => medShoot(tile, prog);
+      });
+    } else {
+      clearInterval(timerInterval);
+      document.getElementById('med-check-btn').classList.add('visible');
+    }
+  } else {
+    tile.classList.add('wrong');
+    setTimeout(() => tile.classList.remove('wrong'), 450);
+    if (gameMode === 'bot') triggerBot(() => {
+      const correct = findTile('med-tiles-zone', expected);
+      if (correct) medShoot(correct, prog);
+    });
+  }
+}
+
+// ============================================================
+// HARD MODE
+// ============================================================
+function startHard(mode) {
+  gameMode = mode;
+  scores = {p1:0, p2:0};
+  goTo('screen-hard-fc');
+}
+
+function startHardGame(progIdx) {
+  currentTopic = progIdx;
+  currentMode = 'hard';
+  currentSlot = 0;
+  botBusy = false;
+  const p = hardProgs[progIdx];
+  totalSlots = p.lines.length;
+
+  document.getElementById('hard-back-btn').onclick = () => goTo('screen-hard-fc');
+  document.getElementById('hard-title').textContent = `🔴 Hard – ${p.title}`;
+  document.getElementById('hard-p1').textContent = 0;
+  document.getElementById('hard-p2').textContent = 0;
+  document.getElementById('hard-p2-box').style.opacity = gameMode==='bot' ? '.5' : '1';
+  document.getElementById('hard-check-btn').classList.remove('visible');
+
+  buildBuilder('hard-builder', p.lines, 'hard');
+  buildAnswerBox('hard-answer-box', p.lines);
+  document.getElementById('hard-prog').style.width = '0%';
+  spawnTilesForMode('hard-tiles-zone', p.lines, p.distractors, (tile) => {
+    tile.onclick = () => hardShoot(tile, p);
+  });
+  resetTimer('hard-timer');
+  goTo('screen-hard-game');
+}
+
+function hardShoot(tile, prog) {
+  if (paused) return;
+  const zone = document.getElementById('hard-tiles-zone');
+  const shooter = document.getElementById('hard-shooter');
+  const expected = prog.lines[currentSlot];
+
+  if (tile.dataset.text === expected) {
+    fireLaser(shooter, tile, zone);
+    tile.classList.add('correct');
+    tile.style.pointerEvents = 'none';
+    setTimeout(() => tile.remove(), 400);
+    fillSlot('hard-slot-'+currentSlot, expected);
+    fillAnswerLine('hard-answer-box', currentSlot);
+    currentSlot++;
+    document.getElementById('hard-prog').style.width = Math.round(currentSlot/totalSlots*100)+'%';
+    addScore('hard');
+    if (currentSlot < totalSlots) {
+      spawnNextTile('hard-tiles-zone', prog.lines, prog.distractors, currentSlot, (tile) => {
+        tile.onclick = () => hardShoot(tile, prog);
+      });
+    } else {
+      clearInterval(timerInterval);
+      document.getElementById('hard-check-btn').classList.add('visible');
+    }
+  } else {
+    tile.classList.add('wrong');
+    setTimeout(() => tile.classList.remove('wrong'), 450);
+    if (gameMode === 'bot') triggerBot(() => {
+      const correct = findTile('hard-tiles-zone', expected);
+      if (correct) hardShoot(correct, prog);
+    });
+  }
+}
+
+// ============================================================
+// OUTPUT SCREEN
+// ============================================================
+function goToOutputScreen(mode) {
+  let prog;
+  if (mode === 'easy') prog = easyTopics[currentTopic];
+  else if (mode === 'med') prog = medProgs[currentTopic];
+  else prog = hardProgs[currentTopic];
+
+  outputContext = { prog, mode };
+
+  document.getElementById('output-title').textContent = '🖥️ ' + prog.progTitle;
+  document.getElementById('output-prog-title').textContent = prog.progTitle;
+  document.getElementById('output-prog-display').innerHTML = prog.progDisplay;
+  document.getElementById('output-result-box').className = 'output-result-box';
+  document.getElementById('output-result-box').textContent = '';
+
+  // Build input fields
+  const area = document.getElementById('output-inputs-area');
+  if (prog.inputs.length === 0) {
+    area.innerHTML = '<p style="font-size:.9rem;color:var(--text2);margin:12px 0;">This program runs without user input. Click ▶ Run to see the output!</p>';
+  } else {
+    area.innerHTML = prog.inputs.map(inp => `
+      <div class="input-row">
+        <label>${inp.label}</label>
+        <input type="${inp.type}" id="inp-${inp.key}" placeholder="Enter value..." />
+      </div>
+    `).join('');
+  }
+
+  // Nav buttons
+  const navArea = document.getElementById('output-nav-btns');
+  navArea.innerHTML = `
+    <button class="next-prog-btn" onclick="doNextAction()">➡ Next Program</button>
+    <button class="next-prog-btn" style="background:linear-gradient(135deg,#66bb6a,#4caf50);" onclick="goTo('screen-main')">🏠 Home</button>
+  `;
+
+  document.getElementById('output-back-btn').onclick = () => {
+    if (mode==='easy') goTo('screen-easy-game');
+    else if (mode==='med') goTo('screen-med-game');
+    else goTo('screen-hard-game');
+  };
+
+  goTo('screen-output');
+}
+
+function runProgram() {
+  const prog = outputContext.prog;
+  const vals = {};
+  prog.inputs.forEach(inp => {
+    const el = document.getElementById('inp-'+inp.key);
+    vals[inp.key] = el ? el.value : '';
+  });
+
+  const result = prog.runner(vals);
+  const box = document.getElementById('output-result-box');
+  box.textContent = '>>> Output:\n' + (typeof result === 'function' ? result() : result);
+  box.classList.add('show');
+}
+
+function doNextAction() {
+  outputContext.prog.nextAction();
+}
+
+// ============================================================
+// BOT — fires ONCE per player mistake, then stops
+// ============================================================
+function triggerBot(callback) {
+  if (botBusy) return;   // Already acting, ignore
+  botBusy = true;
+  showTurnBanner('🤖 Bot\'s Turn');
+  setTimeout(() => {
+    callback();
+    // After bot fires, reset so player can play again
+    setTimeout(() => {
+      botBusy = false;
+      showTurnBanner('🎮 Your Turn');
+    }, 600);
+  }, 1400);
+}
+
+function findTile(zoneId, text) {
+  return Array.from(document.querySelectorAll(`#${zoneId} .syn-tile`))
+    .find(t => t.dataset.text === text && !t.classList.contains('correct'));
+}
+
+// ============================================================
+// SHARED HELPERS
+// ============================================================
+function buildBuilder(containerId, lines, prefix) {
+  const div = document.getElementById(containerId);
+  div.innerHTML = '';
+  lines.forEach((_, i) => {
+    const slot = document.createElement('div');
+    slot.className = 'builder-slot';
+    slot.id = `${prefix}-slot-${i}`;
+    slot.innerHTML = `<span class="slot-num">${i+1}.</span><span class="slot-text"></span>`;
+    div.appendChild(slot);
+  });
+}
+
+function fillSlot(slotId, text) {
+  const slot = document.getElementById(slotId);
+  if (!slot) return;
+  slot.classList.add('filled');
+  slot.querySelector('.slot-text').textContent = text;
+}
+
+function addScore(mode) {
+  const prefix = mode === 'easy' ? 'easy' : mode === 'med' ? 'med' : 'hard';
+  if (currentPlayer===1) {
+    scores.p1++;
+    document.getElementById(prefix+'-p1').textContent = scores.p1;
+  } else {
+    scores.p2++;
+    document.getElementById(prefix+'-p2').textContent = scores.p2;
+  }
+}
+
+function spawnTilesForMode(zoneId, lines, distractors, onClickSetup) {
+  const zone = document.getElementById(zoneId);
+  zone.innerHTML = '';
+  requestAnimationFrame(() => {
+    const all = [...lines, ...distractors.slice(0,4)];
+    shuffle(all);
+    placeTilesInGrid(zone, all, distractors, onClickSetup);
+  });
+}
+
+function placeTilesInGrid(zone, items, distractors, onClickSetup) {
+  const W = zone.clientWidth || 440;
+  const H = zone.clientHeight || 300;
+  const cols = Math.ceil(Math.sqrt(items.length * 1.6));
+  const rows = Math.ceil(items.length / cols);
+  const cW = W / cols, cH = H / rows;
+
+  items.forEach((text, i) => {
+    const col = i % cols, row = Math.floor(i / cols);
+    const tW = Math.min(text.length * 8 + 40, 200);
+    const x = Math.max(8, Math.min(W-tW-8, col*cW + cW/2 - tW/2 + (Math.random()-.5)*cW*.25));
+    const y = Math.max(8, Math.min(H-44, row*cH + cH/2 - 20 + (Math.random()-.5)*cH*.25));
+
+    const tile = document.createElement('div');
+    tile.className = 'syn-tile' + (distractors.includes(text) ? ' distractor' : '');
+    tile.textContent = text;
+    tile.style.left = x+'px';
+    tile.style.top = y+'px';
+    tile.style.animationDelay = (i*.08)+'s';
+    tile.dataset.text = text;
+    onClickSetup(tile);
+    zone.appendChild(tile);
+  });
+}
+
+function spawnNextTile(zoneId, lines, distractors, slotIdx, onClickSetup) {
+  const zone = document.getElementById(zoneId);
+  if (slotIdx >= lines.length) return;
+  const W = zone.clientWidth||440, H = zone.clientHeight||300;
+  const text = lines[slotIdx];
+  const tW = Math.min(text.length * 8 + 40, 200);
+  const tile = document.createElement('div');
+  tile.className = 'syn-tile';
+  tile.textContent = text;
+  tile.style.left = Math.max(8, Math.random()*(W-tW-8))+'px';
+  tile.style.top = Math.max(8, Math.random()*(H-50))+'px';
+  tile.dataset.text = text;
+  onClickSetup(tile);
+  zone.appendChild(tile);
+}
+
+let bannerTO = null;
+function showTurnBanner(text) {
+  const old = document.querySelector('.turn-banner');
+  if (old) old.remove();
+  clearTimeout(bannerTO);
+  const b = document.createElement('div');
+  b.className = 'turn-banner';
+  b.textContent = text;
+  document.body.appendChild(b);
+  bannerTO = setTimeout(() => { if (b.parentNode) b.remove(); }, 1450);
+}
+
+function resetTimer(timerId) {
+  clearInterval(timerInterval);
+  timeLeft = 10;
+  const el = document.getElementById(timerId);
+  if (!el) return;
+  el.textContent = 10;
+  el.classList.remove('urgent');
+  timerInterval = setInterval(() => {
+    if (paused) return;
+    timeLeft--;
+    el.textContent = timeLeft;
+    if (timeLeft <= 3) el.classList.add('urgent');
+    if (timeLeft <= 0) { clearInterval(timerInterval); setTimeout(() => resetTimer(timerId), 1200); }
+  }, 1000);
+}
+
+function pauseGame() { paused = true; document.getElementById('pauseOverlay').classList.add('show'); }
+function resumeGame() { paused = false; document.getElementById('pauseOverlay').classList.remove('show'); }
+function shuffle(arr) {
+  for (let i=arr.length-1;i>0;i--) {
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+
+// ============================================================
+// CONCEPT ANIMATIONS
+// ============================================================
+function initAnim1() {
+  const a=document.getElementById('char-a'), b=document.getElementById('char-b');
+  if(a){a.style.border='3px solid transparent';a.style.background='';}
+  if(b){b.style.border='3px solid transparent';b.style.background='';}
+  const r=document.getElementById('anim1-result');
+  if(r) r.style.display='none';
+}
+
+function selectChar(ch) {
+  const r=document.getElementById('anim1-result');
+  const a=document.getElementById('char-a'), b=document.getElementById('char-b');
+  if(ch==='B'){
+    b.style.border='3px solid #4caf50';b.style.background='#e8f5e9';
+    a.style.border='3px solid #ef5350';
+    r.innerHTML='🎉 <strong>Correct!</strong> Bella (age 25) is older!<br><br><strong>if</strong> age >= 25: → print("Capable")<br><strong>else:</strong> → print("Not capable yet")';
+    r.style.display='block';
+  } else {
+    a.style.border='3px solid #ef5350';
+    r.innerHTML='❌ Not quite! Alex is 20. <strong>Bella (25) is older.</strong><br>Try clicking Bella!';
+    r.style.display='block';
+  }
+}
+
+function initAnim2() {
+  const steps=document.getElementById('grade-steps');
+  if(!steps) return;
+  steps.innerHTML='';
+  const checks=[
+    {label:'score >= 80?',result:'❌ 75 < 80',color:'#ef5350'},
+    {label:'score >= 70?',result:'✅ 75 >= 70',color:'#4caf50'},
+    {label:'Grade: B',result:'',color:'#42a5f5'}
+  ];
+  checks.forEach((c,i)=>{
+    setTimeout(()=>{
+      const d=document.createElement('div');
+      d.style.cssText=`background:${c.color};color:#fff;border-radius:10px;padding:8px 12px;font-size:.8rem;font-weight:700;`;
+      d.innerHTML=c.label+(c.result?`<br><small>${c.result}`:'');
+      steps.appendChild(d);
+      if(i===2){const gr=document.getElementById('grade-result');if(gr)gr.textContent='🎓 Final: Grade B!';}
+    },i*700);
+  });
+}
+
+function initAnim3() {
+  const basket=document.getElementById('basket'), carried=document.getElementById('carried-box');
+  const person=document.getElementById('person3'), carryLabel=document.getElementById('carrying');
+  if(!basket) return;
+  let apples=['🍎','🍎','🍎','🍎','🍎'], carriedArr=[], idx=0;
+  const interval=setInterval(()=>{
+    if(idx>=apples.length){clearInterval(interval);if(carryLabel)carryLabel.textContent='Done! All 5 apples carried ✅';return;}
+    apples.splice(idx,1,'⬜');
+    if(basket) basket.textContent=apples.join('');
+    carriedArr.push('🍎');
+    if(carried) carried.textContent=carriedArr.join('');
+    if(carryLabel) carryLabel.textContent=`Carrying apple ${idx+1}...`;
+    if(person){person.style.transform='scale(1.2)';setTimeout(()=>{if(person)person.style.transform='scale(1)';},300);}
+    idx++;
+  },700);
+}
+
+function initAnim4() {
+  const gl=document.getElementById('glass-fill'), pctEl=document.getElementById('glass-pct');
+  const p4=document.getElementById('anim4-person'), status=document.getElementById('while-status');
+  if(!gl) return;
+  let pct=0;
+  const interval=setInterval(()=>{
+    pct+=20;
+    gl.style.background=`linear-gradient(to top,#42a5f5 ${pct}%,#e3f2fd ${pct}%)`;
+    if(pctEl) pctEl.textContent=pct+'%';
+    if(status) status.textContent=pct<100?`while glass < 100%: fill more... (${pct}%)`:'✅ glass == 100%: Loop Stops!';
+    if(p4) p4.textContent=pct<100?'😐':'😄';
+    if(pct>=100) clearInterval(interval);
+  },600);
+}
+
+// ============================================================
+// QUIZ
+// ============================================================
+const quizData = [
+  {q:'Which keyword is used when the condition is False?', opts:['if','elif','else','for'], ans:2},
+  {q:'What comes after "if" in a chain condition?', opts:['else','elif','then','loop'], ans:1},
+  {q:'Which loop works while condition is True?', opts:['for loop','while loop','do-while','repeat'], ans:1},
+  {q:'Which loop is used for each item in a sequence?', opts:['while loop','for loop','if loop','elif loop'], ans:1},
+  {q:'If a=56 in even/odd program, what prints?', opts:['56 is odd','56 is even','even','error'], ans:1},
+  {q:'Grade code: m1=34, m2=78 → avg=56 → Grade?', opts:['Grade: A','Grade: B','Grade: D','Grade: E'], ans:2},
+  {q:'while(i<=15) starting i=10, last value printed?', opts:['14','15','16','10'], ans:1},
+  {q:'"for word in \'Computer\'" loops through?', opts:['Numbers 0-8','Each char C,o,m,...','Words in sentence','None'], ans:1}
+];
+
+let quizIdx=0, quizScore=0, quizAnswered=false;
+
+function initQuiz() {
+  quizIdx=0; quizScore=0;
+  renderQuiz();
+  goTo('screen-quiz');
+}
+
+function renderQuiz() {
+  const content=document.getElementById('quiz-content');
+  if(quizIdx>=quizData.length){showResult();return;}
+  const q=quizData[quizIdx];
+  quizAnswered=false;
+  const dots=quizData.map((_,i)=>`<div class="qprog-dot ${i<quizIdx?'done':''} ${i===quizIdx?'active':''}"></div>`).join('');
+  content.innerHTML=`
+    <div class="quiz-card">
+      <h2>🏆 Level 4 Final Quiz</h2>
+      <p class="quiz-sub">Question ${quizIdx+1} of ${quizData.length}</p>
+      <div class="quiz-progress">${dots}</div>
+      <div class="quiz-q">
+        <p>Q${quizIdx+1}. ${q.q}</p>
+        <div class="quiz-options">
+          ${q.opts.map((o,i)=>`<button class="quiz-opt" onclick="answerQuiz(${i})" id="qopt-${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:14px;"><span class="score-badge">Score: ${quizScore}/${quizData.length}</span></div>
+    </div>`;
+}
+
+function answerQuiz(idx) {
+  if(quizAnswered) return;
+  quizAnswered=true;
+  const q=quizData[quizIdx];
+  document.querySelectorAll('.quiz-opt').forEach((btn,i)=>{
+    if(i===q.ans) btn.classList.add('correct');
+    else if(i===idx&&i!==q.ans) btn.classList.add('wrong');
+    btn.disabled=true;
+  });
+  if(idx===q.ans) quizScore++;
+  setTimeout(()=>{quizIdx++;renderQuiz();},1000);
+}
+
+function showResult() {
+  const content=document.getElementById('quiz-content');
+  const pct=(quizScore/quizData.length)*100;
+  const stars=pct>=80?'⭐⭐⭐':pct>=60?'⭐⭐':'⭐';
+  const msg=pct>=80?'Outstanding! You\'re a Control Structures Master! 🎉':pct>=60?'Great job! Almost there! 💪':'Keep practicing — you\'ve got this! 📚';
+  content.innerHTML=`
+    <div class="quiz-card result-card" style="text-align:center;">
+      <div class="stars">${stars}</div>
+      <h2>Quiz Complete!</h2>
+      <p style="color:var(--text2);margin-top:6px;">${msg}</p>
+      <div class="result-score">You scored <strong>${quizScore} / ${quizData.length}</strong> correct (${Math.round(pct)}%)</div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px;">
+        <button class="res-btn res-retry" onclick="initQuiz()">🔄 Retry Quiz</button>
+        <button class="res-btn res-back" onclick="goTo('screen-main')">🏠 Back to Level 4</button>
+        <button class="res-btn res-next" onclick="alert('🎉 Congratulations! Level 5 coming soon!')">➡ Next Level</button>
+      </div>
+    </div>`;
+}
+
+// ============================================================
+// GENTLE TILE DRIFT
+// ============================================================
+setInterval(()=>{
+  document.querySelectorAll('.syn-tile').forEach(t=>{
+    if(!t.classList.contains('correct')&&!t.classList.contains('wrong')){
+      const dy=(Math.random()-.5)*1.2, dx=(Math.random()-.5)*0.9;
+      const zone=t.parentElement;
+      if(!zone) return;
+      const maxY=zone.clientHeight-50, maxX=zone.clientWidth-130;
+      t.style.top=Math.max(8,Math.min(maxY,parseFloat(t.style.top)||0+dy))+'px';
+      t.style.left=Math.max(8,Math.min(maxX,parseFloat(t.style.left)||0+dx))+'px';
+    }
+  });
+},250);
+</script>
+</body>
+</html>

@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LGG | Python Arena - Grade 12</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-bg: #050b18;
+            --card-bg: rgba(20, 30, 60, 0.6);
+            --accent-cyan: #00f2ff;
+            --accent-purple: #bc13fe;
+            --accent-blue: #3d5afe;
+            --text-color: #e0e0e0;
+            --neon-glow: 0 0 15px rgba(0, 242, 255, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Animated Background Canvas */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at center, #101a35 0%, #050b18 100%);
+        }
+
+        /* Header Styling */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(5, 11, 24, 0.8);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(0, 242, 255, 0.2);
+            z-index: 1000;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .back-btn {
+            text-decoration: none;
+            color: var(--text-color);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 20px;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 242, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: var(--accent-cyan);
+            color: #000;
+            box-shadow: var(--neon-glow);
+            transform: translateX(-5px);
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            letter-spacing: 5px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(188, 19, 254, 0.3);
+        }
+
+        /* Hero Section */
+        .hero {
+            padding-top: 150px;
+            padding-bottom: 50px;
+            text-align: center;
+            animation: fadeIn 1.5s ease-out;
+        }
+
+        .grade-tag {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--accent-cyan);
+            letter-spacing: 3px;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .main-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4rem;
+            font-weight: 900;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: white;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #b0b0b0;
+            max-width: 600px;
+            margin: 0 auto 30px;
+            line-height: 1.6;
+        }
+
+        .arena-hint {
+            color: var(--accent-purple);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            animation: pulse 2s infinite;
+        }
+
+        /* Level Cards Grid */
+        .grid-container {
+            max-width: 1200px;
+            margin: 50px auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            padding: 0 20px 100px;
+        }
+
+        .level-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px 30px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .level-card.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .level-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at top right, rgba(0, 242, 255, 0.1), transparent);
+            pointer-events: none;
+        }
+
+        .level-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 242, 255, 0.2);
+        }
+
+        .level-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: var(--accent-cyan);
+            text-shadow: 0 0 15px var(--accent-cyan);
+        }
+
+        .level-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            color: var(--accent-purple);
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .level-topic {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .play-btn {
+            display: inline-block;
+            text-decoration: none;
+            background: transparent;
+            color: white;
+            border: 2px solid var(--accent-cyan);
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+        }
+
+        .play-btn:hover {
+            background: var(--accent-cyan);
+            color: #000;
+            box-shadow: 0 0 20px var(--accent-cyan);
+        }
+
+        /* Specific Card Accents */
+        .card-1 { border-bottom: 4px solid #00f2ff; }
+        .card-2 { border-bottom: 4px solid #bc13fe; }
+        .card-3 { border-bottom: 4px solid #3d5afe; }
+        .card-4 { border-bottom: 4px solid #ff0055; }
+        .card-5 { border-bottom: 4px solid #ffcc00; }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; text-shadow: 0 0 10px var(--accent-purple); }
+            100% { opacity: 0.5; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-title { font-size: 2.5rem; }
+            .grid-container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <header>
+        <a href="ComputerScience.html" class="back-btn">
+            <i class="fas fa-arrow-left"></i> BACK
+        </a>
+        <div class="logo">LGG</div>
+        <div style="width: 100px;"></div> <!-- Spacer for symmetry -->
+    </header>
+
+    <section class="hero">
+        <span class="grade-tag">Grade 12</span>
+        <h1 class="main-title">Unit 1 – Python Arena</h1>
+        <p class="subtitle">Master Python through interactive levels, coding challenges, and quiz battles. Your journey to expert coding starts here.</p>
+        <p class="arena-hint">CHOOSE YOUR LEVEL AND ENTER THE ARENA</p>
+    </section>
+
+    <div class="grid-container">
+        <!-- Level 1 -->
+        <div class="level-card card-1">
+            <span class="level-number">LEVEL 1</span>
+            <div class="level-icon"><i class="fas fa-terminal"></i></div>
+            <h2 class="level-topic">Basic Print</h2>
+            <a href="levle1.html" class="play-btn">Play Game</a>
+        </div>
+
+        <!-- Level 2 -->
+        <div class="level-card card-2">
+            <span class="level-number">LEVEL 2</span>
+            <div class="level-icon"><i class="fas fa-calculator"></i></div>
+            <h2 class="level-topic">Operators</h2>
+            <a href="levle2.html" class="play-btn">Play Game</a>
+        </div>
+
+        <!-- Level 3 -->
+        <div class="level-card card-3">
+            <span class="level-number">LEVEL 3</span>
+            <div class="level-icon"><i class="fas fa-quote-right"></i></div>
+            <h2 class="level-topic">Literals</h2>
+            <a href="levle3.html" class="play-btn">Play Game</a>
+        </div>
+
+        <!-- Level 4 -->
+        <div class="level-card card-4">
+            <span class="level-number">LEVEL 4</span>
+            <div class="level-icon"><i class="fas fa-code-branch"></i></div>
+            <h2 class="level-topic">Control & If</h2>
+            <a href="levle4.html" class="play-btn">Play Game</a>
+        </div>
+
+        <!-- Level 5 -->
+        <div class="level-card card-5">
+            <span class="level-number">LEVEL 5</span>
+            <div class="level-icon"><i class="fas fa-trophy"></i></div>
+            <h2 class="level-topic">Final Quiz</h2>
+            <a href="level5.html" class="play-btn">Play Game</a>
+        </div>
+    </div>
+
+    <script>
+        // Particle Background System
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 0.5;
+                this.speedY = (Math.random() - 0.5) * 0.5;
+                this.opacity = Math.random() * 0.5 + 0.2;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if (this.x > canvas.width || this.x < 0 || this.y > canvas.height || this.y < 0) {
+                    this.reset();
+                }
+            }
+
+            draw() {
+                ctx.fillStyle = `rgba(0, 242, 255, ${this.opacity})`;
+                ctx.shadowBlur = 5;
+                ctx.shadowColor = '#00f2ff';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            for (let i = 0; i < 100; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+
+        initParticles();
+        animate();
+
+        // Staggered Card Animation on Load
+        document.addEventListener('DOMContentLoaded', () => {
+            const cards = document.querySelectorAll('.level-card');
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.classList.add('show');
+                }, 200 * index);
+            });
+        });
+
+        // Add magnetic effect to cards
+        document.querySelectorAll('.level-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateX = (y - centerY) / 10;
+                const rotateY = (centerX - x) / 10;
+                
+                card.style.transform = `translateY(-15px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = `translateY(0) rotateX(0) rotateY(0)`;
+            });
+        });
+    </script>
+</body>
+</html>

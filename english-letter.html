@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Letter Master – Grade 11</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080c14;--bg2:#0d1221;--bg3:#111827;--card:#0f1a2e;--border:#1e3a5f;--neon:#00f5ff;--neon2:#7b2fff;--neon3:#ff2d78;--gold:#ffd700;--text:#c8e6ff;--muted:#4a6fa5;--success:#39ff14;--warn:#ffaa00;--glow:0 0 20px var(--neon),0 0 40px rgba(0,245,255,.3);--glow3:0 0 20px var(--neon3),0 0 40px rgba(255,45,120,.3)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,245,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,255,.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(0,245,255,.06) 0%,transparent 70%);pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 16px}
+header{padding:13px 0;border-bottom:1px solid var(--border);background:rgba(8,12,20,.95);backdrop-filter:blur(12px);position:sticky;top:0;z-index:100}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.logo{font-family:'Orbitron',sans-serif;font-size:clamp(.95rem,2.5vw,1.35rem);font-weight:900;color:var(--neon);text-shadow:var(--glow);letter-spacing:2px;white-space:nowrap}
+.logo span{color:var(--neon3);text-shadow:var(--glow3)}
+.hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hud-item{display:flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-family:'Share Tech Mono',monospace;font-size:.8rem}
+.hud-xp{color:var(--gold)}.hud-level{color:var(--neon)}.hud-pts{color:var(--neon3)}
+.btn-back-eng{background:none;border:1px solid var(--border);color:var(--muted);padding:5px 11px;border-radius:8px;cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:.88rem;font-weight:600;transition:all .2s;display:flex;align-items:center;gap:5px}
+.btn-back-eng:hover{border-color:var(--neon);color:var(--neon)}
+.progress-bar-wrap{background:var(--bg2);border-bottom:1px solid var(--border);padding:5px 0}
+.progress-track{height:5px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--neon),var(--neon2));border-radius:3px;transition:width .5s;box-shadow:0 0 10px var(--neon)}
+.progress-label{display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted);margin-top:3px;font-family:'Share Tech Mono',monospace}
+.screen{display:none;padding:22px 0 60px;animation:fadeIn .4s ease}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* HOME */
+.home-hero{text-align:center;padding:32px 0 22px}
+.home-hero h1{font-family:'Orbitron',sans-serif;font-size:clamp(1.7rem,5vw,3rem);font-weight:900;background:linear-gradient(135deg,var(--neon),var(--neon2),var(--neon3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.1;margin-bottom:8px}
+.home-hero p{color:var(--muted);font-size:.98rem;max-width:480px;margin:0 auto 24px}
+.badge-row{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-bottom:26px}
+.badge{padding:3px 11px;border-radius:20px;font-size:.73rem;font-weight:600;border:1px solid;letter-spacing:1px;text-transform:uppercase}
+.bc{border-color:var(--neon);color:var(--neon);background:rgba(0,245,255,.08)}
+.bp{border-color:var(--neon2);color:var(--neon2);background:rgba(123,47,255,.08)}
+.bk{border-color:var(--neon3);color:var(--neon3);background:rgba(255,45,120,.08)}
+.mode-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.mode-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px 18px;cursor:pointer;transition:transform .25s,border-color .25s,box-shadow .25s;position:relative;overflow:hidden}
+.mode-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .3s;border-radius:16px}
+.mc-c::before{background:radial-gradient(ellipse at 30% 20%,rgba(0,245,255,.10) 0%,transparent 70%)}
+.mc-p::before{background:radial-gradient(ellipse at 30% 20%,rgba(123,47,255,.10) 0%,transparent 70%)}
+.mc-k::before{background:radial-gradient(ellipse at 30% 20%,rgba(255,45,120,.10) 0%,transparent 70%)}
+.mode-card:hover::before{opacity:1}.mode-card:hover{transform:translateY(-4px)}
+.mc-c:hover{border-color:var(--neon);box-shadow:0 8px 28px rgba(0,245,255,.15)}
+.mc-p:hover{border-color:var(--neon2);box-shadow:0 8px 28px rgba(123,47,255,.15)}
+.mc-k:hover{border-color:var(--neon3);box-shadow:0 8px 28px rgba(255,45,120,.15)}
+.mode-icon{font-size:2rem;margin-bottom:10px}
+.mode-card h3{font-family:'Orbitron',sans-serif;font-size:.9rem;font-weight:700;margin-bottom:6px;letter-spacing:1px}
+.mc-c h3{color:var(--neon)}.mc-p h3{color:var(--neon2)}.mc-k h3{color:var(--neon3)}
+.mode-card p{color:var(--muted);font-size:.85rem;line-height:1.5}
+.mode-card .diff{display:inline-block;margin-top:10px;font-size:.68rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:3px 9px;border-radius:12px}
+.mc-c .diff{background:rgba(0,245,255,.12);color:var(--neon)}.mc-p .diff{background:rgba(123,47,255,.12);color:var(--neon2)}.mc-k .diff{background:rgba(255,45,120,.12);color:var(--neon3)}
+.stats-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.stat-box{text-align:center;padding:14px 22px;background:var(--card);border:1px solid var(--border);border-radius:14px;min-width:100px}
+.stat-num{font-family:'Orbitron',sans-serif;font-size:1.6rem}
+
+/* SECTION HEADER */
+.sec-header{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.sec-back{background:var(--card);border:1px solid var(--border);color:var(--text);padding:5px 12px;border-radius:8px;cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:.86rem;font-weight:600;transition:all .2s}
+.sec-back:hover{border-color:var(--neon);color:var(--neon)}
+.sec-title{font-family:'Orbitron',sans-serif;font-size:clamp(.9rem,2.5vw,1.25rem);font-weight:700;color:var(--neon);text-shadow:0 0 14px rgba(0,245,255,.5)}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:10px;border:none;font-family:'Rajdhani',sans-serif;font-size:.94rem;font-weight:700;cursor:pointer;transition:all .25s;letter-spacing:.4px;position:relative;overflow:hidden}
+.btn::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.1),transparent);opacity:0;transition:opacity .2s}
+.btn:hover::after{opacity:1}
+.btn-n{background:var(--neon);color:var(--bg);box-shadow:0 0 15px rgba(0,245,255,.5)}.btn-n:hover{box-shadow:0 0 25px rgba(0,245,255,.8);transform:translateY(-2px)}
+.btn-p{background:var(--neon2);color:#fff;box-shadow:0 0 15px rgba(123,47,255,.5)}.btn-p:hover{box-shadow:0 0 25px rgba(123,47,255,.8);transform:translateY(-2px)}
+.btn-k{background:var(--neon3);color:#fff;box-shadow:0 0 15px rgba(255,45,120,.5)}.btn-k:hover{box-shadow:0 0 25px rgba(255,45,120,.8);transform:translateY(-2px)}
+.btn-g{background:transparent;color:var(--text);border:1px solid var(--border)}.btn-g:hover{border-color:var(--neon);color:var(--neon)}
+.btn-gold{background:var(--gold);color:#000;box-shadow:0 0 15px rgba(255,215,0,.5)}.btn-gold:hover{box-shadow:0 0 25px rgba(255,215,0,.8);transform:translateY(-2px)}
+.btn-sm{padding:5px 12px;font-size:.83rem}.btn-lg{padding:12px 24px;font-size:1rem}
+
+/* CARD / FIELD */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px}
+.field-wrap{margin-bottom:11px}
+.field-label{font-size:.76rem;color:var(--muted);font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+input[type=text],textarea{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:.94rem;padding:8px 12px;outline:none;resize:vertical;transition:border-color .2s}
+input[type=text]:focus,textarea:focus{border-color:var(--neon);box-shadow:0 0 0 2px rgba(0,245,255,.10)}
+textarea{min-height:80px}
+.nav-row{display:flex;gap:9px;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:18px 0}
+.tag{display:inline-block;padding:2px 8px;border-radius:12px;font-size:.68rem;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+.tg{background:rgba(57,255,20,.1);color:var(--success)}.tk{background:rgba(255,45,120,.1);color:var(--neon3)}
+.info-box{background:rgba(0,245,255,.06);border:1px solid rgba(0,245,255,.18);border-radius:10px;padding:10px 14px;font-size:.85rem;color:var(--text);margin-bottom:12px}
+.info-box b{color:var(--neon)}
+
+/* PHASE BANNERS */
+.phase-banner{text-align:center;padding:9px 16px;border-radius:12px;font-family:'Orbitron',sans-serif;font-size:.76rem;letter-spacing:2px;margin-bottom:14px;font-weight:700}
+.ph-learn{background:rgba(255,215,0,.1);border:1px solid rgba(255,215,0,.3);color:var(--gold)}
+.ph-test{background:rgba(0,245,255,.1);border:1px solid rgba(0,245,255,.3);color:var(--neon)}
+
+/* TEACH INLINE */
+.teach-example{background:var(--bg);border-left:3px solid var(--neon);padding:10px 14px;border-radius:0 8px 8px 0;font-family:'Share Tech Mono',monospace;font-size:.8rem;line-height:1.85;margin-bottom:10px;white-space:pre-wrap;overflow-x:auto}
+.teach-tip{background:rgba(255,215,0,.08);border:1px solid rgba(255,215,0,.25);border-radius:8px;padding:8px 12px;font-size:.84rem;color:var(--gold)}
+.teach-prog-dots{display:flex;gap:5px;margin-left:auto}
+.teach-prog-dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:background .3s}
+.teach-prog-dot.active-d{background:var(--neon);box-shadow:0 0 6px var(--neon)}
+.teach-prog-dot.done-d{background:var(--success)}
+
+/* BUILD DRAG-DROP */
+.builder-steps{display:flex;gap:5px;margin-bottom:16px;flex-wrap:wrap}
+.step-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;border:2px solid var(--border);color:var(--muted);font-family:'Share Tech Mono',monospace;transition:all .3s}
+.step-dot.done{border-color:var(--success);color:var(--success);background:rgba(57,255,20,.1)}
+.step-dot.active{border-color:var(--neon);color:var(--neon);background:rgba(0,245,255,.1);box-shadow:0 0 9px rgba(0,245,255,.3)}
+.pool-zone{display:flex;flex-wrap:wrap;gap:7px;min-height:46px;padding:9px;border:2px dashed var(--border);border-radius:10px;margin-bottom:14px}
+.drag-zone{min-height:46px;border:2px dashed var(--border);border-radius:9px;padding:6px;margin-bottom:6px;transition:border-color .2s,background .2s;display:flex;flex-direction:column;gap:5px}
+.drag-zone.over{border-color:var(--neon);background:rgba(0,245,255,.05)}
+.drag-zone.correct{border-color:var(--success)!important;background:rgba(57,255,20,.07)!important}
+.drag-zone.wrong{border-color:var(--neon3)!important;background:rgba(255,45,120,.07)!important}
+.drag-item{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 12px;cursor:grab;user-select:none;font-size:.86rem;transition:all .2s;display:flex;align-items:center;gap:6px}
+.drag-item:hover{border-color:var(--neon);background:rgba(0,245,255,.06)}
+.drag-item.dragging{opacity:.35}
+.drag-handle{color:var(--muted);font-size:.78rem}
+.drop-label{font-size:.72rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;font-family:'Share Tech Mono',monospace}
+.preview-box{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px 20px;font-family:'Share Tech Mono',monospace;font-size:.8rem;line-height:1.9;color:var(--text);white-space:pre-wrap;min-height:160px}
+.preview-box .ph{color:var(--border);font-style:italic}
+
+/* FILL-IN-THE-BLANK */
+.blank-letter-display{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:20px;font-family:'Share Tech Mono',monospace;font-size:.85rem;line-height:2.3;min-height:180px;margin-bottom:12px}
+.blank-slot{display:inline-block;min-width:82px;height:28px;border-bottom:2px dashed var(--neon2);border-radius:4px;background:rgba(123,47,255,.08);margin:0 3px;vertical-align:middle;text-align:center;line-height:28px;font-size:.82rem;cursor:pointer;transition:all .22s;position:relative}
+.blank-slot.dragover{border-color:var(--neon);background:rgba(0,245,255,.12)}
+.blank-slot.correct{border-color:var(--success)!important;background:rgba(57,255,20,.15)!important;color:var(--success);font-weight:700;border-style:solid}
+.blank-slot.wrong{border-color:var(--neon3)!important;background:rgba(255,45,120,.15)!important;color:var(--neon3);border-style:solid}
+.blank-slot.filled{border-style:solid;border-color:var(--neon2);background:rgba(123,47,255,.12);color:var(--text)}
+.word-bank{display:flex;flex-wrap:wrap;gap:7px;padding:12px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;margin-bottom:12px;min-height:50px}
+.word-chip{background:var(--bg3);border:1px solid var(--neon2);border-radius:20px;padding:5px 13px;cursor:grab;user-select:none;font-family:'Share Tech Mono',monospace;font-size:.8rem;color:var(--neon2);transition:all .2s;white-space:nowrap}
+.word-chip:hover{background:rgba(123,47,255,.15);box-shadow:0 0 9px rgba(123,47,255,.3)}
+.word-chip.used{opacity:.28;cursor:not-allowed;pointer-events:none}
+.word-chip.dragging{opacity:.35}
+
+/* TIMER */
+.timer-wrap{display:flex;align-items:center;gap:7px;font-family:'Orbitron',sans-serif;font-size:1.2rem;font-weight:700}
+.timer-val{color:var(--neon);text-shadow:var(--glow)}
+.timer-val.warn{color:var(--warn);text-shadow:0 0 12px var(--warn)}
+.timer-val.danger{color:var(--neon3);text-shadow:var(--glow3);animation:pulse .5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+/* SCENARIO */
+.scenario-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-bottom:18px}
+.sc-opt{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:15px;cursor:pointer;transition:all .22s}
+.sc-opt:hover,.sc-opt.sel{border-color:var(--neon2);background:rgba(123,47,255,.08);box-shadow:0 0 14px rgba(123,47,255,.18)}
+.sc-opt .sc-em{font-size:1.6rem;margin-bottom:6px}
+.sc-opt h5{font-family:'Orbitron',sans-serif;font-size:.75rem;color:var(--neon2);margin-bottom:3px}
+.sc-opt p{font-size:.78rem;color:var(--muted);line-height:1.4}
+.sc-card{background:var(--card);border:1px solid var(--neon2);border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:0 0 14px rgba(123,47,255,.15)}
+.sc-card h4{font-family:'Orbitron',sans-serif;font-size:.88rem;color:var(--neon2);margin-bottom:6px}
+.sc-card p{color:var(--text);font-size:.9rem;line-height:1.6}
+.sc-sec{margin-bottom:12px}
+.sc-sec-lbl{font-family:'Orbitron',sans-serif;font-size:.73rem;color:var(--muted);letter-spacing:1px;margin-bottom:5px;display:flex;align-items:center;gap:6px}
+.sc-lnum{width:20px;height:20px;border-radius:50%;background:var(--neon2);color:#fff;font-size:.7rem;display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.sc-inp{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Share Tech Mono',monospace;font-size:.83rem;padding:9px 12px;outline:none;resize:vertical;transition:border-color .2s}
+.sc-inp:focus{border-color:var(--neon2);box-shadow:0 0 0 2px rgba(123,47,255,.13)}
+.sc-inp.ok-f{border-color:var(--success)!important;background:rgba(57,255,20,.05)!important}
+.sc-inp.err-f{border-color:var(--neon3)!important;background:rgba(255,45,120,.05)!important}
+
+/* WRONG POPUP */
+.wrong-popup{position:fixed;inset:0;background:rgba(8,12,20,.90);backdrop-filter:blur(8px);z-index:600;display:none;align-items:center;justify-content:center;padding:16px}
+.wrong-popup.open{display:flex}
+.wrong-box{background:var(--card);border:2px solid var(--neon3);border-radius:18px;padding:26px 24px;max-width:430px;width:100%;text-align:center;box-shadow:0 0 28px rgba(255,45,120,.3);animation:pop .35s cubic-bezier(.34,1.56,.64,1)}
+.wrong-box .wic{font-size:2.8rem;margin-bottom:8px}
+.wrong-box h3{font-family:'Orbitron',sans-serif;font-size:.95rem;color:var(--neon3);margin-bottom:7px}
+.wrong-box .wmsg{color:var(--text);font-size:.92rem;line-height:1.6;margin-bottom:13px}
+.wrong-box .wfix{background:rgba(0,245,255,.07);border:1px solid rgba(0,245,255,.25);border-radius:9px;padding:9px 13px;font-size:.87rem;margin-bottom:14px;color:var(--neon);text-align:left}
+.wrong-box .wfix b{display:block;font-family:'Orbitron',sans-serif;font-size:.7rem;margin-bottom:3px;letter-spacing:1px}
+
+/* RESULT MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(8,12,20,.88);backdrop-filter:blur(8px);z-index:300;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:30px 26px;max-width:450px;width:92%;box-shadow:0 0 40px rgba(0,0,0,.6);animation:pop .35s cubic-bezier(.34,1.56,.64,1);text-align:center}
+@keyframes pop{from{transform:scale(.75);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-icon{font-size:3rem;margin-bottom:7px}
+.modal h2{font-family:'Orbitron',sans-serif;font-size:1.35rem;margin-bottom:5px}
+.score-big{font-family:'Orbitron',sans-serif;font-size:2.5rem;font-weight:900;background:linear-gradient(135deg,var(--neon),var(--neon2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin:7px 0}
+.stars{font-size:1.7rem;margin:5px 0;letter-spacing:5px}
+.feedback-list{text-align:left;margin:12px 0}
+.feedback-item{display:flex;align-items:flex-start;gap:6px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:.86rem;line-height:1.4}
+.fb-icon{font-size:.9rem;margin-top:2px;flex-shrink:0}
+.fb-ok{color:var(--success)}.fb-warn{color:var(--warn)}.fb-err{color:var(--neon3)}
+.xp-gained{background:rgba(255,215,0,.12);border:1px solid rgba(255,215,0,.3);border-radius:9px;padding:6px 15px;color:var(--gold);font-size:.93rem;font-weight:700;display:inline-block;margin:8px 0}
+.modal-btns{display:flex;gap:9px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;z-index:700;background:var(--card);border:1px solid var(--gold);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:9px;box-shadow:0 0 18px rgba(255,215,0,.3);animation:toastIn .4s cubic-bezier(.34,1.56,.64,1);max-width:270px}
+.toast.hide{animation:toastOut .3s ease forwards}
+@keyframes toastIn{from{transform:translateX(120%);opacity:0}to{transform:none;opacity:1}}
+@keyframes toastOut{to{transform:translateX(120%);opacity:0}}
+.ti{font-size:1.3rem}.tt{font-family:'Orbitron',sans-serif;font-size:.73rem;color:var(--gold)}.tb{font-size:.8rem;color:var(--text)}
+
+@media(max-width:600px){.mode-grid{grid-template-columns:1fr}.card{padding:15px}.modal{padding:20px 14px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="header-inner">
+      <div class="logo">Letter<span>Writting Grade 11</span></div>
+      <div class="hud">
+        <div class="hud-item hud-level">🏅 <span id="hud-level">Beginner</span></div>
+        <div class="hud-item hud-xp">⚡ <span id="hud-xp">0</span> XP</div>
+        <div class="hud-item hud-pts">❤️ <span id="hud-score">0</span> pts</div>
+        <button class="btn-back-eng" onclick="window.location.href='english-12thUnit1.html'">← Back</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="progress-bar-wrap">
+  <div class="wrap">
+    <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:5%"></div></div>
+    <div class="progress-label"><span id="prog-label">Beginner Progress</span><span id="prog-pct">5%</span></div>
+  </div>
+</div>
+
+<!-- HOME -->
+<div class="screen active" id="screen-home">
+  <div class="wrap">
+    <div class="home-hero">
+      <h1>Letter WRITNG</h1>
+      <p>Learn, practise, and master formal letter writing through fun interactive challenges!</p>
+      <div class="badge-row">
+        <span class="badge bc">Grade 10</span>
+        <span class="badge bp">3 Game Modes</span>
+        <span class="badge bk">Learn → Test</span>
+      </div>
+    </div>
+    <div class="mode-grid">
+      <div class="mode-card mc-c" onclick="goMode('build')">
+        <div class="mode-icon">🏗️</div>
+        <h3>Build-a-Letter</h3>
+        <p>Learn every part of a letter first with examples, then arrange and build your own!</p>
+        <div class="diff">Beginner – Learn First!</div>
+      </div>
+      <div class="mode-card mc-p" onclick="goMode('fix')">
+        <div class="mode-icon">🔍</div>
+        <h3>Fill-in-the-Blanks</h3>
+        <p>Drag missing words from the word bank into the correct blanks in a real letter.</p>
+        <div class="diff">Intermediate</div>
+      </div>
+      <div class="mode-card mc-k" onclick="goMode('scenario')">
+        <div class="mode-icon">🎯</div>
+        <h3>Scenario Challenge</h3>
+        <p>Write a complete letter for a real-life situation — section by section with feedback.</p>
+        <div class="diff">Advanced</div>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-num" id="stat-done" style="color:var(--neon)">0</div><div style="color:var(--muted);font-size:.8rem">Completed</div></div>
+      <div class="stat-box"><div class="stat-num" id="stat-xp" style="color:var(--neon2)">0</div><div style="color:var(--muted);font-size:.8rem">Total XP</div></div>
+      <div class="stat-box"><div class="stat-num" id="stat-badges" style="color:var(--gold)">0</div><div style="color:var(--muted);font-size:.8rem">Badges</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- BUILD-A-LETTER -->
+<div class="screen" id="screen-build">
+  <div class="wrap">
+    <div class="sec-header">
+      <button class="sec-back" onclick="goHome()">← Back</button>
+      <div class="sec-title">🏗️ Build-a-Letter</div>
+    </div>
+    <!-- LEARN PHASE -->
+    <div id="bl-learn">
+      <div class="phase-banner ph-learn">📖 LEARNING PHASE — Study each part, then take the test!</div>
+      <div class="info-box"><b>How it works:</b> Learn all 6 parts of a formal letter with examples. Use Next/Prev to navigate. When done, click "Start Test!" to be tested on what you've learned.</div>
+      <div class="card">
+        <div id="teach-inline"></div>
+        <div class="nav-row">
+          <button class="btn btn-g btn-sm" id="tp-prev" onclick="tPrev()" style="display:none">← Prev</button>
+          <button class="btn btn-gold btn-lg" id="tp-next" onclick="tNext()">Next Part →</button>
+        </div>
+      </div>
+    </div>
+    <!-- TEST PHASE -->
+    <div id="bl-test" style="display:none">
+      <div class="phase-banner ph-test">🧪 TEST PHASE — Show what you've learned!</div>
+      <div class="builder-steps" id="build-steps"></div>
+      <!-- Arrange -->
+      <div id="bl-arrange">
+        <div class="card">
+          <h3 style="font-family:'Orbitron',sans-serif;font-size:.9rem;color:var(--neon);margin-bottom:5px">STEP 1: ARRANGE THE LETTER PARTS</h3>
+          <div class="info-box"><b>Drag</b> parts from the word box below and <b>drop</b> into positions 1–6. Wrong placement = explanation popup!</div>
+          <div class="pool-zone" id="drag-pool"></div>
+          <div id="drop-zones"></div>
+          <div class="nav-row" style="justify-content:flex-end"><button class="btn btn-n" onclick="checkArrange()">Check Order ✓</button></div>
+        </div>
+      </div>
+      <!-- Write sections -->
+      <div id="bl-write" style="display:none">
+        <div class="card">
+          <h3 id="bsec-title" style="font-family:'Orbitron',sans-serif;font-size:.9rem;color:var(--neon);margin-bottom:4px"></h3>
+          <div id="bsec-hint" style="color:var(--muted);font-size:.84rem;margin-bottom:13px"></div>
+          <div id="bsec-fields"></div>
+          <div class="nav-row">
+            <button class="btn btn-g btn-sm" onclick="bPrev()">← Prev</button>
+            <button class="btn btn-n" onclick="bNext()">Next →</button>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div style="font-family:'Orbitron',sans-serif;font-size:.78rem;color:var(--muted);margin-bottom:7px">LIVE PREVIEW</div>
+        <div class="preview-box" id="build-preview"><span class="ph">Your letter will appear here as you build it...</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FILL-IN-THE-BLANK -->
+<div class="screen" id="screen-fix">
+  <div class="wrap">
+    <div class="sec-header">
+      <button class="sec-back" onclick="goHome()">← Back</button>
+      <div class="sec-title">🔍 Fill-in-the-Blanks</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap">
+      <div class="info-box" style="margin:0;flex:2"><b>Drag words</b> from the word bank → drop into blanks. Click a filled blank to return it. 🟢=Correct 🔴=Wrong after Submit.</div>
+      <div class="timer-wrap">⏱<span class="timer-val" id="fix-timer">03:00</span></div>
+    </div>
+    <div style="display:flex;gap:9px;margin-bottom:11px;flex-wrap:wrap;align-items:center">
+      <button class="btn btn-g btn-sm" onclick="loadNextFill()">Next Letter 🔄</button>
+      <span class="tag tk" id="fill-left">0 blanks left</span>
+      <span class="tag tg" id="fill-done">0 filled</span>
+    </div>
+    <div style="font-family:'Orbitron',sans-serif;font-size:.72rem;color:var(--muted);margin-bottom:5px;letter-spacing:1px">📦 WORD BANK — drag from here:</div>
+    <div class="word-bank" id="word-bank"></div>
+    <div style="font-family:'Orbitron',sans-serif;font-size:.72rem;color:var(--muted);margin-bottom:5px;letter-spacing:1px">📄 LETTER — drop into the blanks:</div>
+    <div class="blank-letter-display" id="blank-display"></div>
+    <div class="nav-row">
+      <button class="btn btn-g btn-sm" onclick="goHome()">Back</button>
+      <button class="btn btn-p" onclick="submitFill()">Check Answers →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCENARIO -->
+<div class="screen" id="screen-scenario">
+  <div class="wrap">
+    <div class="sec-header">
+      <button class="sec-back" onclick="goHome()">← Back</button>
+      <div class="sec-title">🎯 Scenario Challenge</div>
+    </div>
+    <div id="sc-pick">
+      <div class="info-box"><b>Choose a real-life scenario</b> below. Write each section of the letter with guidance. Each section is checked on submission!</div>
+      <div class="scenario-grid" id="sc-list"></div>
+      <button class="btn btn-k btn-lg" onclick="startScenario()">Start Challenge →</button>
+    </div>
+    <div id="sc-write" style="display:none">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap">
+        <div class="timer-wrap">⏱<span class="timer-val" id="sc-timer">06:00</span></div>
+        <div style="flex:1"></div>
+        <span class="tag tk" id="sc-type-tag"></span>
+      </div>
+      <div class="sc-card" id="sc-brief"></div>
+      <div style="font-family:'Orbitron',sans-serif;font-size:.74rem;color:var(--muted);margin-bottom:9px;letter-spacing:1px">FILL EACH SECTION OF YOUR LETTER:</div>
+      <div id="sc-sections"></div>
+      <div class="nav-row" style="margin-top:12px">
+        <div style="font-size:.84rem;color:var(--muted)">Words: <span id="sc-wordcount" style="color:var(--neon)">0</span></div>
+        <button class="btn btn-k btn-lg" onclick="submitScenario()">Submit & Check →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT MODAL -->
+<div class="modal-bg" id="result-modal">
+  <div class="modal">
+    <div class="modal-icon" id="res-icon">🏆</div>
+    <h2 id="res-title" style="color:var(--neon)">Excellent!</h2>
+    <div class="score-big" id="res-score">92</div>
+    <div class="stars" id="res-stars">⭐⭐⭐</div>
+    <div class="xp-gained" id="res-xp">+150 XP</div>
+    <div class="feedback-list" id="res-feedback"></div>
+    <div class="modal-btns">
+      <button class="btn btn-g" onclick="closeModal()">Close</button>
+      <button class="btn btn-n" onclick="playAgain()">Play Again 🔄</button>
+    </div>
+  </div>
+</div>
+
+<!-- WRONG PLACEMENT POPUP -->
+<div class="wrong-popup" id="wrong-popup">
+  <div class="wrong-box">
+    <div class="wic">❌</div>
+    <h3 id="wp-title">Wrong Position!</h3>
+    <div class="wmsg" id="wp-msg"></div>
+    <div class="wfix" id="wp-fix"></div>
+    <button class="btn btn-n" onclick="closeWrong()">Got it! Try Again 👍</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════
+//  STATE & HUD
+// ═══════════════════════════════════
+const state={xp:0,score:0,level:'Beginner',completed:0,badges:0};
+function addXP(n){state.xp+=n;state.score+=n;updateHUD();updateLevel();updateStats();}
+function updateHUD(){
+  document.getElementById('hud-xp').textContent=state.xp;
+  document.getElementById('hud-score').textContent=state.score;
+  document.getElementById('hud-level').textContent=state.level;
+  document.getElementById('stat-xp').textContent=state.xp;
+  document.getElementById('stat-badges').textContent=state.badges;
+  document.getElementById('stat-done').textContent=state.completed;
+  let pct=5;
+  if(state.level==='Beginner') pct=Math.min(99,5+(state.xp/200)*94);
+  else if(state.level==='Intermediate') pct=Math.min(99,5+((state.xp-200)/300)*94);
+  else pct=Math.min(99,5+((state.xp-500)/500)*94);
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('prog-pct').textContent=Math.round(pct)+'%';
+  document.getElementById('prog-label').textContent=state.level+' Progress';
+}
+function updateLevel(){const o=state.level;if(state.xp>=500)state.level='Advanced';else if(state.xp>=200)state.level='Intermediate';else state.level='Beginner';if(o!==state.level)toast('🎖️','Level Up!','You reached '+state.level+'!');}
+function updateStats(){document.getElementById('stat-done').textContent=state.completed;}
+
+// ═══════════════════════════════════
+//  NAV
+// ═══════════════════════════════════
+let currentMode=null;
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-'+id).classList.add('active');window.scrollTo(0,0);}
+function goHome(){showScreen('home');clearTimers();}
+function goMode(m){currentMode=m;showScreen(m);if(m==='build')initBuild();if(m==='fix')initFill();if(m==='scenario')initScenario();}
+function playAgain(){closeModal();goMode(currentMode);}
+
+// ═══════════════════════════════════
+//  TIMERS
+// ═══════════════════════════════════
+let timers={};
+function clearTimers(){Object.values(timers).forEach(clearInterval);timers={};}
+function startTimer(id,s,onTick,onEnd){let t=s;onTick(t);timers[id]=setInterval(()=>{t--;onTick(t);if(t<=0){clearInterval(timers[id]);onEnd();}},1000);}
+function fmt(s){const m=Math.floor(s/60),r=s%60;return String(m).padStart(2,'0')+':'+String(r).padStart(2,'0');}
+
+// ═══════════════════════════════════
+//  TEACHING DATA
+// ═══════════════════════════════════
+const PARTS=[
+  {num:1,label:"Sender's Address",emoji:"🏠",
+   meaning:"This is <b>your address</b> — the person writing the letter. It goes at the <b>top right corner</b>. It helps the recipient know where to send their reply.",
+   example:"Priya Sharma\n12 Lotus Street\nChennai – 600 001",
+   tip:"Always write your own address first. Do NOT write your name as part of the address — your name goes only at the bottom with the signature."},
+  {num:2,label:"Date",emoji:"📅",
+   meaning:"The <b>date</b> shows when the letter was written. It is placed just <b>below the sender's address</b>. Always write the <b>full date</b>: day, month (in full), and year.",
+   example:"30 March 2026",
+   tip:"Never use short forms like 30/03/26. Writing '30 March 2026' looks formal and professional."},
+  {num:3,label:"Receiver's Address",emoji:"📬",
+   meaning:"This is the address of the <b>person or organisation</b> you are writing to. It appears on the <b>left side</b>, below the date. Include their name, designation, and full address.",
+   example:"The Editor\nThe Daily Chronicle\n859 Anna Salai\nChennai – 600 002",
+   tip:"If you don't know the person's name, write only their title (e.g. The Manager, The Principal). This shows respect and keeps it formal."},
+  {num:4,label:"Greeting (Salutation)",emoji:"👋",
+   meaning:"The <b>greeting</b> opens the conversation. In a formal letter, always use <b>\"Dear\"</b> followed by the person's title and surname. End with a comma.",
+   example:"Dear Sir / Madam,\n\n— OR (if you know the name) —\n\nDear Ms Kavitha Rajan,",
+   tip:"Use 'Dear Sir/Madam' when you don't know the person. Use 'Dear Mr/Ms [Surname]' when you do. NEVER use 'Hello', 'Hi', or 'Hey' in a formal letter!"},
+  {num:5,label:"Body of the Letter",emoji:"✍️",
+   meaning:"The <b>body</b> contains the main message. It should have <b>3 paragraphs</b>:\n• <b>Para 1:</b> Why you are writing (your purpose)\n• <b>Para 2:</b> Details, reasons, or evidence\n• <b>Para 3:</b> What you expect or request",
+   example:"I am writing to bring to your attention the poor road\nconditions on MG Road in our city...\n\nOver the past month, three accidents have occurred\ndue to large potholes on this stretch...\n\nI urge the concerned authorities to repair the road\nimmediately to prevent further mishaps.",
+   tip:"One idea per paragraph. Use formal language — no slang, no contractions (don't, can't), no exclamation marks. Keep sentences clear and polite."},
+  {num:6,label:"Closing & Signature",emoji:"✒️",
+   meaning:"The <b>closing</b> is your polite goodbye. Choose based on greeting:\n• <b>Yours faithfully,</b> → when you used 'Dear Sir/Madam'\n• <b>Yours sincerely,</b> → when you used a person's name\n\nThen leave a blank line for your signature and write your full name.",
+   example:"Yours faithfully,\n\n\nPriya Sharma",
+   tip:"Never write 'Bye', 'Thanks', 'Regards', or 'Love' in a formal letter. The closing MUST match the greeting rule!"},
+];
+
+// ═══════════════════════════════════
+//  BUILD — LEARN PHASE
+// ═══════════════════════════════════
+let tIdx=0;
+function initBuild(){
+  tIdx=0;buildStep=-1;buildData={};
+  document.getElementById('bl-learn').style.display='';
+  document.getElementById('bl-test').style.display='none';
+  renderTeach();
+}
+function renderTeach(){
+  const p=PARTS[tIdx];
+  document.getElementById('teach-inline').innerHTML=`
+    <div style="display:flex;align-items:center;gap:11px;margin-bottom:13px">
+      <div style="font-size:2.2rem">${p.emoji}</div>
+      <div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:.72rem;color:var(--muted)">PART ${p.num} OF 6</div>
+        <div style="font-family:'Orbitron',sans-serif;font-size:1rem;color:var(--gold);font-weight:700">${p.label}</div>
+      </div>
+      <div class="teach-prog-dots">${PARTS.map((_,i)=>`<div class="teach-prog-dot ${i===tIdx?'active-d':i<tIdx?'done-d':''}"></div>`).join('')}</div>
+    </div>
+    <div style="font-size:.97rem;color:var(--text);line-height:1.72;margin-bottom:11px">${p.meaning.replace(/\n/g,'<br>')}</div>
+    <div style="font-family:'Orbitron',sans-serif;font-size:.7rem;color:var(--muted);margin-bottom:4px;letter-spacing:1px">📝 EXAMPLE:</div>
+    <pre class="teach-example">${p.example}</pre>
+    <div class="teach-tip">💡 ${p.tip}</div>
+  `;
+  document.getElementById('tp-prev').style.display=tIdx>0?'':'none';
+  const nb=document.getElementById('tp-next');
+  nb.textContent=tIdx<PARTS.length-1?'Next Part →':'🧪 Start Test!';
+  nb.className=tIdx<PARTS.length-1?'btn btn-n':'btn btn-gold btn-lg';
+}
+function tNext(){if(tIdx<PARTS.length-1){tIdx++;renderTeach();}else{startBuildTest();}}
+function tPrev(){if(tIdx>0){tIdx--;renderTeach();}}
+function startBuildTest(){
+  document.getElementById('bl-learn').style.display='none';
+  document.getElementById('bl-test').style.display='';
+  buildStep=-1;renderBuildSteps();
+  document.getElementById('bl-arrange').style.display='';
+  document.getElementById('bl-write').style.display='none';
+  initDragDrop();
+}
+
+// ═══════════════════════════════════
+//  BUILD — TEST PHASE
+// ═══════════════════════════════════
+const PART_ORDER=["Sender's Address","Date","Receiver's Address","Greeting","Body","Closing & Signature"];
+const PART_INFO={
+  "Sender's Address":{pos:1,meaning:"Your own address — must be at the TOP RIGHT, first thing in the letter.",example:"Priya Sharma, 12 Lotus Street, Chennai"},
+  "Date":{pos:2,meaning:"The date you are writing — goes just below your own address.",example:"30 March 2026"},
+  "Receiver's Address":{pos:3,meaning:"Address of the person you're writing to — goes on the LEFT below the date.",example:"The Editor, The Hindu, Chennai"},
+  "Greeting":{pos:4,meaning:"The formal salutation — always starts with 'Dear'.",example:"Dear Sir / Dear Ms Sharma,"},
+  "Body":{pos:5,meaning:"Main message — 3 paragraphs: purpose, details, request/closing.",example:"I am writing to..."},
+  "Closing & Signature":{pos:6,meaning:"Formal farewell — 'Yours faithfully' or 'Yours sincerely', then your name.",example:"Yours faithfully,\nPriya Sharma"},
+};
+
+let buildStep=-1,buildData={},dragItem=null;
+
+function renderBuildSteps(){
+  const el=document.getElementById('build-steps');el.innerHTML='';
+  ['Address','Date','Recipient','Greeting','Body','Closing'].forEach((s,i)=>{
+    const d=document.createElement('div');
+    d.className='step-dot'+(i<buildStep?' done':'')+(i===buildStep?' active':'');
+    d.textContent=i+1;d.title=s;el.appendChild(d);
+  });
+}
+
+function initDragDrop(){
+  const pool=document.getElementById('drag-pool');
+  const zones=document.getElementById('drop-zones');
+  pool.innerHTML='';zones.innerHTML='';
+  [...PART_ORDER].sort(()=>Math.random()-.5).forEach(p=>pool.appendChild(makeDI(p)));
+  PART_ORDER.forEach((_,i)=>{
+    const lbl=document.createElement('div');lbl.className='drop-label';lbl.textContent='Part '+(i+1);
+    const z=document.createElement('div');z.className='drag-zone';z.dataset.index=i;
+    z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('over');});
+    z.addEventListener('dragleave',()=>z.classList.remove('over'));
+    z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('over');dropDI(z);});
+    zones.appendChild(lbl);zones.appendChild(z);
+  });
+}
+function makeDI(text){
+  const d=document.createElement('div');d.className='drag-item';d.draggable=true;
+  d.innerHTML=`<span class="drag-handle">⠿</span>${text}`;d.dataset.part=text;
+  d.addEventListener('dragstart',()=>{dragItem=d;d.classList.add('dragging');});
+  d.addEventListener('dragend',()=>{d.classList.remove('dragging');dragItem=null;});
+  return d;
+}
+function dropDI(zone){
+  if(!dragItem)return;
+  const ex=zone.querySelector('.drag-item');
+  if(ex)document.getElementById('drag-pool').appendChild(ex);
+  zone.appendChild(dragItem);dragItem=null;
+}
+function checkArrange(){
+  const zones=document.querySelectorAll('#drop-zones .drag-zone');
+  let allOk=true;let firstWrong=null;
+  zones.forEach((z,i)=>{
+    const it=z.querySelector('.drag-item');
+    if(it&&it.dataset.part===PART_ORDER[i]){z.classList.add('correct');z.classList.remove('wrong');}
+    else{z.classList.add('wrong');z.classList.remove('correct');allOk=false;
+      if(!firstWrong&&it){firstWrong={placed:it.dataset.part,expectedAt:i};}
+    }
+  });
+  if(allOk){
+    addXP(30);toast('✅','Correct!','All parts in right order!');
+    setTimeout(()=>{buildStep=0;document.getElementById('bl-arrange').style.display='none';document.getElementById('bl-write').style.display='';renderBuildSection();renderBuildSteps();},700);
+  } else if(firstWrong){
+    const{placed,expectedAt}=firstWrong;
+    const inf=PART_INFO[placed];
+    const correct=PART_ORDER[expectedAt];
+    const ci=PART_INFO[correct];
+    showWrong(
+      `"${placed}" is in the wrong place!`,
+      `"<b>${placed}</b>" belongs at Position <b>${inf.pos}</b>, not Position ${expectedAt+1}.<br><br>${inf.meaning}`,
+      `✅ Position ${expectedAt+1} should be: <b>${correct}</b><br>${ci.meaning}<br><i>Example: ${ci.example}</i>`
+    );
+  }
+}
+function showWrong(title,msg,fix){
+  document.getElementById('wp-title').textContent=title;
+  document.getElementById('wp-msg').innerHTML=msg;
+  document.getElementById('wp-fix').innerHTML=`<b>What goes here:</b>${fix}`;
+  document.getElementById('wrong-popup').classList.add('open');
+}
+function closeWrong(){document.getElementById('wrong-popup').classList.remove('open');}
+
+const BUILD_SECS=[
+  {key:'sender',label:"Sender's Address",hint:"Enter your name, street address, and city.",
+   fields:[{id:'s-name',label:'Your Name',ph:'e.g. Priya Sharma'},{id:'s-addr',label:'Street Address',ph:'e.g. 12 Lotus Street'},{id:'s-city',label:'City & Postcode',ph:'e.g. Chennai 600001'}]},
+  {key:'date',label:"Date",hint:"Write today's full date (e.g. 30 March 2026).",
+   fields:[{id:'date',label:'Date',ph:'e.g. 30 March 2026'}]},
+  {key:'receiver',label:"Receiver's Address",hint:"Enter the recipient's name/title and full address.",
+   fields:[{id:'r-name',label:"Recipient Name/Title",ph:"e.g. The Editor, The Hindu"},{id:'r-addr',label:'Street',ph:'e.g. 859 Anna Salai'},{id:'r-city',label:'City',ph:'e.g. Chennai 600002'}]},
+  {key:'greeting',label:"Greeting (Salutation)",hint:"Formal opening. Use 'Dear Sir/Madam,' or 'Dear Mr/Ms [Name],'",
+   fields:[{id:'greeting',label:'Salutation',ph:"e.g. Dear Sir / Dear Ms Sharma,"}]},
+  {key:'body',label:"Body",hint:"Write 3 paragraphs: purpose, details, and your request.",
+   fields:[{id:'b1',label:'Para 1 – Purpose',ph:'State why you are writing...',type:'ta'},{id:'b2',label:'Para 2 – Details',ph:'Provide details or evidence...',type:'ta'},{id:'b3',label:'Para 3 – Request',ph:'State what you expect...',type:'ta'}]},
+  {key:'closing',label:"Closing & Signature",hint:"'Yours faithfully' (unknown person) or 'Yours sincerely' (known).",
+   fields:[{id:'cls',label:'Complimentary Close',ph:"e.g. Yours faithfully,"},{id:'sgn',label:'Your Full Name',ph:'e.g. Priya Sharma'}]},
+];
+
+function renderBuildSection(){
+  const sec=BUILD_SECS[buildStep];
+  document.getElementById('bsec-title').textContent=sec.label.toUpperCase();
+  document.getElementById('bsec-hint').textContent=sec.hint;
+  const fEl=document.getElementById('bsec-fields');fEl.innerHTML='';
+  sec.fields.forEach(f=>{
+    const w=document.createElement('div');w.className='field-wrap';
+    w.innerHTML=`<div class="field-label">${f.label}</div>`;
+    if(f.type==='ta'){
+      const ta=document.createElement('textarea');ta.id=f.id;ta.placeholder=f.ph;ta.value=buildData[f.id]||'';
+      ta.addEventListener('input',()=>{buildData[f.id]=ta.value;renderPrev();});w.appendChild(ta);
+    }else{
+      const ip=document.createElement('input');ip.type='text';ip.id=f.id;ip.placeholder=f.ph;ip.value=buildData[f.id]||'';
+      ip.addEventListener('input',()=>{buildData[f.id]=ip.value;renderPrev();});w.appendChild(ip);
+    }
+    fEl.appendChild(w);
+  });
+  renderBuildSteps();renderPrev();
+}
+function renderPrev(){
+  const d=buildData,L=[];
+  if(d['s-name']||d['s-addr']||d['s-city']){L.push(d['s-name']||'[Your Name]',d['s-addr']||'[Street]',d['s-city']||'[City]','');}
+  if(d['date']){L.push(d['date'],'');}
+  if(d['r-name']||d['r-addr']){L.push(d['r-name']||'[Recipient]',d['r-addr']||'[Street]',d['r-city']||'[City]','');}
+  if(d['greeting']){L.push(d['greeting'],'');}
+  if(d['b1']){L.push(d['b1'],'');}if(d['b2']){L.push(d['b2'],'');}if(d['b3']){L.push(d['b3'],'');}
+  if(d['cls']){L.push(d['cls']);}if(d['sgn']){L.push(d['sgn']);}
+  const p=document.getElementById('build-preview');
+  if(!L.length){p.innerHTML='<span class="ph">Your letter will appear here...</span>';return;}
+  p.textContent=L.join('\n');
+}
+function bNext(){
+  const sec=BUILD_SECS[buildStep];let ok=true;
+  sec.fields.forEach(f=>{if(!(buildData[f.id]||'').trim())ok=false;});
+  if(!ok){toast('⚠️','Incomplete!','Please fill all fields.');return;}
+  addXP(20);
+  if(buildStep<BUILD_SECS.length-1){buildStep++;renderBuildSection();}
+  else{finishBuild();}
+}
+function bPrev(){
+  if(buildStep>0){buildStep--;renderBuildSection();}
+  else{buildStep=-1;document.getElementById('bl-arrange').style.display='';document.getElementById('bl-write').style.display='none';initDragDrop();renderBuildSteps();}
+}
+function finishBuild(){
+  const d=buildData;let score=0,fb=[];
+  if(d['s-name']&&d['s-addr']&&d['s-city']){score+=15;fb.push({t:'ok',m:"Sender's address complete."});}else fb.push({t:'err',m:"Sender's address missing details."});
+  if(d['date']){score+=10;fb.push({t:'ok',m:'Date is present.'});}else fb.push({t:'err',m:'Date is missing.'});
+  if(d['r-name']){score+=15;fb.push({t:'ok',m:"Receiver's address included."});}else fb.push({t:'err',m:"Receiver's address missing."});
+  if((d['greeting']||'').toLowerCase().includes('dear')){score+=15;fb.push({t:'ok',m:'Greeting is formal and correct.'});}else fb.push({t:'err',m:'Greeting missing or informal. Use "Dear...".'});
+  const wc=((d['b1']||'')+' '+(d['b2']||'')+' '+(d['b3']||'')).split(/\s+/).filter(Boolean).length;
+  if(d['b1']&&d['b2']){score+=20;if(wc>=50){score+=10;fb.push({t:'ok',m:`Body is well-written (${wc} words).`});}else fb.push({t:'warn',m:`Body is short (${wc} words). Aim for 50+.`});}else fb.push({t:'err',m:'Body is incomplete.'});
+  if((d['cls']||'').toLowerCase().match(/faithfully|sincerely/)&&d['sgn']){score+=15;fb.push({t:'ok',m:'Formal closing used correctly.'});}else fb.push({t:'err',m:'Closing missing or incorrect. Use Yours faithfully/sincerely.'});
+  score=Math.max(0,Math.min(100,score));
+  state.completed++;if(score>=80){state.badges++;toast('🏅','Badge Earned!','Letter Builder Badge!');}
+  showResult(score,fb,'Letter Complete!');
+}
+
+// ═══════════════════════════════════
+//  FILL-IN-THE-BLANK
+// ═══════════════════════════════════
+const FILL_LETTERS=[
+  {parts:[
+    {text:"Arjun Verma\n14 Marina Beach Road\nChennai – 600 001\n\n"},
+    {blank:true,word:"28 March 2026",hint:"The date of writing"},
+    {text:"\n\nThe Manager\nElectroBuy Store\n102 Anna Salai\nChennai – 600 002\n\n"},
+    {blank:true,word:"Dear Sir,",hint:"Formal greeting for an unknown person"},
+    {text:"\n\nI am writing to "},
+    {blank:true,word:"complain",hint:"Express dissatisfaction — verb"},
+    {text:" about a laptop I "},
+    {blank:true,word:"purchased",hint:"Formal word for 'bought'"},
+    {text:" from your store on 15 March 2026. The product stopped working within three days. I visited your store twice but received no "},
+    {blank:true,word:"assistance",hint:"Help or support — noun"},
+    {text:".\n\nI kindly request an immediate "},
+    {blank:true,word:"replacement",hint:"Getting a new product — noun"},
+    {text:" or a full refund.\n\n"},
+    {blank:true,word:"Yours faithfully,",hint:"Formal closing — recipient's name unknown"},
+    {text:"\n\n\nArjun Verma"},
+  ]},
+  {parts:[
+    {text:"Sneha Rao\n7 Green Park Colony\nDelhi – 110 016\n\n30 March 2026\n\nThe Editor\nThe Times of India\nNew Delhi\n\n"},
+    {blank:true,word:"Dear Sir/Madam,",hint:"Formal greeting when you don't know the person"},
+    {text:"\n\nI am writing to express my "},
+    {blank:true,word:"concern",hint:"Worry about an issue — noun"},
+    {text:" about rising air pollution in our city. The situation has become "},
+    {blank:true,word:"alarming",hint:"Very worrying — adjective"},
+    {text:". I urge the "},
+    {blank:true,word:"authorities",hint:"People in power — noun"},
+    {text:" to enforce stricter pollution norms. I hope your paper will "},
+    {blank:true,word:"publish",hint:"Print in the newspaper — verb"},
+    {text:" this letter to raise awareness.\n\n"},
+    {blank:true,word:"Yours faithfully,",hint:"Formal closing for unknown recipient"},
+    {text:"\n\n\nSneha Rao"},
+  ]},
+  {parts:[
+    {text:"Rohit Sharma\nClass X – B\nDPS School\nMumbai – 400 051\n\n"},
+    {blank:true,word:"25 March 2026",hint:"Date of writing — write in full"},
+    {text:"\n\nThe "},
+    {blank:true,word:"Principal",hint:"Head of the school — title"},
+    {text:"\nDPS School\nMumbai – 400 051\n\n"},
+    {blank:true,word:"Dear Sir,",hint:"Formal greeting"},
+    {text:"\n\nI am writing to "},
+    {blank:true,word:"request",hint:"Ask formally — verb"},
+    {text:" a leave of absence for three days due to a family function. I assure you I will complete all missed "},
+    {blank:true,word:"assignments",hint:"School work — noun"},
+    {text:" promptly. I hope you will "},
+    {blank:true,word:"grant",hint:"Give approval — verb"},
+    {text:" my leave.\n\n"},
+    {blank:true,word:"Yours sincerely,",hint:"Formal closing when recipient is known"},
+    {text:"\n\n\nRohit Sharma"},
+  ]},
+];
+
+let curFill=null,fillSlots=[],dragChip=null;
+
+function initFill(){clearTimers();loadNextFill();}
+function loadNextFill(){
+  clearTimers();
+  curFill=FILL_LETTERS[Math.floor(Math.random()*FILL_LETTERS.length)];
+  fillSlots=[];renderFill();updateFillCounts();
+  startTimer('fill',180,s=>{const el=document.getElementById('fix-timer');el.textContent=fmt(s);el.className='timer-val'+(s<30?' danger':s<60?' warn':'');},()=>submitFill());
+}
+function renderFill(){
+  const words=curFill.parts.filter(p=>p.blank).map(p=>p.word);
+  const shuffled=[...words].sort(()=>Math.random()-.5);
+  const bank=document.getElementById('word-bank');bank.innerHTML='';
+  shuffled.forEach(w=>{
+    const c=document.createElement('div');c.className='word-chip';c.textContent=w;c.dataset.word=w;c.draggable=true;
+    c.addEventListener('dragstart',()=>{dragChip=c;c.classList.add('dragging');});
+    c.addEventListener('dragend',()=>c.classList.remove('dragging'));
+    bank.appendChild(c);
+  });
+  const disp=document.getElementById('blank-display');disp.innerHTML='';fillSlots=[];
+  curFill.parts.forEach(part=>{
+    if(!part.blank){const sp=document.createElement('span');sp.textContent=part.text;disp.appendChild(sp);}
+    else{
+      const sl=document.createElement('span');sl.className='blank-slot';sl.dataset.word=part.word;sl.title=part.hint||'';
+      sl.innerHTML='<span style="color:var(--muted);font-size:.7rem">?</span>';
+      sl.addEventListener('dragover',e=>{e.preventDefault();sl.classList.add('dragover');});
+      sl.addEventListener('dragleave',()=>sl.classList.remove('dragover'));
+      sl.addEventListener('drop',e=>{e.preventDefault();sl.classList.remove('dragover');if(dragChip)fillSlot(sl,dragChip);});
+      sl.addEventListener('click',()=>{if(sl.classList.contains('filled'))clearSlot(sl);});
+      fillSlots.push({el:sl,word:part.word,filled:false,chip:null});
+      disp.appendChild(sl);
+    }
+  });
+}
+function fillSlot(slot,chip){
+  const s=fillSlots.find(x=>x.el===slot);if(!s)return;
+  if(s.chip)s.chip.classList.remove('used');
+  fillSlots.forEach(x=>{if(x.chip===chip){x.el.innerHTML='<span style="color:var(--muted);font-size:.7rem">?</span>';x.el.className='blank-slot';x.filled=false;x.chip=null;}});
+  s.el.textContent=chip.dataset.word;s.el.className='blank-slot filled';s.filled=true;s.chip=chip;chip.classList.add('used');dragChip=null;
+  updateFillCounts();
+}
+function clearSlot(slot){
+  const s=fillSlots.find(x=>x.el===slot);if(!s||!s.filled)return;
+  s.chip.classList.remove('used');s.el.innerHTML='<span style="color:var(--muted);font-size:.7rem">?</span>';s.el.className='blank-slot';s.filled=false;s.chip=null;updateFillCounts();
+}
+function updateFillCounts(){
+  const tot=fillSlots.length,fil=fillSlots.filter(s=>s.filled).length;
+  document.getElementById('fill-left').textContent=(tot-fil)+' blanks left';
+  document.getElementById('fill-done').textContent=fil+' filled';
+}
+function submitFill(){
+  clearTimers();let ok=0;const tot=fillSlots.length;
+  fillSlots.forEach(s=>{
+    if(!s.filled){s.el.className='blank-slot wrong';s.el.textContent='—';return;}
+    if(s.el.textContent===s.word){s.el.className='blank-slot correct';ok++;}else s.el.className='blank-slot wrong';
+  });
+  const pct=Math.round((ok/tot)*100);
+  const fb=[
+    {t:ok===tot?'ok':'warn',m:`${ok} of ${tot} blanks correct.`},
+    {t:pct>=70?'ok':'err',m:pct>=70?'Good understanding of letter vocabulary!':'Review letter parts and try again.'},
+    {t:'ok',m:`XP earned: ${ok*20} for correct answers.`}
+  ];
+  state.completed++;addXP(ok*20);
+  if(pct>=80){state.badges++;toast('🏅','Badge Earned!','Fill Master Badge!');}
+  showResult(pct,fb,pct>=80?'Excellent!':'Keep Practising!');
+}
+
+// ═══════════════════════════════════
+//  SCENARIO CHALLENGE
+// ═══════════════════════════════════
+const SCENARIOS=[
+  {emoji:'💼',type:'Job Application',title:'Summer Internship Application',
+   brief:"You are applying for a summer internship at TechStart Solutions. The HR Manager is Ms Kavitha Rajan. Write a formal application mentioning your interest, relevant skills (computer science student, good communication), and why you want to join.",
+   sections:[
+     {label:"Sender's Address",key:'sender',ph:"Your name\nYour house number, street\nCity, postcode",hint:"Your name and full address (3 lines)",check:v=>v.length>12,err:"Include your name and full address."},
+     {label:"Date",key:'date',ph:"e.g. 30 March 2026",hint:"Write today's full date",check:v=>/\d/.test(v)&&v.length>7,err:"Include a complete date with day, month, year."},
+     {label:"Receiver's Address",key:'recv',ph:"Ms Kavitha Rajan\nHR Manager, TechStart Solutions\nCity, postcode",hint:"Recipient name, designation, company, address",check:v=>v.length>14,err:"Include recipient name, role, and company address."},
+     {label:"Greeting",key:'greet',ph:"Dear Ms Kavitha Rajan,",hint:"Use 'Dear' + name since you know the recipient",check:v=>v.toLowerCase().includes('dear'),err:"Greeting must start with 'Dear'. Use formal salutation."},
+     {label:"Body – Para 1: Purpose",key:'body1',ph:"I am writing to apply for the summer internship at TechStart Solutions...",hint:"State clearly what you're applying for and why",check:v=>v.split(/\s+/).length>=15,ta:true,err:"Para 1 too short. State your purpose in at least 15 words."},
+     {label:"Body – Para 2: Your Skills",key:'body2',ph:"I am a Grade 10 student with keen interest in software development...",hint:"Mention your skills, qualifications, achievements",check:v=>v.split(/\s+/).length>=15,ta:true,err:"Para 2 too short. Describe your skills in 15+ words."},
+     {label:"Body – Para 3: Closing Request",key:'body3',ph:"I would be grateful for the opportunity to attend an interview...",hint:"Request an interview; express eagerness to join",check:v=>v.split(/\s+/).length>=10,ta:true,err:"Para 3 too short. State your request in 10+ words."},
+     {label:"Closing & Signature",key:'close',ph:"Yours sincerely,\n\nYour Full Name",hint:"Use 'Yours sincerely' — you know the recipient's name",check:v=>v.toLowerCase().includes('sincerely')||v.toLowerCase().includes('faithfully'),err:"Use 'Yours sincerely,' as the closing."},
+   ]},
+  {emoji:'😤',type:'Complaint Letter',title:'Defective Product Complaint',
+   brief:"You bought a laptop from ElectroBuy Store two weeks ago. It stopped working within 3 days. You visited the store twice with no result. Write a formal complaint to the Store Manager requesting a replacement or refund.",
+   sections:[
+     {label:"Sender's Address",key:'sender',ph:"Your name\nStreet, City",hint:"Your name and full address",check:v=>v.length>10,err:"Include your name and address."},
+     {label:"Date",key:'date',ph:"e.g. 30 March 2026",hint:"Date of writing",check:v=>/\d/.test(v)&&v.length>7,err:"Include a complete date."},
+     {label:"Receiver's Address",key:'recv',ph:"The Manager\nElectroBuy Store\nAddress",hint:"Manager's title and store address",check:v=>v.length>10,err:"Include the manager's title and store address."},
+     {label:"Greeting",key:'greet',ph:"Dear Sir,",hint:"Unknown person → Dear Sir/Madam",check:v=>v.toLowerCase().includes('dear'),err:"Use 'Dear Sir,' for an unknown recipient."},
+     {label:"Body – Para 1: What happened",key:'body1',ph:"I am writing to bring to your attention a serious issue with a laptop I purchased on...",hint:"What you bought, when, and what went wrong",check:v=>v.split(/\s+/).length>=15,ta:true,err:"Describe the issue clearly in at least 15 words."},
+     {label:"Body – Para 2: Steps you took",key:'body2',ph:"Despite visiting your store twice, I received no assistance...",hint:"Visits to the store, lack of help received",check:v=>v.split(/\s+/).length>=10,ta:true,err:"Describe your actions in 10+ words."},
+     {label:"Body – Para 3: Your demand",key:'body3',ph:"I kindly request an immediate replacement or a full refund at the earliest...",hint:"State clearly what you want — refund or replacement",check:v=>v.split(/\s+/).length>=10,ta:true,err:"State your demand (refund/replacement) in 10+ words."},
+     {label:"Closing & Signature",key:'close',ph:"Yours faithfully,\n\nYour Name",hint:"Use 'Yours faithfully' — recipient is unknown",check:v=>v.toLowerCase().includes('faithfully')||v.toLowerCase().includes('sincerely'),err:"Use 'Yours faithfully,' as your closing."},
+   ]},
+  {emoji:'📰',type:'Letter to Editor',title:'Road Safety Concern',
+   brief:"Write a letter to the Editor of 'The Daily Chronicle' about increasing road accidents due to poor road conditions. Suggest solutions and urge authorities to act.",
+   sections:[
+     {label:"Sender's Address",key:'sender',ph:"Your name\nStreet, City",hint:"Your full address",check:v=>v.length>10,err:"Include your name and address."},
+     {label:"Date",key:'date',ph:"e.g. 30 March 2026",hint:"Date of writing",check:v=>/\d/.test(v)&&v.length>7,err:"Include a complete date."},
+     {label:"Receiver's Address",key:'recv',ph:"The Editor\nThe Daily Chronicle\nCity",hint:"Editor's title and newspaper address",check:v=>v.toLowerCase().includes('editor'),err:"Address it to 'The Editor' of the newspaper."},
+     {label:"Greeting",key:'greet',ph:"Dear Sir/Madam,",hint:"You don't know the editor's name",check:v=>v.toLowerCase().includes('dear'),err:"Use 'Dear Sir/Madam,' as greeting."},
+     {label:"Body – Para 1: The Problem",key:'body1',ph:"I am writing to draw attention to the increasing number of road accidents in our city...",hint:"State the issue — poor roads, accidents",check:v=>v.split(/\s+/).length>=20,ta:true,err:"Describe the problem in at least 20 words."},
+     {label:"Body – Para 2: Evidence & Causes",key:'body2',ph:"Large potholes on MG Road and broken dividers have caused several accidents this month...",hint:"Give evidence and explain causes",check:v=>v.split(/\s+/).length>=15,ta:true,err:"Provide evidence and causes in 15+ words."},
+     {label:"Body – Para 3: Solutions & Appeal",key:'body3',ph:"I urge the municipal corporation to repair roads immediately and install speed cameras...",hint:"Suggest 2+ solutions and urge authorities",check:v=>v.split(/\s+/).length>=15,ta:true,err:"Suggest solutions and appeal in 15+ words."},
+     {label:"Closing & Signature",key:'close',ph:"Yours faithfully,\n\nYour Name",hint:"Unknown recipient → Yours faithfully",check:v=>v.toLowerCase().includes('faithfully')||v.toLowerCase().includes('sincerely'),err:"Use 'Yours faithfully,' to close."},
+   ]},
+  {emoji:'🏫',type:'Leave Request',title:'Leave of Absence – School',
+   brief:"Write to your school principal, Mr P. Chandran, requesting 5 days' leave (5–9 April) to attend your cousin's wedding in Mysore. Assure him you'll complete all missed work.",
+   sections:[
+     {label:"Sender's Details",key:'sender',ph:"Your name\nClass, Roll Number\nSchool Name, City",hint:"Your name, class, and school name",check:v=>v.length>12,err:"Include your name, class, and school name."},
+     {label:"Date",key:'date',ph:"e.g. 4 April 2026",hint:"Date of writing",check:v=>/\d/.test(v)&&v.length>7,err:"Include a complete date."},
+     {label:"Receiver's Address",key:'recv',ph:"Mr P. Chandran\nPrincipal, XYZ School\nCity",hint:"Principal's name, title, and school address",check:v=>v.toLowerCase().includes('principal')||v.toLowerCase().includes('chandran'),err:"Address it to 'Mr P. Chandran, Principal'."},
+     {label:"Greeting",key:'greet',ph:"Dear Sir,",hint:"You know the principal → Dear Sir,",check:v=>v.toLowerCase().includes('dear'),err:"Use 'Dear Sir,' as the greeting."},
+     {label:"Body – Purpose & Dates",key:'body1',ph:"I am writing to respectfully request a leave of absence for five days, from 5 to 9 April 2026...",hint:"State what you want and the exact dates",check:v=>v.split(/\s+/).length>=15,ta:true,err:"State your request and dates in at least 15 words."},
+     {label:"Body – Reason & Assurance",key:'body2',ph:"The leave is required to attend my cousin's wedding in Mysore. I assure you I will complete all missed work promptly upon my return...",hint:"Give reason and assure completion of missed work",check:v=>v.split(/\s+/).length>=15,ta:true,err:"Give your reason and assurance in 15+ words."},
+     {label:"Closing & Signature",key:'close',ph:"Yours sincerely,\n\nYour Name",hint:"Known person → Yours sincerely",check:v=>v.toLowerCase().includes('sincerely')||v.toLowerCase().includes('faithfully'),err:"Use 'Yours sincerely,' as the closing."},
+   ]},
+];
+
+let selSc=null,scData={};
+
+function initScenario(){clearTimers();selSc=null;scData={};document.getElementById('sc-pick').style.display='';document.getElementById('sc-write').style.display='none';renderScList();}
+function renderScList(){
+  const el=document.getElementById('sc-list');el.innerHTML='';
+  SCENARIOS.forEach((sc,i)=>{
+    const d=document.createElement('div');d.className='sc-opt';
+    d.innerHTML=`<div class="sc-em">${sc.emoji}</div><h5>${sc.type}</h5><p>${sc.title}</p>`;
+    d.addEventListener('click',()=>{document.querySelectorAll('.sc-opt').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');selSc=i;});
+    el.appendChild(d);
+  });
+}
+function startScenario(){
+  if(selSc===null){toast('⚠️','Pick a scenario!','Click one of the cards above.');return;}
+  const sc=SCENARIOS[selSc];
+  document.getElementById('sc-pick').style.display='none';document.getElementById('sc-write').style.display='';
+  document.getElementById('sc-type-tag').textContent=sc.type;scData={};
+  document.getElementById('sc-brief').innerHTML=`<h4>${sc.emoji} ${sc.title}</h4><p>${sc.brief}</p>`;
+  const secEl=document.getElementById('sc-sections');secEl.innerHTML='';
+  sc.sections.forEach((sec,i)=>{
+    const wrap=document.createElement('div');wrap.className='sc-sec';
+    const lbl=document.createElement('div');lbl.className='sc-sec-lbl';
+    lbl.innerHTML=`<span class="sc-lnum">${i+1}</span>${sec.label} <span style="font-size:.72rem;color:var(--muted);font-weight:400">— ${sec.hint}</span>`;
+    wrap.appendChild(lbl);
+    let inp;
+    if(sec.ta){inp=document.createElement('textarea');inp.className='sc-inp';inp.rows=3;}
+    else{inp=document.createElement('input');inp.type='text';inp.className='sc-inp';}
+    inp.placeholder=sec.ph;inp.dataset.key=sec.key;
+    inp.addEventListener('input',function(){
+      scData[sec.key]=this.value;
+      document.getElementById('sc-wordcount').textContent=Object.values(scData).join(' ').trim().split(/\s+/).filter(Boolean).length;
+    });
+    wrap.appendChild(inp);secEl.appendChild(wrap);
+  });
+  startTimer('sc',360,s=>{const el=document.getElementById('sc-timer');el.textContent=fmt(s);el.className='timer-val'+(s<60?' danger':s<120?' warn':'');},()=>submitScenario());
+}
+function submitScenario(){
+  clearTimers();const sc=SCENARIOS[selSc];
+  const inputs=document.querySelectorAll('#sc-sections .sc-inp');
+  inputs.forEach(inp=>{scData[inp.dataset.key]=inp.value;});
+  let score=0;const fb=[];
+  sc.sections.forEach((sec,i)=>{
+    const v=(scData[sec.key]||'').trim();
+    const inp=inputs[i];
+    if(sec.check(v)){score+=Math.round(75/sc.sections.length);fb.push({t:'ok',m:`Section ${i+1} (${sec.label}): ✅ Correct!`});if(inp)inp.classList.add('ok-f');}
+    else{fb.push({t:'err',m:`Section ${i+1} (${sec.label}): ❌ ${sec.err}`});if(inp)inp.classList.add('err-f');}
+  });
+  const all=Object.values(scData).join(' ').toLowerCase();
+  const inf=['gonna','wanna','hey','btw','lol','omg','!!!','asap'];
+  const found=inf.filter(w=>all.includes(w));
+  if(!found.length){score+=25;fb.push({t:'ok',m:'Tone is formal throughout — excellent!'});}
+  else fb.push({t:'err',m:`Informal language found: ${found.join(', ')}. Keep it formal.`});
+  score=Math.min(100,score);state.completed++;addXP(score);
+  if(score>=75){state.badges++;toast('🏅','Badge Earned!','Scenario Master Badge!');}
+  showResult(score,fb,score>=75?'Well Done!':'Keep Practising!');
+}
+
+// ═══════════════════════════════════
+//  RESULT MODAL
+// ═══════════════════════════════════
+function showResult(score,fb,title){
+  const imap={90:'🏆',75:'🌟',60:'✅',0:'💪'};
+  const icon=Object.keys(imap).reverse().find(k=>score>=parseInt(k))||'💪';
+  const stars=score>=90?'⭐⭐⭐':score>=70?'⭐⭐':'⭐';
+  const xp=Math.round(score*1.5);
+  document.getElementById('res-icon').textContent=imap[icon];
+  document.getElementById('res-title').textContent=title;
+  document.getElementById('res-score').textContent=score+'%';
+  document.getElementById('res-stars').textContent=stars;
+  document.getElementById('res-xp').textContent='+'+xp+' XP Gained!';
+  const fl=document.getElementById('res-feedback');fl.innerHTML='';
+  fb.slice(0,7).forEach(f=>{
+    const r=document.createElement('div');r.className='feedback-item';
+    const ic=f.t==='ok'?'✅':f.t==='warn'?'⚠️':'❌';
+    const cls=f.t==='ok'?'fb-ok':f.t==='warn'?'fb-warn':'fb-err';
+    r.innerHTML=`<span class="fb-icon ${cls}">${ic}</span><span>${f.m}</span>`;fl.appendChild(r);
+  });
+  document.getElementById('result-modal').classList.add('open');addXP(xp);
+}
+function closeModal(){document.getElementById('result-modal').classList.remove('open');}
+
+// ═══════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════
+let toastTO;
+function toast(icon,title,body){
+  const ex=document.querySelector('.toast');if(ex)ex.remove();clearTimeout(toastTO);
+  const t=document.createElement('div');t.className='toast';
+  t.innerHTML=`<div class="ti">${icon}</div><div><div class="tt">${title}</div><div class="tb">${body}</div></div>`;
+  document.body.appendChild(t);
+  toastTO=setTimeout(()=>{t.classList.add('hide');setTimeout(()=>t.remove(),300);},3200);
+}
+
+// INIT
+updateHUD();
+</script>
+</body>
+</html>

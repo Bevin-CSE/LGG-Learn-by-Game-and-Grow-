@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LGG – Grade 12 | Level 2 Hard Mode</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap');
+:root{--cyan:#00f5ff;--purple:#bf5af2;--pink:#ff2d78;--green:#30d158;--orange:#ff9f0a;--yellow:#ffd60a;--bg:#020712;--glow-cyan:0 0 20px rgba(0,245,255,.6),0 0 40px rgba(0,245,255,.3);--glow-purple:0 0 20px rgba(191,90,242,.6),0 0 40px rgba(191,90,242,.3);--glow-pink:0 0 20px rgba(255,45,120,.6),0 0 40px rgba(255,45,120,.3);--glow-green:0 0 20px rgba(48,209,88,.6),0 0 40px rgba(48,209,88,.3);}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Rajdhani',sans-serif;background:var(--bg);color:#e0e8ff;width:100vw;height:100vh;}
+#stars-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+
+/* SCREENS */
+.screen{position:absolute;top:0;left:0;width:100%;height:100%;display:none;z-index:10;overflow:hidden;}
+.screen.active{display:flex;flex-direction:column;}
+.scroll-center{display:flex;flex-direction:column;align-items:center;overflow-y:auto;padding:36px 20px;height:100%;}
+
+/* ═══ HOME ═══ */
+#home-screen{align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,rgba(0,60,120,.35) 0%,transparent 70%);}
+.home-badge{font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;letter-spacing:4px;color:var(--cyan);border:1px solid rgba(0,245,255,.4);padding:6px 20px;border-radius:20px;background:rgba(0,245,255,.05);margin-bottom:16px;text-shadow:var(--glow-cyan);}
+.home-title{font-family:'Orbitron',sans-serif;font-size:clamp(32px,5vw,60px);font-weight:900;background:linear-gradient(135deg,var(--cyan) 0%,var(--purple) 50%,var(--pink) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center;line-height:1.1;margin-bottom:8px;filter:drop-shadow(0 0 20px rgba(0,245,255,.5));}
+.home-subtitle{font-size:16px;font-weight:600;color:rgba(200,220,255,.7);letter-spacing:2px;text-align:center;margin-bottom:22px;}
+.home-desc{max-width:500px;text-align:center;font-size:14px;color:rgba(180,200,240,.6);line-height:1.7;margin-bottom:32px;background:rgba(0,245,255,.04);border:1px solid rgba(0,245,255,.1);border-radius:12px;padding:16px 24px;}
+.btn-primary{font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;letter-spacing:3px;color:#000;background:linear-gradient(135deg,var(--cyan),var(--purple));border:none;padding:15px 44px;border-radius:50px;cursor:pointer;transition:all .3s;box-shadow:var(--glow-cyan);margin-bottom:12px;text-transform:uppercase;}
+.btn-primary:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 0 40px rgba(0,245,255,.8);}
+.btn-secondary{font-family:'Orbitron',sans-serif;font-size:12px;font-weight:600;letter-spacing:2px;color:var(--cyan);background:transparent;border:1px solid rgba(0,245,255,.4);padding:13px 36px;border-radius:50px;cursor:pointer;transition:all .3s;}
+.btn-secondary:hover{background:rgba(0,245,255,.1);border-color:var(--cyan);}
+.btn-col{display:flex;flex-direction:column;align-items:center;}
+
+/* ═══ MODE SELECT ═══ */
+#mode-screen{align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,rgba(80,0,120,.3) 0%,transparent 70%);}
+.section-title{font-family:'Orbitron',sans-serif;font-size:26px;font-weight:800;color:var(--cyan);margin-bottom:6px;text-align:center;text-shadow:var(--glow-cyan);}
+.section-sub{font-size:13px;color:rgba(180,200,255,.5);letter-spacing:2px;margin-bottom:36px;text-align:center;}
+.mode-cards{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;margin-bottom:32px;}
+.mode-card{width:250px;padding:30px 22px;background:rgba(10,20,50,.92);border:2px solid rgba(0,245,255,.2);border-radius:20px;cursor:pointer;transition:all .35s;text-align:center;position:relative;overflow:hidden;}
+.mode-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--cyan),var(--purple));opacity:0;transition:opacity .3s;}
+.mode-card:hover::after,.mode-card.active-mode::after{opacity:1;}
+.mode-card:hover,.mode-card.active-mode{transform:translateY(-8px);border-color:var(--cyan);box-shadow:0 16px 50px rgba(0,245,255,.2);}
+.mode-card.friend-card{border-color:rgba(191,90,242,.25);}
+.mode-card.friend-card::after{background:linear-gradient(90deg,var(--purple),var(--pink));}
+.mode-card.friend-card:hover,.mode-card.friend-card.active-mode{border-color:var(--purple);box-shadow:0 16px 50px rgba(191,90,242,.2);}
+.mode-icon{font-size:42px;margin-bottom:12px;}
+.mode-label{font-family:'Orbitron',sans-serif;font-size:15px;font-weight:800;margin-bottom:8px;color:var(--cyan);}
+.mode-card.friend-card .mode-label{color:var(--purple);}
+.mode-desc{font-size:12px;color:rgba(180,200,255,.55);line-height:1.6;}
+
+/* ═══ SUBDIV SELECT ═══ */
+#subdiv-screen{align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,rgba(80,0,120,.3) 0%,transparent 70%);}
+.subdiv-cards{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;max-width:920px;margin-bottom:28px;}
+.subdiv-card{width:260px;padding:22px 18px;background:rgba(10,20,50,.92);border:1px solid rgba(0,245,255,.2);border-radius:18px;cursor:pointer;transition:all .35s;position:relative;overflow:hidden;}
+.subdiv-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--cyan),var(--purple));opacity:0;transition:opacity .3s;}
+.subdiv-card:hover::before{opacity:1;}
+.subdiv-card:hover{transform:translateY(-7px);border-color:var(--cyan);box-shadow:0 18px 50px rgba(0,245,255,.2);}
+.subdiv-card.completed{border-color:var(--green);box-shadow:0 0 28px rgba(48,209,88,.3);}
+.subdiv-card.completed::before{background:linear-gradient(90deg,var(--green),var(--cyan));opacity:1;}
+.subdiv-num{font-family:'Orbitron',sans-serif;font-size:10px;font-weight:700;letter-spacing:3px;color:var(--purple);margin-bottom:7px;}
+.subdiv-formula{font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--cyan);line-height:1.6;margin-bottom:10px;}
+.subdiv-info{font-size:12px;color:rgba(180,200,255,.5);}
+.subdiv-badge{display:inline-block;font-size:9px;font-weight:700;letter-spacing:2px;padding:3px 10px;border-radius:10px;margin-top:9px;}
+.subdiv-badge.done{background:rgba(48,209,88,.2);color:var(--green);border:1px solid var(--green);}
+.subdiv-badge.open{background:rgba(0,245,255,.1);color:var(--cyan);border:1px solid rgba(0,245,255,.4);}
+
+/* ═══ GAME SCREEN ═══ */
+#game-screen{flex-direction:column;}
+.top-bar{display:flex;align-items:center;justify-content:space-between;padding:7px 18px;height:54px;background:rgba(5,10,30,.98);border-bottom:1px solid rgba(0,245,255,.15);flex-shrink:0;}
+.bar-stat{display:flex;flex-direction:column;align-items:center;min-width:82px;}
+.bar-stat-label{font-size:8px;letter-spacing:3px;color:rgba(150,170,220,.6);font-family:'Orbitron',sans-serif;}
+.bar-stat-value{font-family:'Orbitron',sans-serif;font-size:20px;font-weight:700;color:var(--cyan);text-shadow:var(--glow-cyan);}
+#timer-val{color:var(--yellow);text-shadow:0 0 10px var(--yellow);}
+#timer-val.urgent{color:var(--pink);text-shadow:0 0 15px var(--pink);animation:pulseu .5s infinite;}
+@keyframes pulseu{0%,100%{opacity:1}50%{opacity:.3}}
+.bar-center{display:flex;gap:8px;align-items:center;flex:1;justify-content:center;}
+.top-subdiv-title{font-family:'Share Tech Mono',monospace;font-size:11px;color:rgba(200,220,255,.6);max-width:280px;text-align:center;}
+.btn-icon{width:34px;height:34px;border-radius:9px;cursor:pointer;border:1px solid rgba(0,245,255,.3);background:rgba(0,245,255,.08);display:flex;align-items:center;justify-content:center;color:var(--cyan);font-size:14px;transition:all .2s;}
+.btn-icon:hover{background:rgba(0,245,255,.2);transform:scale(1.1);}
+#score-val{color:var(--yellow);text-shadow:0 0 10px rgba(255,214,10,.6);}
+
+/* MOVE TIMER BAR */
+.move-timer-bar{height:5px;background:rgba(255,255,255,.06);flex-shrink:0;}
+.move-timer-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--yellow),var(--pink));width:100%;transition:width .18s linear;}
+
+/* GAME MAIN */
+.game-main{display:flex;flex:1;overflow:hidden;}
+.table-area{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:10px 12px;overflow:hidden;}
+.table-wrapper{overflow:auto;max-width:100%;max-height:100%;}
+.truth-table{border-collapse:separate;border-spacing:0;font-family:'Share Tech Mono',monospace;font-size:14px;border-radius:10px;overflow:hidden;box-shadow:0 0 40px rgba(0,245,255,.1);}
+.truth-table th{background:rgba(0,40,80,.9);color:var(--cyan);font-size:11px;font-family:'Orbitron',sans-serif;letter-spacing:1px;padding:9px 13px;border-right:1px solid rgba(0,245,255,.2);border-bottom:2px solid rgba(0,245,255,.4);white-space:nowrap;text-shadow:var(--glow-cyan);}
+.truth-table th:last-child{border-right:none;}
+.truth-table td{padding:7px 13px;text-align:center;border-right:1px solid rgba(0,245,255,.1);border-bottom:1px solid rgba(0,245,255,.08);min-width:50px;height:38px;position:relative;}
+.truth-table tr:last-child td{border-bottom:none;}
+.truth-table td:last-child{border-right:none;}
+.truth-table tr:nth-child(odd) td{background:rgba(5,15,40,.6);}
+.truth-table tr:nth-child(even) td{background:rgba(0,8,25,.6);}
+.cell-prefilled{font-size:15px;font-weight:700;color:rgba(150,180,255,.7);}
+.cell-empty{cursor:pointer;border-radius:6px;transition:all .25s;border:1px dashed rgba(0,245,255,.25)!important;background:rgba(0,245,255,.03)!important;}
+.cell-empty:hover{border-color:var(--cyan)!important;background:rgba(0,245,255,.1)!important;}
+.cell-empty.target-highlight{border-color:var(--cyan)!important;background:rgba(0,245,255,.15)!important;box-shadow:0 0 14px rgba(0,245,255,.5)!important;animation:tpulse .8s infinite;}
+@keyframes tpulse{0%,100%{opacity:1}50%{opacity:.55}}
+.cell-empty.correct-fill{background:rgba(48,209,88,.15)!important;border-color:var(--green)!important;box-shadow:0 0 14px rgba(48,209,88,.4)!important;animation:fillf .5s ease;}
+.cell-empty.wrong-shake{animation:shake .4s ease;border-color:var(--pink)!important;background:rgba(255,45,120,.1)!important;}
+.cell-filled-value{font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.val-T{color:var(--green);text-shadow:0 0 8px var(--green);}
+.val-F{color:var(--pink);text-shadow:0 0 8px var(--pink);}
+@keyframes fillf{0%{transform:scale(.4);opacity:.2}60%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
+@keyframes shake{0%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}100%{transform:translateX(0)}}
+
+/* RIGHT PANEL */
+.right-panel{width:132px;flex-shrink:0;background:rgba(5,10,30,.98);border-left:1px solid rgba(0,245,255,.1);padding:10px 9px;display:flex;flex-direction:column;gap:9px;}
+.rp-card{background:rgba(0,20,50,.8);border:1px solid rgba(0,245,255,.15);border-radius:10px;padding:8px;text-align:center;}
+.rp-label{font-size:7px;letter-spacing:2px;color:rgba(150,170,220,.5);font-family:'Orbitron',sans-serif;margin-bottom:3px;}
+.rp-value{font-family:'Orbitron',sans-serif;font-size:20px;font-weight:700;color:var(--cyan);}
+.rp-value.green{color:var(--green);text-shadow:0 0 8px var(--green);}
+.rp-value.pink{color:var(--pink);text-shadow:0 0 8px var(--pink);}
+.turn-card{background:rgba(0,20,50,.8);border-radius:10px;padding:9px;text-align:center;border:1px solid rgba(0,245,255,.15);transition:all .3s;}
+.turn-card.p1-turn{border-color:var(--cyan);box-shadow:0 0 14px rgba(0,245,255,.2);}
+.turn-card.p2-turn{border-color:var(--orange);box-shadow:0 0 14px rgba(255,159,10,.2);}
+.turn-card.p2-friend{border-color:var(--purple);box-shadow:0 0 14px rgba(191,90,242,.2);}
+.turn-icon{font-size:18px;margin-bottom:3px;}
+.turn-label{font-family:'Orbitron',sans-serif;font-size:7px;letter-spacing:2px;color:rgba(150,170,220,.5);margin-bottom:2px;}
+.turn-name{font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;}
+.turn-name.p1c{color:var(--cyan);}
+.turn-name.botc{color:var(--orange);}
+.turn-name.p2c{color:var(--purple);}
+.pbwrap{background:rgba(0,20,50,.8);border:1px solid rgba(0,245,255,.15);border-radius:10px;padding:9px;}
+.pb-outer{height:7px;background:rgba(255,255,255,.08);border-radius:4px;margin-top:5px;overflow:hidden;}
+.pb-inner{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--cyan),var(--purple));transition:width .4s;}
+
+/* ═══ ANSWER BANK ═══ 
+   Clean 2-row grid: 8 cols × 2 rows = 16 boxes always visible, no overflow cut */
+.answer-bank{flex-shrink:0;background:rgba(2,8,25,.98);border-top:2px solid rgba(0,245,255,.2);padding:8px 14px 10px;}
+.bank-label{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:3px;color:rgba(0,245,255,.4);margin-bottom:7px;text-align:center;}
+.bank-boxes{
+  display:grid;
+  grid-template-columns:repeat(8,1fr);
+  grid-template-rows:repeat(2,1fr);
+  gap:7px;
+  width:100%;
+  max-width:720px;
+  margin:0 auto;
+}
+.answer-box{
+  aspect-ratio:1 / 1;
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Orbitron',sans-serif;font-size:clamp(13px,1.8vw,21px);font-weight:900;
+  cursor:pointer;position:relative;transition:all .22s;user-select:none;
+}
+.answer-box.T{background:linear-gradient(145deg,rgba(48,209,88,.3),rgba(48,209,88,.09));border:2px solid rgba(48,209,88,.65);color:var(--green);text-shadow:0 0 10px var(--green);box-shadow:0 3px 12px rgba(48,209,88,.3),inset 0 1px 0 rgba(255,255,255,.1);}
+.answer-box.F{background:linear-gradient(145deg,rgba(255,45,120,.3),rgba(255,45,120,.09));border:2px solid rgba(255,45,120,.65);color:var(--pink);text-shadow:0 0 10px var(--pink);box-shadow:0 3px 12px rgba(255,45,120,.3),inset 0 1px 0 rgba(255,255,255,.1);}
+/* glossy top shine */
+.answer-box::before{content:'';position:absolute;top:3px;left:4px;right:4px;height:36%;background:linear-gradient(180deg,rgba(255,255,255,.14) 0%,transparent 100%);border-radius:5px;pointer-events:none;}
+.answer-box:hover{transform:translateY(-4px) scale(1.07);}
+.answer-box.T:hover{box-shadow:0 7px 26px rgba(48,209,88,.55);}
+.answer-box.F:hover{box-shadow:0 7px 26px rgba(255,45,120,.55);}
+.answer-box.selected{transform:translateY(-8px) scale(1.18)!important;z-index:100;}
+.answer-box.selected.T{box-shadow:0 12px 38px rgba(48,209,88,.9),var(--glow-green)!important;border-color:var(--green)!important;background:rgba(48,209,88,.45)!important;}
+.answer-box.selected.F{box-shadow:0 12px 38px rgba(255,45,120,.9),var(--glow-pink)!important;border-color:var(--pink)!important;background:rgba(255,45,120,.45)!important;}
+.answer-box.selected::after{content:'';position:absolute;inset:-4px;border-radius:13px;border:2px solid var(--yellow);animation:ring .6s infinite;}
+@keyframes ring{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.06)}}
+.answer-box.used{opacity:.2;pointer-events:none;transform:scale(.8)!important;}
+
+/* ═══ SVG LINE ═══ */
+#connection-svg{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:500;}
+
+/* ═══ PAUSE ═══ */
+#pause-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.87);backdrop-filter:blur(10px);z-index:1000;align-items:center;justify-content:center;flex-direction:column;gap:16px;}
+#pause-overlay.active{display:flex;}
+.pause-title{font-family:'Orbitron',sans-serif;font-size:36px;font-weight:900;color:var(--cyan);text-shadow:var(--glow-cyan);margin-bottom:6px;}
+.pause-btn{font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;letter-spacing:2px;padding:13px 38px;border-radius:28px;cursor:pointer;transition:all .3s;}
+.pause-btn.resume{color:#000;background:var(--cyan);border:none;}
+.pause-btn.resume:hover{transform:scale(1.05);box-shadow:var(--glow-cyan);}
+.pause-btn.exit{color:var(--pink);background:transparent;border:1px solid rgba(255,45,120,.5);}
+.pause-btn.exit:hover{background:rgba(255,45,120,.15);}
+
+/* ═══ RESULT ═══ */
+#result-screen{align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,rgba(0,80,30,.3) 0%,transparent 70%);}
+.result-icon{font-size:66px;margin-bottom:12px;animation:bouncein .6s;}
+@keyframes bouncein{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.result-title{font-family:'Orbitron',sans-serif;font-size:28px;font-weight:900;margin-bottom:7px;text-align:center;}
+.result-title.success{color:var(--green);text-shadow:var(--glow-green);}
+.result-title.timeout{color:var(--orange);text-shadow:0 0 20px var(--orange);}
+.result-stats{display:flex;gap:13px;margin:18px 0;flex-wrap:wrap;justify-content:center;}
+.result-stat{background:rgba(10,20,50,.9);border:1px solid rgba(0,245,255,.2);border-radius:13px;padding:13px 18px;text-align:center;min-width:85px;}
+.result-stat-v{font-family:'Orbitron',sans-serif;font-size:24px;font-weight:700;}
+.result-stat-l{font-size:9px;letter-spacing:2px;color:rgba(150,170,220,.5);margin-top:3px;}
+
+/* ═══ FINAL ═══ */
+#complete-screen{align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,rgba(60,0,100,.4) 0%,transparent 70%);}
+.complete-title{font-family:'Orbitron',sans-serif;font-size:clamp(20px,3.8vw,44px);font-weight:900;text-align:center;margin-bottom:9px;background:linear-gradient(90deg,var(--green),var(--cyan),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 20px rgba(48,209,88,.5));}
+.complete-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px;margin:18px 0;max-width:440px;width:100%;}
+.complete-card{background:rgba(10,20,50,.9);border:1px solid rgba(0,245,255,.2);border-radius:13px;padding:15px;text-align:center;}
+.complete-card-v{font-family:'Orbitron',sans-serif;font-size:28px;font-weight:700;color:var(--cyan);}
+.complete-card-l{font-size:9px;letter-spacing:2px;color:rgba(150,170,220,.5);margin-top:3px;}
+
+/* ═══ UTILS ═══ */
+.bot-indicator{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:rgba(255,159,10,.16);border:1px solid var(--orange);border-radius:18px;padding:7px 18px;font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;color:var(--orange);letter-spacing:2px;z-index:600;display:none;box-shadow:0 0 18px rgba(255,159,10,.3);}
+.bot-indicator.show{display:block;}
+.float-score{position:fixed;font-family:'Orbitron',sans-serif;font-size:17px;font-weight:900;pointer-events:none;z-index:800;animation:floatup 1.2s ease forwards;}
+.float-score.pos{color:var(--green);text-shadow:var(--glow-green);}
+.float-score.neg{color:var(--pink);text-shadow:var(--glow-pink);}
+@keyframes floatup{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-55px);opacity:0}}
+.instr-bar{text-align:center;padding:3px 0 2px;font-size:10px;color:rgba(0,245,255,.5);letter-spacing:1px;font-family:'Orbitron',sans-serif;flex-shrink:0;}
+.sel-ind{position:fixed;bottom:180px;left:50%;transform:translateX(-50%);background:rgba(0,20,50,.96);border:1px solid rgba(0,245,255,.45);border-radius:15px;padding:6px 18px;font-family:'Orbitron',sans-serif;font-size:10px;color:var(--cyan);letter-spacing:2px;z-index:400;display:none;box-shadow:var(--glow-cyan);white-space:nowrap;}
+.sel-ind.show{display:block;}
+.toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);border-radius:18px;padding:7px 20px;font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;z-index:700;pointer-events:none;}
+</style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+<svg id="connection-svg"></svg>
+<div id="bot-indicator" class="bot-indicator">⚡ BOT IS THINKING...</div>
+<div id="sel-ind" class="sel-ind"></div>
+
+<!-- PAUSE -->
+<div id="pause-overlay">
+  <div class="pause-title">⏸ PAUSED</div>
+  <p style="color:rgba(180,200,255,.6);font-size:13px;margin-bottom:6px;">Take a breath. The table waits.</p>
+  <button class="pause-btn resume" onclick="resumeGame()">▶ RESUME</button>
+  <button class="pause-btn exit" onclick="exitToHome()">⬅ EXIT TO HOME</button>
+</div>
+
+<!-- ══════════ HOME ══════════ -->
+<div id="home-screen" class="screen active">
+  <div style="display:flex;flex-direction:column;align-items:center;padding:30px 20px;text-align:center;">
+    <div class="home-badge">LGG · GRADE 12 · TRUTH TABLES</div>
+    <div class="home-title">LEVEL 2<br>HARD MODE</div>
+    <div class="home-subtitle">CONNECTION BATTLE SYSTEM</div>
+    <div class="home-desc">
+      You've mastered truth tables in Easy Mode. Now face the real challenge — fill entire truth tables using the
+      <strong style="color:var(--cyan)">Logic Connection System</strong>.
+      Select an answer from the bank, connect it to the target cell, and prove your logic dominance.
+    </div>
+    <div class="btn-col">
+      <button class="btn-primary" onclick="goTo('mode-screen')">▶ START HARD MODE</button>
+      <button class="btn-secondary" onclick="window.location.href='math-12thgame.html'">← BACK</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ MODE SELECT ══════════ -->
+<div id="mode-screen" class="screen">
+  <div style="display:flex;flex-direction:column;align-items:center;padding:50px 20px;text-align:center;">
+    <div class="section-title">CHOOSE YOUR MODE</div>
+    <div class="section-sub">WHO TAKES THE SECOND TURN?</div>
+    <div class="mode-cards">
+
+      <div class="mode-card" onclick="chooseMode('bot')">
+        <div class="mode-icon">🤖</div>
+        <div class="mode-label">PLAY WITH BOT</div>
+        <div class="mode-desc">
+          AI bot takes over when you answer wrong.
+          The bot gets the <em>same 15-second move timer</em>.
+          If the bot answers correctly, <strong style="color:var(--cyan)">you earn a bonus chance</strong>.
+        </div>
+      </div>
+
+      <div class="mode-card friend-card" onclick="chooseMode('friend')">
+        <div class="mode-icon">👥</div>
+        <div class="mode-label">PLAY WITH FRIEND</div>
+        <div class="mode-desc">
+          Pass the device — Player 2 answers when Player 1 gets it wrong.
+          Same 15-second timer per move.
+          If P2 is correct, <strong style="color:var(--purple)">P1 gets a bonus chance</strong>.
+        </div>
+      </div>
+
+    </div>
+    <button class="btn-secondary" onclick="goTo('home-screen')">← BACK</button>
+  </div>
+</div>
+
+<!-- ══════════ SUBDIV SELECT ══════════ -->
+<div id="subdiv-screen" class="screen">
+  <div style="display:flex;flex-direction:column;align-items:center;padding:34px 20px;text-align:center;">
+    <div class="section-title">SELECT SUBDIVISION</div>
+    <div class="section-sub" id="subdiv-mode-label">MODE: BOT · COMPLETE ALL 3 TO FINISH HARD MODE</div>
+    <div class="subdiv-cards">
+      <div class="subdiv-card" id="card-0" onclick="startSubdiv(0)">
+        <div class="subdiv-num">SUBDIVISION 01</div>
+        <div class="subdiv-formula">p → q = ¬p ∨ q</div>
+        <div class="subdiv-info">5 columns · 4 rows · 12 blank cells</div>
+        <span class="subdiv-badge open" id="badge-0">OPEN</span>
+      </div>
+      <div class="subdiv-card" id="card-1" onclick="startSubdiv(1)">
+        <div class="subdiv-num">SUBDIVISION 02</div>
+        <div class="subdiv-formula">p ↔ q = (p→q)∧(q→p)</div>
+        <div class="subdiv-info">6 columns · 4 rows · 16 blank cells</div>
+        <span class="subdiv-badge open" id="badge-1">OPEN</span>
+      </div>
+      <div class="subdiv-card" id="card-2" onclick="startSubdiv(2)">
+        <div class="subdiv-num">SUBDIVISION 03</div>
+        <div class="subdiv-formula">(p→q)∧(q→r) = (q∨r)∧(r→p)</div>
+        <div class="subdiv-info">9 columns · 8 rows · 48 blank cells</div>
+        <span class="subdiv-badge open" id="badge-2">OPEN</span>
+      </div>
+    </div>
+    <div id="all-done-banner" style="display:none;margin-bottom:16px;font-family:'Orbitron',sans-serif;font-size:15px;font-weight:700;color:var(--green);text-shadow:var(--glow-green);background:rgba(48,209,88,.1);border:1px solid var(--green);padding:11px 26px;border-radius:12px;letter-spacing:2px;">
+      ✅ ALL SUBDIVISIONS COMPLETE!
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+      <button class="btn-primary" id="finish-btn" style="display:none" onclick="goTo('complete-screen');showFinalComplete()">🏆 FINAL RESULT</button>
+      <button class="btn-secondary" onclick="goTo('mode-screen')">← BACK</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ GAME SCREEN ══════════ -->
+<div id="game-screen" class="screen">
+
+  <div class="top-bar">
+    <div class="bar-stat">
+      <div class="bar-stat-label">MOVE TIME</div>
+      <div class="bar-stat-value" id="timer-val">15</div>
+    </div>
+    <div class="bar-center">
+      <button class="btn-icon" onclick="pauseGame()">⏸</button>
+      <div class="top-subdiv-title" id="game-title"></div>
+      <button class="btn-icon" onclick="exitToSubdiv()">✕</button>
+    </div>
+    <div class="bar-stat">
+      <div class="bar-stat-label">SCORE</div>
+      <div class="bar-stat-value" id="score-val">0</div>
+    </div>
+  </div>
+
+  <div class="move-timer-bar"><div class="move-timer-fill" id="move-fill"></div></div>
+
+  <div class="game-main">
+    <div class="table-area">
+      <div class="table-wrapper">
+        <table class="truth-table" id="truth-table"></table>
+      </div>
+    </div>
+    <div class="right-panel">
+      <div class="pbwrap rp-card">
+        <div class="rp-label">PROGRESS</div>
+        <div class="rp-value" id="prog-pct">0%</div>
+        <div class="pb-outer"><div class="pb-inner" id="prog-bar" style="width:0%"></div></div>
+      </div>
+      <div class="rp-card"><div class="rp-label">CORRECT</div><div class="rp-value green" id="correct-val">0</div></div>
+      <div class="rp-card"><div class="rp-label">WRONG</div><div class="rp-value pink" id="wrong-val">0</div></div>
+      <div class="rp-card"><div class="rp-label" id="p2-lbl">P2 FILLED</div><div class="rp-value" style="color:var(--orange)" id="p2-val">0</div></div>
+      <div class="turn-card p1-turn" id="turn-card">
+        <div class="turn-icon" id="turn-icon">👤</div>
+        <div class="turn-label">TURN</div>
+        <div class="turn-name p1c" id="turn-name">P1</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="instr-bar" id="instr-bar">① SELECT an answer below  ➜  ② CLICK a blank cell in the table</div>
+
+  <div class="answer-bank">
+    <div class="bank-label" id="bank-lbl">◈ ANSWER BANK — SELECT THEN CONNECT TO TABLE ◈</div>
+    <div class="bank-boxes" id="bank-boxes"></div>
+  </div>
+
+</div>
+
+<!-- ══════════ RESULT ══════════ -->
+<div id="result-screen" class="screen">
+  <div style="display:flex;flex-direction:column;align-items:center;padding:36px 20px;">
+    <div class="result-icon" id="r-icon">✅</div>
+    <div class="result-title success" id="r-title">SUBDIVISION COMPLETE!</div>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:12px;color:rgba(180,200,255,.5);margin-bottom:6px;" id="r-subdiv"></div>
+    <div class="result-stats" id="r-stats"></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px;">
+      <button class="btn-secondary" onclick="retrySubdiv()">↺ RETRY</button>
+      <button class="btn-primary" id="next-btn" onclick="goTo('subdiv-screen')">BACK TO SELECT →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ FINAL COMPLETE ══════════ -->
+<div id="complete-screen" class="screen">
+  <div style="display:flex;flex-direction:column;align-items:center;padding:36px 20px;overflow-y:auto;">
+    <div style="font-size:55px;margin-bottom:12px;animation:bouncein .7s;">🏆</div>
+    <div class="complete-title">LEVEL 2 HARD MODE<br>COMPLETE!</div>
+    <div style="color:rgba(180,200,255,.5);font-size:12px;letter-spacing:2px;margin-bottom:14px;">ALL 3 SUBDIVISIONS MASTERED</div>
+    <div class="complete-grid" id="c-grid"></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:10px;">
+      <button class="btn-primary" onclick="resetAll();goTo('mode-screen')">▶ PLAY AGAIN</button>
+      <button class="btn-secondary" onclick="goTo('home-screen')">⬅ HOME</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ JAVASCRIPT ════════════ -->
+<script>
+// ── STARS ──────────────────
+(function(){
+  const c=document.getElementById('stars-canvas'),ctx=c.getContext('2d');let stars=[];
+  function resize(){c.width=innerWidth;c.height=innerHeight;stars=Array.from({length:200},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.4+.3,o:Math.random(),s:Math.random()*.004+.001}));}
+  function draw(){ctx.clearRect(0,0,c.width,c.height);stars.forEach(s=>{s.o+=s.s;if(s.o>1||s.o<0)s.s=-s.s;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(180,200,255,${s.o*.7})`;ctx.fill();});requestAnimationFrame(draw);}
+  window.addEventListener('resize',resize);resize();draw();
+})();
+
+// ── DATA ────────────────────
+const SUBS=[
+  {title:"(i) p → q = ¬p ∨ q",headers:["p","q","¬p","p→q","¬p∨q"],prefill:[0,1],
+   rows:[{p:1,q:1},{p:1,q:0},{p:0,q:1},{p:0,q:0}],
+   compute(r){const p=r.p,q=r.q,np=1-p;return[p,q,np,p?q:1,(np||q)?1:0];}},
+  {title:"(ii) p ↔ q = (p→q)∧(q→p)",headers:["p","q","p→q","q→p","(p→q)∧(q→p)","p↔q"],prefill:[0,1],
+   rows:[{p:1,q:1},{p:1,q:0},{p:0,q:1},{p:0,q:0}],
+   compute(r){const p=r.p,q=r.q,pq=p?q:1,qp=q?p:1;return[p,q,pq,qp,(pq&&qp)?1:0,(p===q)?1:0];}},
+  {title:"(iii) (p→q)∧(q→r) = (q∨r)∧(r→p)",headers:["p","q","r","p→q","q→r","(p→q)∧(q→r)","q∨r","r→p","(q∨r)∧(r→p)"],prefill:[0,1,2],
+   rows:[{p:1,q:1,r:1},{p:1,q:1,r:0},{p:1,q:0,r:1},{p:1,q:0,r:0},{p:0,q:1,r:1},{p:0,q:1,r:0},{p:0,q:0,r:1},{p:0,q:0,r:0}],
+   compute(r){const p=r.p,q=r.q,v=r.r,pq=p?q:1,qr=q?v:1,lhs=(pq&&qr)?1:0,qov=(q||v)?1:0,rp=v?p:1,rhs=(qov&&rp)?1:0;return[p,q,v,pq,qr,lhs,qov,rp,rhs];}}
+];
+
+// ── STATE ───────────────────
+const MOVE_SEC=15;
+let G={
+  mode:'bot', curSub:0, score:0, correct:0, wrong:0, p2:0,
+  moveTimer:MOVE_SEC, moveIv:null, paused:false, isP1Turn:true,
+  selBox:null, cells:[], total:0, filled:0,
+  subDone:[false,false,false], subScore:[0,0,0],
+  totCorrect:0, totP2:0, totWrong:0, totScore:0,
+  botTimeout:null
+};
+
+// ── NAV ─────────────────────
+function goTo(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+
+// ── MODE SELECT ─────────────
+function chooseMode(m){
+  G.mode=m;
+  document.getElementById('subdiv-mode-label').textContent=`MODE: ${m==='bot'?'VS BOT':'VS FRIEND'}  ·  COMPLETE ALL 3 TO FINISH HARD MODE`;
+  document.getElementById('p2-lbl').textContent=m==='bot'?'BOT FILLED':'P2 FILLED';
+  goTo('subdiv-screen');
+}
+
+// ── RESET ALL ───────────────
+function resetAll(){
+  G.subDone=[false,false,false];G.subScore=[0,0,0];
+  G.totCorrect=G.totP2=G.totWrong=G.totScore=0;
+  [0,1,2].forEach(i=>{
+    const b=document.getElementById('badge-'+i);b.className='subdiv-badge open';b.textContent='OPEN';
+    document.getElementById('card-'+i).classList.remove('completed');
+  });
+  document.getElementById('all-done-banner').style.display='none';
+  document.getElementById('finish-btn').style.display='none';
+}
+
+// ── START SUBDIVISION ────────
+function startSubdiv(idx){
+  G.curSub=idx;G.score=0;G.correct=0;G.wrong=0;G.p2=0;
+  G.isP1Turn=true;G.selBox=null;G.moveTimer=MOVE_SEC;G.paused=false;
+  if(G.botTimeout){clearTimeout(G.botTimeout);G.botTimeout=null;}
+  stopTimer();
+
+  const sub=SUBS[idx];
+  document.getElementById('game-title').textContent=sub.title;
+  document.getElementById('score-val').textContent='0';
+  document.getElementById('correct-val').textContent='0';
+  document.getElementById('wrong-val').textContent='0';
+  document.getElementById('p2-val').textContent='0';
+  document.getElementById('timer-val').textContent=MOVE_SEC;
+  document.getElementById('timer-val').classList.remove('urgent');
+  document.getElementById('move-fill').style.width='100%';
+
+  buildTable(sub);
+  buildBank();
+  updateTurnUI();
+  updateProgress();
+  startTimer();
+  goTo('game-screen');
+}
+
+// ── BUILD TABLE ─────────────
+function buildTable(sub){
+  const tbl=document.getElementById('truth-table');tbl.innerHTML='';
+  G.cells=[];G.total=0;G.filled=0;
+  const thead=document.createElement('thead'),hr=document.createElement('tr');
+  sub.headers.forEach(h=>{const th=document.createElement('th');th.textContent=h;hr.appendChild(th);});
+  thead.appendChild(hr);tbl.appendChild(thead);
+  const tbody=document.createElement('tbody');
+  sub.rows.forEach((rd,ri)=>{
+    const vals=sub.compute(rd),tr=document.createElement('tr');
+    vals.forEach((v,ci)=>{
+      const td=document.createElement('td');
+      if(sub.prefill.includes(ci)){
+        td.innerHTML=`<span class="cell-prefilled val-${v?'T':'F'}">${v?'T':'F'}</span>`;
+      } else {
+        td.className='cell-empty';
+        const obj={row:ri,col:ci,value:v?'T':'F',filled:false,el:td};
+        G.cells.push(obj);G.total++;
+        td.addEventListener('click',()=>onCellClick(obj));
+      }
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  tbl.appendChild(tbody);
+}
+
+// ── BUILD BANK (16 boxes, strict 8×2 grid) ──
+const BANK_VALS=['T','F','T','T','F','T','F','F','T','F','T','F','T','T','F','T'];
+function buildBank(){
+  const box=document.getElementById('bank-boxes');box.innerHTML='';
+  BANK_VALS.forEach((v,i)=>{
+    const el=document.createElement('div');
+    el.className=`answer-box ${v}`;el.textContent=v;el.id=`ab${i}`;
+    el.addEventListener('click',()=>onBoxClick(v,el,i));
+    box.appendChild(el);
+  });
+}
+
+// ── BOX CLICK ───────────────
+function onBoxClick(val,el,idx){
+  // In bot mode block clicks when bot is active
+  if(G.mode==='bot' && !G.isP1Turn) return;
+  if(el.classList.contains('used')) return;
+
+  if(G.selBox) G.selBox.el.classList.remove('selected');
+  G.selBox={val,el,idx};
+  el.classList.add('selected');
+
+  // RESET per-move timer when user picks a box
+  resetTimer();
+
+  const si=document.getElementById('sel-ind');
+  si.textContent=`"${val}" SELECTED — NOW CLICK A BLANK CELL ↑`;
+  si.style.borderColor='';si.style.color='';
+  si.className='sel-ind show';
+  G.cells.forEach(c=>{if(!c.filled)c.el.classList.add('target-highlight');});
+}
+
+function deselect(){
+  if(G.selBox){G.selBox.el.classList.remove('selected');G.selBox=null;}
+  document.getElementById('sel-ind').className='sel-ind';
+  G.cells.forEach(c=>c.el.classList.remove('target-highlight'));
+}
+
+// ── CELL CLICK ──────────────
+function onCellClick(cell){
+  if(G.paused||cell.filled) return;
+  // Friend mode: both P1 and P2 use this handler
+  // Bot mode: block if bot turn
+  if(G.mode==='bot'&&!G.isP1Turn) return;
+  if(!G.selBox){
+    const ib=document.getElementById('instr-bar');
+    ib.style.color='var(--pink)';setTimeout(()=>ib.style.color='',800);
+    return;
+  }
+
+  const chosen=G.selBox.val,correct=cell.value,boxEl=G.selBox.el;
+  stopTimer();
+
+  drawLine(boxEl,cell.el,chosen===correct,()=>{
+    if(chosen===correct){
+      // ✅ Correct
+      const byFriend=!G.isP1Turn&&G.mode==='friend';
+      fillCell(cell, byFriend?'p2':'p1');
+      boxEl.classList.add('used');
+      if(!byFriend){
+        G.score+=10;G.correct++;
+        document.getElementById('score-val').textContent=G.score;
+        document.getElementById('correct-val').textContent=G.correct;
+        showFloat('+10',cell.el,true);
+      } else {
+        G.p2++;
+        document.getElementById('p2-val').textContent=G.p2;
+        showFloat('P2+10',cell.el,true);
+      }
+      updateProgress();deselect();
+
+      if(G.filled>=G.total){finishSub(false);return;}
+
+      if(byFriend){
+        // P2 correct → P1 gets bonus
+        G.isP1Turn=true;updateTurnUI();
+        showBonusToast('🎁 P2 CORRECT — BONUS CHANCE FOR P1!','var(--purple)');
+      }
+      resetTimer();
+
+    } else {
+      // ❌ Wrong
+      cell.el.classList.add('wrong-shake');
+      setTimeout(()=>cell.el.classList.remove('wrong-shake'),500);
+      const isP1=G.isP1Turn;
+      if(isP1){G.score=Math.max(0,G.score-5);G.wrong++;document.getElementById('score-val').textContent=G.score;document.getElementById('wrong-val').textContent=G.wrong;}
+      showFloat(isP1?'-5':'P2-5',cell.el,false);
+      deselect();
+
+      if(G.mode==='bot'&&isP1){
+        // Pass to bot
+        G.isP1Turn=false;updateTurnUI();
+        setTimeout(botAct,700);
+      } else if(G.mode==='friend'&&isP1){
+        // Pass to P2 friend
+        G.isP1Turn=false;updateTurnUI();
+        showFriendP2Prompt();
+        resetTimer();
+      } else if(G.mode==='friend'&&!isP1){
+        // P2 wrong → back to P1
+        G.isP1Turn=true;updateTurnUI();
+        resetTimer();
+      }
+    }
+  });
+}
+
+// ── FILL CELL ───────────────
+function fillCell(cell,by){
+  cell.filled=true;G.filled++;
+  const el=cell.el;
+  el.classList.remove('cell-empty','target-highlight');
+  el.innerHTML=`<span class="cell-filled-value val-${cell.value}">${cell.value}</span>`;
+  el.style.cursor='default';
+  if(by==='p1'){el.classList.add('correct-fill');}
+  else{el.style.background='rgba(191,90,242,.16)';el.style.boxShadow='0 0 12px rgba(191,90,242,.4)';}
+}
+
+// ── BOT ACTION ──────────────
+function botAct(){
+  if(G.paused){G.botTimeout=setTimeout(botAct,500);return;}
+  const remaining=G.cells.filter(c=>!c.filled);
+  if(!remaining.length){finishSub(false);return;}
+
+  document.getElementById('bot-indicator').className='bot-indicator show';
+  resetTimer(); // Bot gets its own 15s move timer
+
+  const thinkMs=800+Math.random()*700;
+  G.botTimeout=setTimeout(()=>{
+    if(G.paused){G.botTimeout=setTimeout(botAct,500);return;}
+    document.getElementById('bot-indicator').className='bot-indicator';
+    stopTimer();
+
+    const target=remaining[Math.floor(Math.random()*remaining.length)];
+    const boxes=[...document.querySelectorAll('.answer-box:not(.used)')];
+    const match=boxes.find(b=>b.textContent===target.value)||null;
+
+    if(match) match.classList.add('selected');
+    setTimeout(()=>{
+      if(match){match.classList.remove('selected');match.classList.add('used');}
+      drawBotLine(match,target.el,()=>{
+        fillCell(target,'p2');
+        G.p2++;document.getElementById('p2-val').textContent=G.p2;
+        showFloat('BOT+10',target.el,true);
+        updateProgress();
+
+        if(G.filled>=G.total){finishSub(false);return;}
+
+        // ✅ Bot correct → P1 gets BONUS CHANCE
+        G.isP1Turn=true;updateTurnUI();
+        showBonusToast('🎁 BOT CORRECT — BONUS CHANCE FOR YOU!','var(--green)');
+        resetTimer();
+      });
+    },450);
+  },thinkMs);
+}
+
+// ── FRIEND P2 PROMPT ─────────
+function showFriendP2Prompt(){
+  const si=document.getElementById('sel-ind');
+  si.textContent='🎮 PLAYER 2 — SELECT AN ANSWER & CLICK A CELL!';
+  si.style.borderColor='var(--purple)';si.style.color='var(--purple)';
+  si.className='sel-ind show';
+}
+
+// ── MOVE TIMER (per-move, resets on each action) ──
+function startTimer(){
+  stopTimer();
+  G.moveTimer=MOVE_SEC;_timerUI();
+  G.moveIv=setInterval(tickTimer,1000);
+}
+function resetTimer(){
+  stopTimer();
+  G.moveTimer=MOVE_SEC;_timerUI();
+  G.moveIv=setInterval(tickTimer,1000);
+}
+function stopTimer(){clearInterval(G.moveIv);G.moveIv=null;}
+function _timerUI(){
+  const tv=document.getElementById('timer-val');
+  tv.textContent=G.moveTimer;
+  tv.classList.toggle('urgent',G.moveTimer<=5);
+  document.getElementById('move-fill').style.width=((G.moveTimer/MOVE_SEC)*100)+'%';
+}
+function tickTimer(){
+  if(G.paused) return;
+  G.moveTimer--;_timerUI();
+  if(G.moveTimer<=0){stopTimer();onMoveTimeout();}
+}
+function onMoveTimeout(){
+  deselect();
+  if(G.isP1Turn){
+    G.wrong++;document.getElementById('wrong-val').textContent=G.wrong;
+    showBonusToast('⏱ P1 TIMED OUT — '+(G.mode==='bot'?'BOT':'P2')+' TAKES TURN','var(--orange)');
+    G.isP1Turn=false;updateTurnUI();
+    if(G.mode==='bot'){setTimeout(botAct,600);}
+    else{showFriendP2Prompt();resetTimer();}
+  } else {
+    // P2/bot timed out → back to P1
+    if(G.botTimeout){clearTimeout(G.botTimeout);G.botTimeout=null;}
+    document.getElementById('bot-indicator').className='bot-indicator';
+    showBonusToast('⏱ '+(G.mode==='bot'?'BOT':'P2')+' TIMED OUT — YOUR TURN!','var(--cyan)');
+    G.isP1Turn=true;updateTurnUI();resetTimer();
+  }
+}
+
+// ── PAUSE / EXIT ────────────
+function pauseGame(){G.paused=true;stopTimer();document.getElementById('pause-overlay').classList.add('active');}
+function resumeGame(){G.paused=false;document.getElementById('pause-overlay').classList.remove('active');resetTimer();}
+function exitToSubdiv(){stopTimer();deselect();document.getElementById('pause-overlay').classList.remove('active');if(G.botTimeout){clearTimeout(G.botTimeout);G.botTimeout=null;}goTo('subdiv-screen');}
+function exitToHome(){stopTimer();deselect();document.getElementById('pause-overlay').classList.remove('active');if(G.botTimeout){clearTimeout(G.botTimeout);G.botTimeout=null;}goTo('home-screen');}
+
+// ── PROGRESS ────────────────
+function updateProgress(){
+  const pct=G.total>0?Math.round((G.filled/G.total)*100):0;
+  document.getElementById('prog-pct').textContent=pct+'%';
+  document.getElementById('prog-bar').style.width=pct+'%';
+}
+function updateTurnUI(){
+  const card=document.getElementById('turn-card'),icon=document.getElementById('turn-icon'),name=document.getElementById('turn-name');
+  if(G.isP1Turn){
+    card.className='turn-card p1-turn';icon.textContent='👤';name.textContent='P1';name.className='turn-name p1c';
+    document.getElementById('instr-bar').textContent='① SELECT an answer below  ➜  ② CLICK a blank cell in the table';
+  } else {
+    if(G.mode==='bot'){card.className='turn-card p2-turn';icon.textContent='🤖';name.textContent='BOT';name.className='turn-name botc';}
+    else{card.className='turn-card p2-friend';icon.textContent='👥';name.textContent='P2';name.className='turn-name p2c';document.getElementById('instr-bar').textContent='🎮 PLAYER 2 — SELECT AN ANSWER & CLICK A CELL';}
+  }
+}
+
+// ── FLOAT SCORE ─────────────
+function showFloat(text,refEl,pos){
+  const r=refEl.getBoundingClientRect(),el=document.createElement('div');
+  el.className='float-score '+(pos?'pos':'neg');el.textContent=text;
+  el.style.left=(r.left+r.width/2-20)+'px';el.style.top=(r.top-10)+'px';
+  document.body.appendChild(el);setTimeout(()=>el.remove(),1200);
+}
+function showBonusToast(msg,color){
+  const el=document.createElement('div');el.className='toast';
+  el.style.cssText=`background:rgba(0,0,0,.82);border:1px solid ${color};color:${color};box-shadow:0 0 18px ${color}40;`;
+  el.textContent=msg;document.body.appendChild(el);setTimeout(()=>el.remove(),2200);
+}
+
+// ── CONNECTION LINES ─────────
+function getCenter(el){const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};}
+
+function drawLine(fromEl,toEl,ok,cb){
+  const svg=document.getElementById('connection-svg');
+  const from=getCenter(fromEl),to=getCenter(toEl);
+  const color=ok?'#00f5ff':'#ff2d78';
+  const mid={x:(from.x+to.x)/2,y:from.y-85};
+
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  const d=`M${from.x},${from.y} Q${mid.x},${mid.y} ${to.x},${to.y}`;
+  path.setAttribute('d',d);path.setAttribute('stroke',color);path.setAttribute('stroke-width','3');
+  path.setAttribute('fill','none');path.setAttribute('stroke-linecap','round');
+  const L=300;path.setAttribute('stroke-dasharray',L);path.setAttribute('stroke-dashoffset',L);
+  path.style.filter=`drop-shadow(0 0 10px ${color})`;path.style.transition='stroke-dashoffset .38s ease';
+
+  const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  dot.setAttribute('r','7');dot.setAttribute('fill',color);dot.style.filter=`drop-shadow(0 0 12px ${color})`;
+
+  svg.appendChild(path);svg.appendChild(dot);
+  setTimeout(()=>path.style.strokeDashoffset='0',15);
+
+  let t=0;const pl=path.getTotalLength()||200;
+  const da=setInterval(()=>{t+=.06;if(t>1){t=1;clearInterval(da);}try{const pt=path.getPointAtLength(t*pl);dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);}catch(e){}},16);
+  if(!ok) setTimeout(()=>{path.style.strokeDasharray='8 5';},200);
+
+  setTimeout(()=>{
+    path.style.opacity='0';dot.style.opacity='0';
+    setTimeout(()=>{try{svg.removeChild(path);svg.removeChild(dot);}catch(e){}},300);
+    if(cb)cb();
+  },ok?500:660);
+}
+
+function drawBotLine(fromEl,toEl,cb){
+  const svg=document.getElementById('connection-svg');
+  const to=getCenter(toEl);
+  const from=fromEl?getCenter(fromEl):{x:to.x,y:window.innerHeight-115};
+  const color='#bf5af2';
+  const mid={x:(from.x+to.x)/2+50,y:(from.y+to.y)/2};
+
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  path.setAttribute('d',`M${from.x},${from.y} Q${mid.x},${mid.y} ${to.x},${to.y}`);
+  path.setAttribute('stroke',color);path.setAttribute('stroke-width','3');
+  path.setAttribute('fill','none');path.setAttribute('stroke-linecap','round');
+  path.setAttribute('stroke-dasharray','7 3');path.style.filter=`drop-shadow(0 0 10px ${color})`;
+
+  const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  dot.setAttribute('r','8');dot.setAttribute('fill',color);dot.style.filter=`drop-shadow(0 0 14px ${color})`;
+
+  svg.appendChild(path);svg.appendChild(dot);
+  let t=0;const pl=path.getTotalLength()||200;
+  const da=setInterval(()=>{t+=.05;if(t>1){t=1;clearInterval(da);}try{const pt=path.getPointAtLength(t*pl);dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);}catch(e){}},16);
+
+  setTimeout(()=>{path.style.opacity='0';dot.style.opacity='0';setTimeout(()=>{try{svg.removeChild(path);svg.removeChild(dot);}catch(e){}},300);if(cb)cb();},680);
+}
+
+// ── FINISH SUBDIVISION ───────
+function finishSub(byTimeout){
+  stopTimer();deselect();
+  if(G.botTimeout){clearTimeout(G.botTimeout);G.botTimeout=null;}
+  G.subDone[G.curSub]=true;G.subScore[G.curSub]=G.score;
+  G.totCorrect+=G.correct;G.totP2+=G.p2;G.totWrong+=G.wrong;G.totScore+=G.score;
+
+  const b=document.getElementById('badge-'+G.curSub);b.className='subdiv-badge done';b.textContent='✓ DONE';
+  document.getElementById('card-'+G.curSub).classList.add('completed');
+
+  document.getElementById('r-icon').textContent=byTimeout?'⏱':'✅';
+  document.getElementById('r-title').textContent=byTimeout?"TIME'S UP!":'SUBDIVISION COMPLETE!';
+  document.getElementById('r-title').className='result-title '+(byTimeout?'timeout':'success');
+  document.getElementById('r-subdiv').textContent=SUBS[G.curSub].title;
+
+  const acc=Math.round((G.correct/Math.max(G.correct+G.wrong,1))*100);
+  document.getElementById('r-stats').innerHTML=`
+    <div class="result-stat"><div class="result-stat-v" style="color:var(--yellow)">${G.score}</div><div class="result-stat-l">SCORE</div></div>
+    <div class="result-stat"><div class="result-stat-v" style="color:var(--green)">${G.correct}</div><div class="result-stat-l">CORRECT</div></div>
+    <div class="result-stat"><div class="result-stat-v" style="color:var(--pink)">${G.wrong}</div><div class="result-stat-l">WRONG</div></div>
+    <div class="result-stat"><div class="result-stat-v" style="color:var(--cyan)">${acc}%</div><div class="result-stat-l">ACCURACY</div></div>
+    <div class="result-stat"><div class="result-stat-v" style="color:var(--purple)">${G.p2}</div><div class="result-stat-l">${G.mode==='bot'?'BOT FILLED':'P2 FILLED'}</div></div>
+  `;
+
+  const allDone=G.subDone.every(v=>v);
+  const nb=document.getElementById('next-btn');
+  if(allDone){
+    nb.textContent='🏆 FINAL RESULT';
+    nb.onclick=()=>{goTo('complete-screen');showFinalComplete();};
+    document.getElementById('all-done-banner').style.display='block';
+    document.getElementById('finish-btn').style.display='inline-block';
+  } else {
+    nb.textContent='BACK TO SELECT →';
+    nb.onclick=()=>goTo('subdiv-screen');
+  }
+  setTimeout(()=>goTo('result-screen'),550);
+}
+
+function retrySubdiv(){startSubdiv(G.curSub);}
+
+// ── FINAL COMPLETE ───────────
+function showFinalComplete(){
+  const acc=Math.round((G.totCorrect/Math.max(G.totCorrect+G.totWrong,1))*100);
+  document.getElementById('c-grid').innerHTML=`
+    <div class="complete-card"><div class="complete-card-v" style="color:var(--yellow)">${G.totScore}</div><div class="complete-card-l">TOTAL SCORE</div></div>
+    <div class="complete-card"><div class="complete-card-v" style="color:var(--cyan)">${G.totCorrect}</div><div class="complete-card-l">P1 CORRECT</div></div>
+    <div class="complete-card"><div class="complete-card-v" style="color:var(--purple)">${G.totP2}</div><div class="complete-card-l">${G.mode==='bot'?'BOT FILLED':'P2 FILLED'}</div></div>
+    <div class="complete-card"><div class="complete-card-v" style="color:var(--green)">${acc}%</div><div class="complete-card-l">ACCURACY</div></div>
+  `;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Computer Science - Learning Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --blue:   #003087;
+    --red:    #c8102e;
+    --gold:   #ffd700;
+    --white:  #ffffff;
+    --cream:  #fffde7;
+    --navy:   #001a4d;
+    --border: rgba(0,48,135,0.18);
+  }
+  body {
+    background: #000d2e;
+    font-family: 'Exo 2', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    color: #fffde7;
+  }
+
+  .hero-img-bg {
+    position: fixed; inset: 0; z-index: 0;
+    background-image: url('https://thumbs.dreamstime.com/z/computer-science-typographic-header-education-student-write-software-create-code-coding-script-project-digital-217077228.jpg');
+    background-size: cover;
+    background-position: center center;
+    opacity: 0.15;
+    animation: bgFloat 10s ease-in-out infinite;
+  }
+  @keyframes bgFloat {
+    0%,100% { opacity:0.12; transform:scale(1) translateY(0px); }
+    50% { opacity:0.22; transform:scale(1.06) translateY(-10px); }
+  }
+
+  .overlay-gradient {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(200,16,46,0.18) 0%, transparent 55%),
+      radial-gradient(ellipse at 80% 15%, rgba(0,48,135,0.22) 0%, transparent 55%),
+      radial-gradient(ellipse at 50% 90%, rgba(255,215,0,0.10) 0%, transparent 50%),
+      linear-gradient(180deg, rgba(0,13,46,0.55) 0%, rgba(0,13,46,0.90) 100%);
+  }
+
+  #starCanvas { position:fixed; inset:0; z-index:0; }
+
+  .particle {
+    position:fixed; border-radius:50%; pointer-events:none; z-index:1;
+    animation: floatParticle linear infinite; opacity:0;
+  }
+  @keyframes floatParticle {
+    0% { transform:translateY(100vh) rotate(0deg) scale(0); opacity:0; }
+    8% { opacity:0.9; }
+    92% { opacity:0.5; }
+    100% { transform:translateY(-8vh) rotate(720deg) scale(1.6); opacity:0; }
+  }
+
+  .page { position:relative; z-index:2; max-width:1100px; margin:0 auto; padding:0 36px 80px; }
+
+  .back-btn {
+    position:fixed; top:24px; left:28px; z-index:500;
+    display:inline-flex; align-items:center; gap:8px;
+    padding:10px 20px; border-radius:12px;
+    border:1px solid rgba(0,48,135,0.55);
+    background:rgba(0,13,46,0.88); color:#4da6ff;
+    font-family:'Exo 2',sans-serif; font-size:12px; font-weight:700;
+    letter-spacing:0.1em; text-transform:uppercase; cursor:pointer;
+    backdrop-filter:blur(12px); transition:all 0.25s ease;
+    text-decoration:none;
+  }
+  .back-btn:hover {
+    background:rgba(0,48,135,0.25);
+    box-shadow:0 0 28px rgba(0,100,255,0.4);
+    transform:translateY(-2px);
+  }
+
+  .nav-chip {
+    display:inline-flex; align-items:center; gap:10px;
+    margin-top:72px; padding:9px 20px;
+    border-radius:999px; border:1px solid rgba(255,215,0,0.4);
+    background:rgba(255,215,0,0.07);
+    font-size:11px; font-weight:700; letter-spacing:0.25em;
+    color:var(--gold); text-transform:uppercase;
+    animation:fadeUp 0.6s ease forwards 0.1s; opacity:0;
+  }
+  .chip-dot {
+    width:8px; height:8px; border-radius:50%;
+    background:var(--red); animation:chipBlink 1.3s ease infinite;
+    box-shadow:0 0 8px rgba(200,16,46,0.7);
+  }
+  @keyframes chipBlink { 0%,100%{opacity:1;} 50%{opacity:0.25;} }
+
+  .hero {
+    padding:44px 0 0;
+    display:grid; grid-template-columns:1fr 360px; gap:60px; align-items:start;
+  }
+
+  .hero-title {
+    font-family:'Orbitron',monospace;
+    font-size:clamp(60px,9vw,110px);
+    font-weight:900; line-height:0.88; letter-spacing:-0.02em;
+    background:linear-gradient(135deg, #ffffff 0%, #4da6ff 35%, #c8102e 65%, #ffd700 100%);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    animation:fadeUp 0.7s ease forwards 0.35s, titleShimmer 5s ease-in-out infinite 1.2s; opacity:0;
+    filter:drop-shadow(0 0 24px rgba(0,100,255,0.3));
+  }
+  @keyframes titleShimmer {
+    0%,100% { filter:drop-shadow(0 0 24px rgba(0,100,255,0.3)); }
+    33% { filter:drop-shadow(0 0 32px rgba(200,16,46,0.4)); }
+    66% { filter:drop-shadow(0 0 32px rgba(255,215,0,0.4)); }
+  }
+
+  .hero-sub {
+    font-family:'Orbitron',monospace;
+    font-size:clamp(14px,2.5vw,22px); font-weight:400; letter-spacing:0.2em;
+    color:rgba(255,215,0,0.85); margin-top:8px;
+    opacity:0; animation:fadeUp 0.7s ease forwards 0.45s;
+  }
+
+  .hero-desc {
+    margin-top:24px; font-size:15px; font-weight:300; line-height:1.82;
+    color:rgba(255,240,240,0.78); max-width:460px;
+    opacity:0; animation:fadeUp 0.7s ease forwards 0.55s;
+  }
+
+  .hero-stats {
+    display:flex; gap:36px; margin-top:38px;
+    opacity:0; animation:fadeUp 0.7s ease forwards 0.7s;
+  }
+  .stat { display:flex; flex-direction:column; gap:5px; }
+  .stat-num {
+    font-family:'Orbitron',monospace; font-size:40px; font-weight:700; line-height:1;
+    background:linear-gradient(135deg, var(--gold), var(--red));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    filter:drop-shadow(0 0 12px rgba(255,215,0,0.4));
+  }
+  .stat-label { font-size:9px; letter-spacing:0.3em; color:rgba(77,166,255,0.5); text-transform:uppercase; }
+
+  .scroll-text {
+    margin-top:14px; font-family:'Orbitron',monospace;
+    font-size:10px; letter-spacing:0.3em; text-transform:uppercase;
+    opacity:0; animation:fadeUp 0.7s ease forwards 0.8s, scrollTextAnim 3s ease-in-out infinite 1.5s;
+    display:inline-block;
+  }
+  @keyframes scrollTextAnim {
+    0%,100% { color:rgba(77,166,255,0.4); }
+    33% { color:rgba(255,215,0,0.7); }
+    66% { color:rgba(200,16,46,0.6); }
+  }
+
+  /* ---- HERO RIGHT: English Illustration ---- */
+  .hero-right {
+    display:flex; justify-content:center; align-items:center; padding-top:10px;
+    opacity:0; animation:fadeIn 1s ease forwards 0.9s;
+  }
+  .illus-wrap {
+    position:relative; width:330px; height:330px;
+  }
+
+  /* Background image shown in a styled frame */
+  .illus-img-frame {
+    position:absolute; top:50%; left:50%;
+    transform:translate(-50%,-50%);
+    width:240px; height:175px; border-radius:20px;
+    overflow:hidden;
+    border:2px solid rgba(255,215,0,0.3);
+    box-shadow:0 0 40px rgba(0,48,135,0.4), 0 0 80px rgba(200,16,46,0.15);
+    animation:frameGlow 4s ease-in-out infinite;
+  }
+  .illus-img-frame img {
+    width:100%; height:100%; object-fit:cover;
+    filter:saturate(1.4) contrast(1.1);
+  }
+  @keyframes frameGlow {
+    0%,100% { box-shadow:0 0 40px rgba(0,48,135,0.4),0 0 80px rgba(200,16,46,0.15); border-color:rgba(255,215,0,0.3); }
+    33% { box-shadow:0 0 60px rgba(200,16,46,0.45),0 0 100px rgba(0,48,135,0.2); border-color:rgba(200,16,46,0.6); }
+    66% { box-shadow:0 0 60px rgba(255,215,0,0.4),0 0 100px rgba(0,48,135,0.15); border-color:rgba(77,166,255,0.6); }
+  }
+
+  /* Orbiting rings */
+  .orbit-ring {
+    position:absolute; border-radius:50%; border:1px solid;
+    top:50%; left:50%; transform:translate(-50%,-50%);
+  }
+  .or1 { width:270px; height:270px; border-color:rgba(0,48,135,0.25); animation:spin 18s linear infinite; }
+  .or2 { width:318px; height:318px; border-color:rgba(200,16,46,0.15); animation:spin 28s linear infinite reverse; }
+  @keyframes spin { to{ transform:translate(-50%,-50%) rotate(360deg); } }
+
+  /* Orbiting dots */
+  .orb-dot {
+    position:absolute; border-radius:50%;
+    top:50%; left:50%;
+    animation-timing-function:linear;
+    animation-iteration-count:infinite;
+  }
+  .od-blue {
+    width:10px; height:10px; background:#4da6ff;
+    box-shadow:0 0 12px rgba(77,166,255,0.9);
+    animation:orbitBlue 18s linear infinite;
+  }
+  .od-red {
+    width:8px; height:8px; background:#c8102e;
+    box-shadow:0 0 10px rgba(200,16,46,0.9);
+    animation:orbitRed 13s linear infinite reverse;
+  }
+  .od-gold {
+    width:6px; height:6px; background:#ffd700;
+    box-shadow:0 0 8px rgba(255,215,0,0.9);
+    animation:orbitGold 9s linear infinite;
+  }
+  @keyframes orbitBlue {
+    from { transform:translate(-50%,-50%) rotate(0deg) translateX(135px); }
+    to   { transform:translate(-50%,-50%) rotate(360deg) translateX(135px); }
+  }
+  @keyframes orbitRed {
+    from { transform:translate(-50%,-50%) rotate(0deg) translateX(100px); }
+    to   { transform:translate(-50%,-50%) rotate(360deg) translateX(100px); }
+  }
+  @keyframes orbitGold {
+    from { transform:translate(-50%,-50%) rotate(0deg) translateX(75px); }
+    to   { transform:translate(-50%,-50%) rotate(360deg) translateX(75px); }
+  }
+
+  /* Corner flags/icons */
+  .corner-flag {
+    position:absolute; font-size:22px;
+    animation:cornerPulse 2.5s ease-in-out infinite;
+  }
+  .cf-tl { top:10px; left:10px; animation-delay:0s; }
+  .cf-tr { top:10px; right:10px; animation-delay:0.6s; }
+  .cf-bl { bottom:10px; left:10px; animation-delay:1.2s; }
+  .cf-br { bottom:10px; right:10px; animation-delay:1.8s; }
+  @keyframes cornerPulse { 0%,100%{transform:scale(1); opacity:0.7;} 50%{transform:scale(1.3); opacity:1;} }
+
+  .divider {
+    margin:62px 0 0; height:1px;
+    background:linear-gradient(90deg, transparent, rgba(0,48,135,0.3) 30%, rgba(200,16,46,0.2) 70%, transparent);
+  }
+
+  .section-label {
+    margin-top:44px; display:flex; align-items:center; gap:16px;
+  }
+  .section-label span {
+    font-size:10px; letter-spacing:0.35em; color:rgba(77,166,255,0.4); text-transform:uppercase;
+  }
+  .section-label::after { content:''; flex:1; height:1px; background:var(--border); }
+
+  /* ---- CARDS ---- */
+  .grade-grid {
+    margin-top:30px;
+    display:grid; grid-template-columns:repeat(2,1fr);
+    gap:24px; max-width:680px; margin-left:auto; margin-right:auto;
+  }
+
+  .grade-card {
+    position:relative; overflow:hidden;
+    border-radius:22px; padding:32px 28px;
+    transition:transform 0.35s ease, box-shadow 0.35s ease;
+    opacity:0; animation:fadeUp 0.6s ease forwards;
+    backdrop-filter:blur(8px);
+  }
+  .grade-card::before {
+    content:''; position:absolute; inset:0;
+        background-image:url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ97TtHG_oNbJmf2Kzq09yI34aB-by32aL_vg&s');
+    background-size:cover; background-position:center;
+    opacity:0.06; border-radius:22px;
+    transition:opacity 0.4s ease;
+  }
+  .grade-card:hover::before { opacity:0.12; }
+
+  .card-6 {
+    background:rgba(0,48,135,0.2);
+    border:1px solid rgba(0,48,135,0.45);
+  }
+  .card-6:hover {
+    transform:translateY(-8px);
+    box-shadow:0 16px 50px rgba(0,48,135,0.45), 0 0 0 1px rgba(0,100,255,0.25);
+  }
+  .card-12 {
+    background:rgba(200,16,46,0.12);
+    border:1px solid rgba(200,16,46,0.4);
+  }
+  .card-12:hover {
+    transform:translateY(-8px);
+    box-shadow:0 16px 50px rgba(200,16,46,0.38), 0 0 0 1px rgba(200,16,46,0.22);
+  }
+
+  .card-inner { position:relative; z-index:1; }
+
+  .card-icon {
+    font-size:44px; display:block; margin-bottom:14px;
+    animation:iconBounce 3s ease-in-out infinite;
+  }
+  .card-12 .card-icon { animation-delay:1.5s; }
+  @keyframes iconBounce { 0%,100%{transform:translateY(0) rotate(0deg);} 50%{transform:translateY(-8px) rotate(-5deg);} }
+
+  .card-top {
+    display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;
+  }
+  .grade-badge {
+    font-family:'Orbitron',monospace; font-size:14px; font-weight:700;
+  }
+  .badge-6 { color:#4da6ff; text-shadow:0 0 12px rgba(77,166,255,0.6); }
+  .badge-12 { color:#ff6b8a; text-shadow:0 0 12px rgba(200,16,46,0.6); }
+
+  .tier-pill {
+    font-size:9px; padding:4px 12px; border-radius:999px;
+    text-transform:uppercase; letter-spacing:0.12em; font-weight:700;
+    border:1px solid currentColor; opacity:0.85;
+  }
+  .pill-6 { color:#4da6ff; }
+  .pill-12 { color:#ff6b8a; }
+
+  .topic-count {
+    font-family:'Orbitron',monospace; font-size:10px;
+    color:rgba(255,215,0,0.4); letter-spacing:0.15em; margin-bottom:14px;
+  }
+
+  .topics-list {
+    margin-bottom:24px; display:flex; flex-direction:column; gap:10px;
+    font-size:14px; font-weight:500;
+  }
+  .topic-item {
+    display:flex; align-items:center; gap:10px;
+  }
+  .topic-dot {
+    width:7px; height:7px; border-radius:50%; flex-shrink:0;
+    animation:dotPulse 2s ease-in-out infinite;
+  }
+  .dot-6 { background:#4da6ff; box-shadow:0 0 8px rgba(77,166,255,0.8); }
+  .dot-12 { background:#ff6b8a; box-shadow:0 0 8px rgba(200,16,46,0.8); animation-delay:0.8s; }
+  @keyframes dotPulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.5);} }
+
+  .btn-play {
+    width:100%; display:flex; align-items:center; justify-content:center; gap:9px;
+    padding:14px; border-radius:12px;
+    font-family:'Exo 2',sans-serif; font-size:12px; font-weight:700;
+    letter-spacing:0.14em; text-transform:uppercase;
+    cursor:pointer; text-decoration:none; transition:all 0.3s ease;
+    position:relative; overflow:hidden;
+  }
+  .btn-play::before {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.08) 50%, transparent 100%);
+    transform:translateX(-100%); transition:transform 0.5s ease;
+  }
+  .btn-play:hover::before { transform:translateX(100%); }
+
+  .btn-6 {
+    border:1px solid rgba(0,100,255,0.5);
+    background:rgba(0,48,135,0.15); color:#4da6ff;
+  }
+  .btn-6:hover {
+    background:#003087; color:#ffffff;
+    box-shadow:0 0 28px rgba(0,100,255,0.5);
+    transform:scale(1.02);
+  }
+  .btn-12 {
+    border:1px solid rgba(200,16,46,0.5);
+    background:rgba(200,16,46,0.1); color:#ff6b8a;
+  }
+  .btn-12:hover {
+    background:#c8102e; color:#ffffff;
+    box-shadow:0 0 28px rgba(200,16,46,0.5);
+    transform:scale(1.02);
+  }
+
+  .footer {
+    margin-top:56px; padding:24px 0;
+    border-top:1px solid rgba(0,48,135,0.2);
+    display:flex; justify-content:space-between;
+    font-family:'Orbitron'; font-size:10px;
+    color:rgba(77,166,255,0.35); letter-spacing:0.22em;
+  }
+
+  /* Union Jack decoration bar */
+  .uk-bar {
+    height:4px; width:100%; margin-top:48px; border-radius:2px;
+    background:linear-gradient(90deg,
+      #c8102e 0%, #c8102e 33%,
+      #ffffff 33%, #ffffff 34%,
+      #003087 34%, #003087 66%,
+      #ffffff 66%, #ffffff 67%,
+      #c8102e 67%, #c8102e 100%
+    );
+    opacity:0.35; animation:barFlicker 6s ease-in-out infinite;
+  }
+  @keyframes barFlicker { 0%,100%{opacity:0.35;} 50%{opacity:0.55;} }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(24px);} to{opacity:1;transform:translateY(0);} }
+  @keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+
+  @media(max-width:860px){
+    .hero{grid-template-columns:1fr;} .hero-right{display:none;}
+    .grade-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div class="hero-img-bg"></div>
+<div class="overlay-gradient"></div>
+<canvas id="starCanvas"></canvas>
+<div id="particleContainer"></div>
+
+<a href="index.html" class="back-btn">← Back</a>
+
+<div class="page">
+  <div class="nav-chip">
+    <div class="chip-dot"></div>
+    Rural Empowerment &nbsp;·&nbsp; Grades 6  &amp; 12
+  </div>
+
+  <div class="hero">
+    <div class="hero-left">
+      <h1 class="hero-title">Computer Science</h1>
+      <div class="hero-sub">LEARNING HUB</div>
+      <p class="hero-desc">
+        “Coding is today’s language of creativity,
+it turns ideas into reality.”
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-num">1</div>
+          <div class="stat-label">Unit</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">12th</div>
+          <div class="stat-label">Grades</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">∞</div>
+          <div class="stat-label">Practice</div>
+        </div>
+      </div>
+      <div class="scroll-text">● Learn &nbsp;·&nbsp; Play &nbsp;·&nbsp; Master &nbsp;·&nbsp; Repeat ●</div>
+    </div>
+
+    <div class="hero-right">
+      <div class="illus-wrap">
+        <!-- Corner decorations -->
+        <span class="corner-flag cf-tl">CS</span>
+        <span class="corner-flag cf-tr">🖥️</span>
+        <span class="corner-flag cf-bl">✏️</span>
+        <span class="corner-flag cf-br">🎓</span>
+
+        <!-- Orbit rings -->
+        <div class="orbit-ring or1"></div>
+        <div class="orbit-ring or2"></div>
+
+        <!-- Orbiting dots -->
+        <div class="orb-dot od-blue"></div>
+        <div class="orb-dot od-red"></div>
+        <div class="orb-dot od-gold"></div>
+
+        <!-- Image frame -->
+        <div class="illus-img-frame">
+          <img src="https://thumbs.dreamstime.com/z/computer-science-typographic-header-education-student-write-software-create-code-coding-script-project-digital-217077228.jpg">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="uk-bar"></div>
+  <div class="divider"></div>
+  <div class="section-label"><span>Curriculum Topics</span></div>
+
+ 
+
+    <!-- Grade 12 -->
+    <div class="grade-card card-12" style="animation-delay:1.28s;">
+      <div class="card-inner">
+        <span class="card-icon">🖥️</span>
+        <div class="card-top">
+          <div class="grade-badge badge-12">Grade 12</div>
+          <div class="tier-pill pill-12">Advanced</div>
+        </div>
+        <div class="topic-count">TOPIC 02 OF 02</div>
+        <div class="topics-list">
+          <div class="topic-item badge-12">
+            <div class="topic-dot dot-12"></div>
+            PYTHON
+          </div>
+        </div>
+        <a href="csc12thgaradehome.html" class="btn-play btn-12">🎮 Play Game and Learn</a>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <div>ENGLISH &nbsp;·&nbsp; LEARN BY GAMING</div>
+    <div>GRADES 6 &amp; 12</div>
+  </div>
+</div>
+
+<script>
+// Stars
+const canvas = document.getElementById('starCanvas');
+const ctx = canvas.getContext('2d');
+let W, H, stars = [];
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+function initStars() {
+  stars = [];
+  const colors = ['rgba(77,166,255,', 'rgba(255,215,0,', 'rgba(200,16,46,', 'rgba(255,255,255,'];
+  for (let i = 0; i < 200; i++) {
+    stars.push({
+      x: Math.random()*W, y: Math.random()*H,
+      r: Math.random()*1.5+0.2,
+      o: Math.random()*0.6+0.1,
+      speed: Math.random()*0.004+0.001,
+      phase: Math.random()*Math.PI*2,
+      col: colors[Math.floor(Math.random()*colors.length)]
+    });
+  }
+}
+function drawStars() {
+  ctx.clearRect(0,0,W,H);
+  const t = Date.now()*0.001;
+  for (const s of stars) {
+    const oa = s.o*(0.4+0.6*Math.sin(t*s.speed*60+s.phase));
+    ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fillStyle = s.col+oa+')'; ctx.fill();
+  }
+  requestAnimationFrame(drawStars);
+}
+resize(); initStars(); drawStars();
+window.addEventListener('resize',()=>{resize();initStars();});
+
+// Floating particles
+const pc = document.getElementById('particleContainer');
+const pColors = [
+  'rgba(77,166,255,0.85)', 'rgba(200,16,46,0.8)',
+  'rgba(255,215,0,0.85)', 'rgba(255,255,255,0.7)'
+];
+function spawnParticle() {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const sz = Math.random()*5+2;
+  const col = pColors[Math.floor(Math.random()*pColors.length)];
+  p.style.cssText = `
+    width:${sz}px; height:${sz}px; left:${Math.random()*100}vw;
+    background:${col};
+    animation-duration:${Math.random()*9+6}s;
+    animation-delay:${Math.random()*3}s;
+    box-shadow:0 0 ${sz*2.5}px ${col};
+  `;
+  pc.appendChild(p);
+  setTimeout(()=>p.remove(), 14000);
+}
+setInterval(spawnParticle, 500);
+for(let i=0;i<10;i++) setTimeout(spawnParticle, i*200);
+</script>
+</body>
+</html>

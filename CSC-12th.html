@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Logic Quest | Grade 11</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0a0b10;
+            --neon-blue: #00d2ff;
+            --neon-purple: #9d00ff;
+            --neon-green: #39ff14;
+            --neon-red: #ff003c;
+            --glass: rgba(255, 255, 255, 0.05);
+            --terminal-black: #0d0d0d;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-color);
+            color: #e0e0e0;
+            font-family: 'Fira Code', monospace;
+            overflow-x: hidden;
+            background-image: 
+                linear-gradient(rgba(0, 210, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 210, 255, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        /* --- UI Header --- */
+        .hud {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.9);
+            border-bottom: 2px solid var(--neon-blue);
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 0 20px rgba(0, 210, 255, 0.3);
+        }
+
+        .hud-stats { display: flex; gap: 30px; }
+        .stat-box { text-align: center; }
+        .stat-label { font-family: 'Orbitron'; font-size: 0.7rem; color: var(--neon-blue); display: block; }
+        .stat-value { font-size: 1.2rem; font-weight: bold; }
+
+        .hp-bar-container {
+            width: 150px;
+            height: 12px;
+            background: #333;
+            border: 1px solid var(--neon-red);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        #hp-fill {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #ff003c, #ff4d4d);
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px var(--neon-red);
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 4px;
+            background: #222;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+        }
+        #progress-fill {
+            width: 0%;
+            height: 100%;
+            background: var(--neon-green);
+            transition: 0.5s;
+        }
+
+        /* --- Layout --- */
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: var(--terminal-black);
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 30px;
+            position: relative;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.8);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .code-block {
+            background: #000;
+            padding: 20px;
+            border-left: 4px solid var(--neon-purple);
+            margin: 20px 0;
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #d1d1d1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .code-block::after {
+            content: "PYTHON 3.10";
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            font-size: 0.6rem;
+            color: #444;
+        }
+
+        /* --- Buttons & Inputs --- */
+        .btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .game-btn {
+            background: transparent;
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            padding: 15px;
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+            transition: 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .game-btn:hover:not(:disabled) {
+            background: rgba(0, 210, 255, 0.1);
+            box-shadow: 0 0 15px var(--neon-blue);
+        }
+
+        .game-btn:disabled {
+            border-color: #444;
+            color: #444;
+            cursor: not-allowed;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            background: #111;
+            border: 1px solid #444;
+            color: var(--neon-green);
+            padding: 12px;
+            font-family: 'Fira Code';
+            margin: 10px 0;
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--neon-green);
+        }
+
+        .hint-text {
+            color: #888;
+            font-style: italic;
+            font-size: 0.85rem;
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* --- Level Map (Lock System) --- */
+        .level-map {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+        }
+        .level-node {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #222;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            border: 2px solid #444;
+            transition: 0.3s;
+        }
+        .level-node.active { border-color: var(--neon-blue); color: var(--neon-blue); box-shadow: 0 0 10px var(--neon-blue); }
+        .level-node.passed { background: var(--neon-green); color: black; border-color: var(--neon-green); }
+
+        .hidden { display: none; }
+
+        /* Animation for correct/wrong */
+        .shake { animation: shake 0.4s; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .flash-green { animation: flashG 0.5s; }
+        @keyframes flashG {
+            50% { background: rgba(57, 255, 20, 0.2); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hud">
+        <div class="hud-stats">
+            <div class="stat-box">
+                <span class="stat-label">HEALTH</span>
+                <div class="hp-bar-container"><div id="hp-fill"></div></div>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">SCORE</span>
+                <span id="score-val" class="stat-value">0000</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">LEVEL</span>
+                <span id="level-val" class="stat-value">1</span>
+            </div>
+        </div>
+        <div class="stat-box">
+            <span class="stat-label">TIMER</span>
+            <span id="timer-val" class="stat-value" style="color: var(--neon-red)">60s</span>
+        </div>
+        <div class="progress-container"><div id="progress-fill"></div></div>
+    </div>
+
+    <div class="container">
+        
+        <div class="level-map">
+            <div class="level-node active" id="node-1">1</div>
+            <div class="level-node" id="node-2">2</div>
+            <div class="level-node" id="node-3">3</div>
+            <div class="level-node" id="node-4">4</div>
+            <div class="level-node" id="node-5">5</div>
+            <div class="level-node" id="node-6">Ω</div>
+        </div>
+
+        <div id="game-card" class="card">
+            <!-- Level 1: Code Trace Maze -->
+            <div id="level-1-content">
+                <h2 style="color: var(--neon-blue)">Level 1: Code Trace Maze</h2>
+                <p>Trace the execution flow of this list comprehension. What is the output of <code>result</code>?</p>
+                <div class="code-block">
+nums = [1, 2, 3, 4, 5]
+result = [x**2 for x in nums if x % 2 != 0]
+print(result)
+                </div>
+                <div class="btn-grid">
+                    <button class="game-btn" onclick="checkAnswer(1, '[1, 4, 9, 16, 25]')">[1, 4, 9, 16, 25]</button>
+                    <button class="game-btn" onclick="checkAnswer(1, '[1, 9, 25]')">[1, 9, 25]</button>
+                    <button class="game-btn" onclick="checkAnswer(1, '[4, 16]')">[4, 16]</button>
+                    <button class="game-btn" onclick="checkAnswer(1, '[1, 3, 5]')">[1, 3, 5]</button>
+                </div>
+            </div>
+
+            <!-- Level 2: Output Prediction Arena -->
+            <div id="level-2-content" class="hidden">
+                <h2 style="color: var(--neon-purple)">Level 2: Arena - String Slicing</h2>
+                <p>An enemy approaches! Attack by predicting the exact output of this complex slice:</p>
+                <div class="code-block">
+phrase = "Cybersecurity"
+# Predict the output:
+print(phrase[2:10:2] + phrase[-3:])
+                </div>
+                <input type="text" id="l2-input" placeholder="Type output here...">
+                <button class="game-btn" style="width: 100%" onclick="checkAnswer(2, 'brertiy')">EXECUTE ATTACK</button>
+            </div>
+
+            <!-- Level 3: Debug Battle -->
+            <div id="level-3-content" class="hidden">
+                <h2 style="color: var(--neon-red)">Level 3: Debug Battle</h2>
+                <p>Find the logic error. This function should return <code>True</code> if all numbers in a list are even, but it's failing.</p>
+                <div class="code-block">
+def all_even(items):
+    for x in items:
+        if x % 2 == 0:
+            return True
+        else:
+            return False
+# all_even([2, 4, 7]) returns True wrongly!
+                </div>
+                <p>How do you fix it?</p>
+                <div class="btn-grid">
+                    <button class="game-btn" onclick="checkAnswer(3, 'a')">Change 'return True' to 'pass' and move 'return True' to end</button>
+                    <button class="game-btn" onclick="checkAnswer(3, 'b')">Remove the 'else' block and move 'return True' outside the loop</button>
+                </div>
+            </div>
+
+            <!-- Level 4: Logic Builder (Reorder) -->
+            <div id="level-4-content" class="hidden">
+                <h2 style="color: var(--neon-green)">Level 4: Logic Builder</h2>
+                <p>Identify the correct order of blocks to perform a <strong>Fibonacci</strong> sequence up to <code>n</code>:</p>
+                <div class="code-block">
+1. a, b = b, a + b
+2. a, b = 0, 1
+3. while a < n:
+4. print(a, end=' ')
+                </div>
+                <input type="text" id="l4-input" placeholder="Enter order (e.g. 1234)">
+                <button class="game-btn" style="width: 100%" onclick="checkAnswer(4, '2341')">BUILD LOGIC</button>
+            </div>
+
+            <!-- Level 5: Problem Solving -->
+            <div id="level-5-content" class="hidden">
+                <h2 style="color: var(--neon-blue)">Level 5: The Algorithm Arena</h2>
+                <p>What is the final value of <code>total</code> after these nested loops?</p>
+                <div class="code-block">
+total = 0
+for i in range(1, 4):
+    for j in range(i):
+        total += (i * j)
+print(total)
+                </div>
+                <input type="text" id="l5-input" placeholder="Final total value?">
+                <button class="game-btn" style="width: 100%" onclick="checkAnswer(5, '8')">SUBMIT CALCULATION</button>
+            </div>
+
+            <!-- Final Boss -->
+            <div id="level-6-content" class="hidden">
+                <h2 style="color: var(--neon-red)">Final Boss: The Recursion/List Paradox</h2>
+                <p>Identify the output of this high-level Python operation:</p>
+                <div class="code-block">
+data = [1, [2, 3], 4]
+def process(n):
+    return [x*2 for x in n] if isinstance(n, list) else n*2
+
+result = [process(item) for item in data]
+print(result)
+                </div>
+                <div class="btn-grid">
+                    <button class="game-btn" onclick="checkAnswer(6, 'a')">[2, [4, 6], 8]</button>
+                    <button class="game-btn" onclick="checkAnswer(6, 'b')">[2, [2, 3, 2, 3], 8]</button>
+                </div>
+            </div>
+
+            <!-- Result Screen -->
+            <div id="result-screen" class="hidden" style="text-align: center;">
+                <h1 id="result-title">MISSION COMPLETE</h1>
+                <p id="result-desc" style="margin: 20px 0; font-size: 1.2rem;"></p>
+                <div id="final-stats" style="margin-bottom: 20px; color: var(--neon-blue);"></div>
+                <button class="game-btn" onclick="location.reload()">REBOOT SYSTEM (RETRY)</button>
+            </div>
+
+            <div id="hint-box" class="hint-text"></div>
+            <button id="hint-btn" class="game-btn" style="margin-top: 20px; font-size: 0.7rem; padding: 5px 10px;" onclick="showHint()">Get Hint (-50 pts)</button>
+        </div>
+    </div>
+
+    <script>
+        let currentLevel = 1;
+        let score = 0;
+        let health = 100;
+        let timer = 60;
+        let timerInterval;
+
+        const hints = {
+            1: "Remember: 'x**2' is square, and 'x % 2 != 0' picks ODD numbers.",
+            2: "Slice syntax is [start:stop:step]. -3 means 3rd from the end.",
+            3: "The current function stops and returns True as soon as it sees ONE even number.",
+            4: "Initialize variables first, then loop, then print, then update.",
+            5: "Trace: i=1 (j=0), i=2 (j=0,1), i=3 (j=0,1,2). Sum them up.",
+            6: "isinstance(item, list) checks if a nested list exists. If not, it just doubles the number."
+        };
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timer = 60;
+            timerInterval = setInterval(() => {
+                timer--;
+                document.getElementById('timer-val').innerText = timer + "s";
+                if (timer <= 0) {
+                    takeDamage(20);
+                    timer = 60;
+                }
+            }, 1000);
+        }
+
+        function takeDamage(amt) {
+            health -= amt;
+            if (health < 0) health = 0;
+            document.getElementById('hp-fill').style.width = health + "%";
+            document.getElementById('game-card').classList.add('shake');
+            setTimeout(() => document.getElementById('game-card').classList.remove('shake'), 400);
+            
+            if (health <= 0) endGame(false);
+        }
+
+        function showHint() {
+            if (score >= 50) {
+                score -= 50;
+                document.getElementById('score-val').innerText = score;
+                const hBox = document.getElementById('hint-box');
+                hBox.innerText = "HINT: " + hints[currentLevel];
+                hBox.style.display = "block";
+            } else {
+                alert("Not enough score for a hint!");
+            }
+        }
+
+        function checkAnswer(lvl, ans) {
+            let userAns = "";
+            if (lvl === 2) userAns = document.getElementById('l2-input').value.trim();
+            else if (lvl === 4) userAns = document.getElementById('l4-input').value.trim();
+            else if (lvl === 5) userAns = document.getElementById('l5-input').value.trim();
+            else userAns = ans;
+
+            if (userAns === ans || (lvl === 3 && ans === 'a') || (lvl === 6 && ans === 'a')) {
+                // Correct
+                score += 200 + (timer * 2);
+                document.getElementById('score-val').innerText = score;
+                document.getElementById('game-card').classList.add('flash-green');
+                setTimeout(() => document.getElementById('game-card').classList.remove('flash-green'), 500);
+                
+                passLevel(lvl);
+            } else {
+                // Wrong
+                takeDamage(25);
+            }
+        }
+
+        function passLevel(lvl) {
+            document.getElementById(`node-${lvl}`).classList.add('passed');
+            document.getElementById(`level-${lvl}-content`).classList.add('hidden');
+            document.getElementById('hint-box').style.display = "none";
+            
+            currentLevel++;
+            if (currentLevel > 6) {
+                endGame(true);
+            } else {
+                document.getElementById(`level-${currentLevel}-content`).classList.remove('hidden');
+                document.getElementById(`node-${currentLevel}`).classList.add('active');
+                document.getElementById('level-val').innerText = currentLevel;
+                document.getElementById('progress-fill').style.width = (currentLevel / 6 * 100) + "%";
+                startTimer();
+            }
+        }
+
+        function endGame(success) {
+            clearInterval(timerInterval);
+            document.getElementById('level-1-content').classList.add('hidden');
+            document.getElementById('level-2-content').classList.add('hidden');
+            document.getElementById('level-3-content').classList.add('hidden');
+            document.getElementById('level-4-content').classList.add('hidden');
+            document.getElementById('level-5-content').classList.add('hidden');
+            document.getElementById('level-6-content').classList.add('hidden');
+            document.getElementById('hint-btn').classList.add('hidden');
+            
+            const screen = document.getElementById('result-screen');
+            screen.classList.remove('hidden');
+            
+            const percentage = (score / 1500) * 100;
+
+            if (success && health > 0) {
+                document.getElementById('result-title').innerText = "SYSTEMS CLEARED";
+                document.getElementById('result-title').style.color = "var(--neon-green)";
+                document.getElementById('result-desc').innerText = "Congrats! You cleared Grade 11 Python Logic Quest.";
+            } else {
+                document.getElementById('result-title').innerText = "SYSTEM CRITICAL FAILURE";
+                document.getElementById('result-title').style.color = "var(--neon-red)";
+                document.getElementById('result-desc').innerText = "Practice again to master Grade 11 logic.";
+            }
+
+            document.getElementById('final-stats').innerText = `Final Score: ${score} | Health: ${health}%`;
+        }
+
+        // Initialize
+        startTimer();
+    </script>
+</body>
+</html>

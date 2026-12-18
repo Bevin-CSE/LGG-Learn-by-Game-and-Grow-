@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fraction Finder Quest – Grade 6</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Nunito:wght@400;600;700;800;900&display=swap');
+
+:root {
+    --space-bg: #030816;
+    --space-mid: #0b1e35;
+    --accent: #00d2ff;
+    --secondary: #9d50bb;
+    --glow-yellow: #fce38a;
+    --correct: #2ecc71;
+    --wrong: #e74c3c;
+    --text: #ffffff;
+    --glass: rgba(255,255,255,0.08);
+    --glass-border: rgba(255,255,255,0.12);
+
+    /* Tile Colors */
+    --tile-yellow: #f1c40f;
+    --tile-blue: #3498db;
+    --tile-pink: #fd79a8;
+    --tile-purple: #a29bfe;
+    --tile-green: #55efc4;
+    --tile-orange: #e67e22;
+    --tile-cyan: #00cec9;
+    --tile-red: #ff4757;
+    --tile-lime: #2ed573;
+    --tile-navy: #1e90ff;
+    --tile-amber: #ffa502;
+    --tile-indigo: #3742fa;
+    --tile-gold: #eccc68;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--space-bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    user-select: none;
+}
+
+/* ========== STARS ========== */
+#stars-container {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0;
+    background: radial-gradient(circle at 30% 40%, #0b1e35 0%, #030816 70%);
+    pointer-events: none;
+}
+.star {
+    position: absolute; background: white; border-radius: 50%;
+    animation: twinkle var(--d) infinite ease-in-out;
+}
+@keyframes twinkle { 0%,100%{opacity:0.2;transform:scale(1);} 50%{opacity:1;transform:scale(1.4);} }
+
+/* ========== SCREENS ========== */
+.screen {
+    display: none;
+    position: relative;
+    z-index: 10;
+    width: 96%;
+    max-width: 1020px;
+    height: 92vh;
+    background: rgba(5,15,40,0.85);
+    backdrop-filter: blur(18px);
+    border: 1.5px solid var(--glass-border);
+    border-radius: 36px;
+    padding: 28px 32px;
+    text-align: center;
+    flex-direction: column;
+    box-shadow: 0 0 60px rgba(0,210,255,0.15), inset 0 1px 0 rgba(255,255,255,0.08);
+    animation: screenIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+    overflow: hidden;
+}
+.screen.active { display: flex; }
+@keyframes screenIn { from{opacity:0;transform:scale(0.88) translateY(20px);} to{opacity:1;transform:scale(1) translateY(0);} }
+
+/* ========== TYPOGRAPHY ========== */
+.big-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(2rem, 5vw, 3.8rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, #fff 0%, var(--accent) 50%, var(--secondary) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    line-height: 1.15;
+}
+.sub-title {
+    font-family: 'Orbitron', monospace;
+    color: var(--glow-yellow);
+    font-size: clamp(0.75rem, 2vw, 1rem);
+    letter-spacing: 3px;
+    margin-top: 6px;
+}
+
+/* ========== BUTTONS ========== */
+.btn {
+    padding: 13px 36px; font-size: 1rem; font-weight: 800; border: none; border-radius: 50px;
+    cursor: pointer; transition: all 0.25s; margin: 8px; color: white; text-transform: uppercase;
+    letter-spacing: 1px; font-family: 'Nunito', sans-serif;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+}
+.btn-primary { background: linear-gradient(45deg, var(--accent), #3a7bd5); }
+.btn-primary:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 10px 25px rgba(0,210,255,0.4); filter: brightness(1.15); }
+.btn-secondary { background: rgba(255,255,255,0.1); border: 1.5px solid rgba(255,255,255,0.25); }
+.btn-secondary:hover { transform: translateY(-2px) scale(1.03); background: rgba(255,255,255,0.18); }
+.btn:active { transform: scale(0.97) translateY(1px); }
+
+/* ========== HEADER BAR (game screens) ========== */
+.game-header {
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(0,0,0,0.45); padding: 12px 22px; border-radius: 18px;
+    margin-bottom: 14px; flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.08);
+}
+.hdr-btn {
+    padding: 7px 18px; font-size: 0.82rem; font-weight: 700; border: 1.5px solid rgba(255,255,255,0.25);
+    border-radius: 30px; background: rgba(255,255,255,0.08); color: white;
+    cursor: pointer; font-family: 'Nunito', sans-serif; transition: all 0.2s; letter-spacing: 0.5px;
+}
+.hdr-btn:hover { background: rgba(255,255,255,0.2); }
+.hdr-btn.danger { border-color: var(--wrong); color: var(--wrong); }
+.hdr-btn.danger:hover { background: var(--wrong); color: white; }
+.hdr-stat { font-size: 1rem; font-weight: 800; color: var(--glow-yellow); }
+.hdr-mode { font-size: 0.85rem; color: var(--accent); font-family: 'Orbitron', monospace; letter-spacing: 1px; }
+.hdr-timer { font-family: 'Orbitron', monospace; font-size: 1.3rem; color: var(--accent); }
+.hdr-timer.low { animation: pulseRed 0.5s infinite; color: var(--wrong); }
+@keyframes pulseRed { 0%,100%{transform:scale(1);} 50%{transform:scale(1.12);} }
+
+/* ========== HOME SCREEN ========== */
+#home-screen { justify-content: space-between; padding: 36px 40px; }
+
+.home-top { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.home-badge {
+    display: inline-block; padding: 5px 20px; border-radius: 30px; font-size: 0.72rem;
+    font-weight: 800; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px;
+    background: rgba(0,210,255,0.12); color: var(--accent); border: 1px solid rgba(0,210,255,0.35);
+}
+
+.home-hero { display: flex; justify-content: center; gap: 16px; align-items: flex-end; flex: 1; padding: 10px 0; }
+.hero-pizza-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.hero-pizza-wrap p { font-size: 0.75rem; color: rgba(255,255,255,0.45); letter-spacing: 1px; }
+
+.unit-section {
+    background: rgba(255,255,255,0.04); border: 1.5px solid rgba(0,210,255,0.2);
+    border-radius: 24px; padding: 20px 28px; width: 100%;
+}
+.unit-label {
+    font-family: 'Orbitron', monospace; font-size: 0.8rem; color: var(--accent);
+    letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px;
+}
+
+.levels-row { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+.level-card {
+    background: rgba(255,255,255,0.05); border: 2px solid;
+    border-radius: 20px; padding: 20px 24px; cursor: pointer;
+    transition: all 0.3s; width: 200px; text-align: center; position: relative; overflow: hidden;
+}
+.level-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.05), transparent);
+}
+.level-card:hover { transform: translateY(-7px); }
+.level-card.lv1 { border-color: var(--correct); }
+.level-card.lv1:hover { box-shadow: 0 16px 40px rgba(46,204,113,0.3); }
+.level-card.lv2 { border-color: var(--secondary); }
+.level-card.lv2:hover { box-shadow: 0 16px 40px rgba(157,80,187,0.3); }
+.lv-num {
+    font-family: 'Orbitron', monospace; font-size: 2.2rem; font-weight: 900; margin-bottom: 6px;
+}
+.level-card.lv1 .lv-num { color: var(--correct); text-shadow: 0 0 15px var(--correct); }
+.level-card.lv2 .lv-num { color: var(--secondary); text-shadow: 0 0 15px var(--secondary); }
+.lv-name { font-weight: 800; font-size: 0.9rem; margin-bottom: 4px; }
+.lv-desc { font-size: 0.72rem; color: rgba(255,255,255,0.55); line-height: 1.5; }
+.lv-tag {
+    display: inline-block; margin-top: 10px; padding: 3px 12px; border-radius: 20px;
+    font-size: 0.65rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+}
+.level-card.lv1 .lv-tag { background: rgba(46,204,113,0.15); color: var(--correct); border: 1px solid var(--correct); }
+.level-card.lv2 .lv-tag { background: rgba(157,80,187,0.15); color: var(--secondary); border: 1px solid var(--secondary); }
+
+.home-footer { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+
+/* ========== LEVEL 1 WELCOME ========== */
+#welcome1-screen { justify-content: center; align-items: center; }
+.welcome-box {
+    background: rgba(5,15,40,0.7); border: 2px solid rgba(0,210,255,0.35);
+    border-radius: 28px; padding: 44px 38px; max-width: 580px; width: 100%;
+    box-shadow: 0 0 50px rgba(0,210,255,0.12); animation: screenIn 0.4s ease;
+}
+
+/* ========== MODE SELECTION ========== */
+#mode-screen { justify-content: center; }
+.mode-grid { display: flex; gap: 18px; justify-content: center; margin-top: 28px; flex-wrap: wrap; }
+.mode-card {
+    background: rgba(255,255,255,0.05); padding: 34px 20px; border-radius: 26px; width: 200px;
+    border: 2.5px solid transparent; transition: 0.3s; cursor: pointer; position: relative;
+}
+.mode-card.unlocked:hover { transform: translateY(-10px); border-color: var(--accent); background: rgba(255,255,255,0.1); box-shadow: 0 15px 35px rgba(0,210,255,0.2); }
+.mode-card.locked { opacity: 0.4; cursor: not-allowed; filter: grayscale(0.8); }
+.mode-card.locked::after { content:'🔒'; position:absolute; top:12px; right:14px; font-size:1.3rem; }
+.mode-card h3 { font-family: 'Orbitron', monospace; font-size: 1rem; margin-bottom: 8px; }
+.mode-card p { font-size: 0.82rem; color: rgba(255,255,255,0.65); line-height: 1.5; }
+.mode-icon { font-size: 2.5rem; margin-bottom: 10px; }
+
+/* ========== GAME SCREEN L1 ========== */
+#game1-screen { padding: 22px 26px; }
+.game1-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+
+/* Visual fraction area */
+.visual-q-title { font-family: 'Orbitron', monospace; font-size: 1.6rem; color: var(--glow-yellow); margin-bottom: 8px; }
+#drop-target { cursor: pointer; transition: filter 0.2s; }
+#drop-target:hover { filter: drop-shadow(0 0 12px var(--accent)); }
+.tray { display: flex; gap: 14px; margin-top: 18px; padding: 18px 22px; background: rgba(0,0,0,0.3); border-radius: 18px; flex-wrap: wrap; justify-content: center; }
+
+/* Hard mode */
+.hard-board-wrap { display: flex; flex-direction: column; align-items: center; gap: 24px; width: 100%; }
+.equation-row {
+    display: flex; align-items: center; gap: 18px; font-size: 2.4rem;
+    padding: 18px 24px; border-radius: 18px; background: rgba(255,255,255,0.05);
+    flex-wrap: wrap; justify-content: center;
+}
+.frac-col { display: flex; flex-direction: column; align-items: center; }
+.frac-line-eq { width: 56px; height: 3px; background: white; margin: 6px 0; border-radius: 2px; }
+.drop-slot {
+    width: 72px; height: 72px; border: 3px dashed var(--accent); border-radius: 14px;
+    display: flex; align-items: center; justify-content: center; font-size: 1.6rem;
+    font-weight: 900; background: rgba(0,210,255,0.05); color: rgba(255,255,255,0.4);
+    transition: all 0.25s;
+}
+.drop-slot.hovered { border-style: solid; background: rgba(0,210,255,0.15); box-shadow: 0 0 20px rgba(0,210,255,0.3); }
+.drop-slot.filled { border-style: solid; background: rgba(0,210,255,0.2); color: white; }
+.drop-slot.correct-glow { border-color: var(--correct); background: rgba(46,204,113,0.2); color: var(--correct); box-shadow: 0 0 25px rgba(46,204,113,0.5); }
+
+.puzzle-tray {
+    display: grid; grid-template-columns: repeat(8, 1fr); gap: 12px;
+    padding: 22px; background: rgba(0,0,0,0.35); border-radius: 22px;
+    box-shadow: inset 0 0 25px rgba(0,0,0,0.5); width: 100%;
+}
+.tile {
+    width: 66px; height: 66px; border-radius: 14px; display: flex;
+    align-items: center; justify-content: center; font-size: 1.6rem;
+    font-weight: 900; color: white; cursor: grab; transition: transform 0.2s, box-shadow 0.2s;
+    position: relative; box-shadow: 0 6px 0 rgba(0,0,0,0.3); text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+    font-family: 'Orbitron', monospace;
+}
+.tile::before {
+    content:''; position:absolute; top:5px; left:5px; right:5px; height:38%;
+    background:rgba(255,255,255,0.18); border-radius:10px 10px 50% 50%;
+}
+.tile:hover { transform: scale(1.18); z-index:10; box-shadow: 0 12px 25px rgba(0,0,0,0.5); }
+.tile:active { cursor: grabbing; }
+.tile.dragging { opacity:0.7; transform:scale(1.12) rotate(4deg); }
+.tile.used { opacity:0.2; pointer-events:none; }
+@keyframes tileShake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-8px);} 75%{transform:translateX(8px);} }
+.tile.shake { animation: tileShake 0.35s ease; }
+
+/* ========== L1 RESULT ========== */
+#result1-screen { justify-content: center; align-items: center; }
+
+/* ========== LEVEL 2 WELCOME ========== */
+#welcome2-screen { justify-content: center; align-items: center; }
+.welcome2-box {
+    background: rgba(10,5,30,0.8); border: 2px solid rgba(157,80,187,0.5);
+    border-radius: 28px; padding: 44px 38px; max-width: 600px; width: 100%;
+    box-shadow: 0 0 50px rgba(157,80,187,0.15); animation: screenIn 0.4s ease;
+}
+
+/* ========== QUIZ SCREEN ========== */
+#quiz2-screen { padding: 22px 26px; }
+.quiz2-body { flex: 1; display: flex; flex-direction: column; gap: 18px; overflow: hidden; }
+
+.question-card {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 22px; padding: 28px 32px; flex: 1; display: flex;
+    flex-direction: column; justify-content: center;
+    animation: slideIn 0.45s ease;
+}
+@keyframes slideIn { from{opacity:0;transform:translateX(40px);} to{opacity:1;transform:translateX(0);} }
+
+.question-text { font-size: clamp(1rem, 2.5vw, 1.5rem); line-height: 1.55; margin-bottom: 24px; font-weight: 700; }
+
+.options-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+
+.option-tile {
+    padding: 22px 16px; font-size: 1.3rem; font-weight: 800; border-radius: 18px;
+    border: none; cursor: pointer; color: #fff; transition: all 0.2s;
+    box-shadow: 0 7px 0 rgba(0,0,0,0.25); text-shadow: 0 2px 4px rgba(0,0,0,0.35);
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    font-family: 'Nunito', sans-serif; position: relative; overflow: hidden;
+}
+.option-tile::after {
+    content:''; position:absolute; top:0; left:-100%; width:60%; height:100%;
+    background: rgba(255,255,255,0.15); transform: skewX(-20deg); transition: left 0.35s;
+}
+.option-tile:hover::after { left: 150%; }
+.option-tile:hover:not(:disabled) { transform: translateY(-4px) scale(1.02); box-shadow: 0 12px 20px rgba(0,0,0,0.35); }
+.option-tile:active:not(:disabled) { transform: translateY(2px); }
+.option-tile:disabled { cursor: not-allowed; }
+.option-tile.opt-correct { background: var(--correct) !important; box-shadow: 0 0 30px rgba(46,204,113,0.6) !important; animation: correctPop 0.4s ease; }
+.option-tile.opt-wrong { background: var(--wrong) !important; animation: optShake 0.4s ease; }
+.option-tile.opt-reveal { background: var(--correct) !important; opacity: 0.85; }
+@keyframes correctPop { 0%{transform:scale(1);}50%{transform:scale(1.08);}100%{transform:scale(1);} }
+@keyframes optShake { 0%,100%{transform:translateX(0);}25%{transform:translateX(-10px);}75%{transform:translateX(10px);} }
+
+.opt-letter {
+    background: rgba(0,0,0,0.2); border-radius: 8px; width: 26px; height: 26px;
+    display: flex; align-items: center; justify-content: center; font-size: 0.8rem; flex-shrink: 0;
+}
+
+/* fraction inline display */
+.frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; font-size: 0.85em; line-height: 1.1; }
+.frac .n { border-bottom: 2px solid currentColor; padding-bottom: 1px; display: block; }
+.frac .d { display: block; }
+
+/* progress nodes */
+.progress-nodes { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
+.node {
+    width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.08);
+    display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 800;
+    border: 2px solid transparent; transition: all 0.4s;
+}
+.node.unlocked { background: var(--secondary); border-color: var(--accent); box-shadow: 0 0 12px rgba(0,210,255,0.3); animation: nodeUnlock 0.5s ease; }
+.node.completed { background: var(--correct); border-color: white; }
+.node.locked { opacity: 0.25; }
+@keyframes nodeUnlock { 0%{transform:scale(0.7);}70%{transform:scale(1.15);}100%{transform:scale(1);} }
+
+/* ========== L2 RESULT ========== */
+#result2-screen { justify-content: center; align-items: center; }
+.res-circle {
+    width: 130px; height: 130px; border-radius: 50%; border: 6px solid var(--accent);
+    display: flex; align-items: center; justify-content: center; font-size: 2.4rem;
+    margin: 16px auto; font-weight: 900; color: var(--glow-yellow);
+    font-family: 'Orbitron', monospace; box-shadow: 0 0 30px rgba(0,210,255,0.3);
+    animation: spinIn 0.5s ease;
+}
+@keyframes spinIn { from{transform:scale(0) rotate(-180deg);}to{transform:scale(1) rotate(0deg);} }
+
+/* ========== RESULT SHARED ========== */
+.result-box { max-width: 520px; width: 100%; text-align: center; }
+.result-title { font-family:'Orbitron',monospace; font-size: clamp(1.4rem,3vw,2rem); font-weight:900; margin-bottom:8px; }
+.result-msg { color: rgba(255,255,255,0.7); font-size: 1rem; margin-bottom: 20px; }
+.result-stats { display: flex; gap: 14px; justify-content: center; margin-bottom: 24px; flex-wrap: wrap; }
+.stat-card { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 14px 22px; min-width: 95px; }
+.stat-num { font-family:'Orbitron',monospace; font-size: 1.8rem; font-weight:900; color: var(--accent); }
+.stat-label { font-size: 0.72rem; color: rgba(255,255,255,0.5); margin-top: 3px; }
+
+/* ========== OVERLAYS / MODALS ========== */
+.overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88);
+    z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(10px);
+}
+.overlay.show { display: flex; }
+.modal {
+    background: linear-gradient(135deg, #0f1b38, #1a0a2e);
+    padding: 38px 32px; border-radius: 28px; border: 2px solid var(--accent);
+    text-align: center; max-width: 440px; width: 90%;
+    box-shadow: 0 0 60px rgba(0,210,255,0.25);
+    animation: screenIn 0.3s ease;
+}
+.modal.danger-border { border-color: var(--wrong); box-shadow: 0 0 40px rgba(231,76,60,0.25); }
+.modal h2 { font-family:'Orbitron',monospace; font-size: 1.4rem; margin-bottom: 10px; color: var(--accent); }
+.modal p { color: rgba(255,255,255,0.7); margin: 14px 0 22px; font-size: 0.95rem; }
+.modal-btns { display: flex; flex-direction: column; gap: 10px; }
+
+/* ========== FEEDBACK MODAL (L1) ========== */
+#fb-modal h1 { font-family:'Orbitron',monospace; font-size: 1.6rem; margin-bottom: 8px; }
+#fb-title.correct { color: var(--correct); text-shadow: 0 0 15px var(--correct); }
+#fb-title.wrong { color: var(--wrong); }
+#fb-text { margin: 14px 0 22px; font-size: 1rem; color: rgba(255,255,255,0.75); line-height: 1.5; }
+
+/* ========== SCORE POP ========== */
+.score-pop {
+    position: fixed; font-family: 'Orbitron', monospace; font-size: 1.6rem; font-weight: 900;
+    color: var(--correct); text-shadow: 0 0 15px var(--correct); pointer-events: none;
+    animation: scoreFly 1.2s ease forwards; z-index: 2000;
+}
+@keyframes scoreFly { 0%{opacity:1;transform:translateY(0) scale(1);}100%{opacity:0;transform:translateY(-80px) scale(1.3);} }
+
+/* ========== CONFETTI ========== */
+.confetti-bit {
+    position: fixed; pointer-events: none; z-index: 1500;
+    animation: confettiFall linear forwards;
+}
+@keyframes confettiFall { 0%{transform:translateY(-60px) rotate(0deg);opacity:1;} 100%{transform:translateY(110vh) rotate(720deg);opacity:0;} }
+
+/* ========== MISC ANIMATIONS ========== */
+.float-anim { animation: floatY 3s ease-in-out infinite; }
+@keyframes floatY { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-12px);} }
+
+.shake-anim { animation: shakeX 0.4s ease; }
+@keyframes shakeX { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-10px);} 75%{transform:translateX(10px);} }
+
+.correct-slot-glow { animation: slotGlow 0.5s ease; }
+@keyframes slotGlow { 0%{box-shadow:0 0 0 var(--correct);}50%{box-shadow:0 0 30px var(--correct);}100%{box-shadow:0 0 0 var(--correct);} }
+</style>
+</head>
+<body>
+
+<div id="stars-container"></div>
+
+<!-- ===================== HOME SCREEN ===================== -->
+<div id="home-screen" class="screen active">
+  <div class="home-top">
+    <div class="home-badge">🚀 LGG ACADEMY • GRADE 6 • MATHEMATICS</div>
+    <div class="big-title">Fraction Finder Quest</div>
+    <div class="sub-title">UNIT 1 — FRACTIONS ADVENTURE</div>
+  </div>
+
+  <div class="home-hero">
+    <div class="hero-pizza-wrap float-anim">
+      <svg width="110" height="110" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="45" fill="#f39c12" stroke="#d35400" stroke-width="2"/>
+        <path d="M50 50 L50 5 A45 45 0 0 1 95 50 Z" fill="#e67e22"/>
+        <path d="M50 50 L5 50 A45 45 0 0 1 50 5 Z" fill="#f1c40f"/>
+        <circle cx="70" cy="30" r="3.5" fill="#c0392b"/><circle cx="60" cy="42" r="3" fill="#c0392b"/>
+        <circle cx="30" cy="28" r="3" fill="#c0392b"/><circle cx="40" cy="38" r="2.5" fill="#27ae60"/>
+      </svg>
+      <p>DRAG & BUILD</p>
+    </div>
+    <div class="hero-pizza-wrap float-anim" style="animation-delay:0.4s">
+      <svg width="90" height="90" viewBox="0 0 100 100">
+        <rect x="10" y="15" width="18" height="70" rx="4" fill="#3498db" stroke="white" stroke-width="1.5"/>
+        <rect x="31" y="15" width="18" height="70" rx="4" fill="#9b59b6" stroke="white" stroke-width="1.5"/>
+        <rect x="52" y="15" width="18" height="70" rx="4" fill="#e67e22" stroke="white" stroke-width="1.5"/>
+        <rect x="73" y="15" width="18" height="70" rx="4" fill="#2ecc71" stroke="white" stroke-width="1.5"/>
+        <rect x="10" y="15" width="18" height="35" rx="4" fill="#1e90ff" stroke="white" stroke-width="1.5"/>
+      </svg>
+      <p>QUIZ TILES</p>
+    </div>
+    <div class="hero-pizza-wrap float-anim" style="animation-delay:0.8s">
+      <div style="font-size:3.5rem; line-height:1; background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.1);border-radius:16px;padding:10px 18px;">
+        <span style="display:flex;flex-direction:column;align-items:center;font-family:'Orbitron',monospace;color:var(--glow-yellow)">
+          <span style="font-size:1.8rem;border-bottom:3px solid currentColor;padding-bottom:4px;">3</span>
+          <span style="font-size:1.8rem;">4</span>
+        </span>
+      </div>
+      <p>MASTER FRACTIONS</p>
+    </div>
+  </div>
+
+  <div class="unit-section">
+    <div class="unit-label">📐 Unit 1 — Fractions</div>
+    <div class="levels-row">
+      <div class="level-card lv1" onclick="goToL1Welcome()">
+        <div class="lv-num">L1</div>
+        <div class="lv-name">Fraction Puzzle</div>
+        <div class="lv-desc">Build fractions visually, fill grids & solve equivalents with drag-drop tiles</div>
+        <div class="lv-tag">🧩 PUZZLE MODE</div>
+      </div>
+      <div class="level-card lv2" onclick="goToL2Welcome()">
+        <div class="lv-num">L2</div>
+        <div class="lv-name">Quiz Challenge</div>
+        <div class="lv-desc">Answer 10 objective fraction questions against the clock and score big</div>
+        <div class="lv-tag">📝 QUIZ MODE</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="home-footer">
+    <button class="btn btn-secondary" onclick="window.location.href='math.html'">← Back to Maths</button>
+  </div>
+</div>
+
+<!-- ===================== L1 WELCOME ===================== -->
+<div id="welcome1-screen" class="screen">
+  <div class="welcome-box">
+    <div style="display:inline-block;padding:5px 18px;border-radius:20px;font-size:0.7rem;font-weight:800;letter-spacing:2px;background:rgba(46,204,113,0.12);color:var(--correct);border:1px solid var(--correct);margin-bottom:12px;">⭐ LEVEL 1 — PUZZLE MODE</div>
+    <div class="big-title" style="font-size:clamp(1.5rem,4vw,2.6rem);">Fraction Finder Quest</div>
+    <div style="color:rgba(255,255,255,0.6);font-size:0.9rem;margin-top:6px;margin-bottom:20px;">The Visual Puzzle Challenge</div>
+    <div style="display:flex;justify-content:center;gap:14px;margin-bottom:20px;flex-wrap:wrap;">
+      <div class="float-anim" style="background:rgba(255,255,255,0.08);border:1.5px solid rgba(0,210,255,0.3);border-radius:12px;padding:10px 16px;">
+        <span style="font-family:'Orbitron',monospace;color:var(--accent);font-size:1.2rem;">1/2</span>
+      </div>
+      <div class="float-anim" style="background:rgba(255,255,255,0.08);border:1.5px solid rgba(253,121,168,0.3);border-radius:12px;padding:10px 16px;animation-delay:0.3s">
+        <span style="font-family:'Orbitron',monospace;color:#fd79a8;font-size:1.2rem;">3/4</span>
+      </div>
+      <div class="float-anim" style="background:rgba(255,255,255,0.08);border:1.5px solid rgba(252,227,138,0.3);border-radius:12px;padding:10px 16px;animation-delay:0.6s">
+        <span style="font-family:'Orbitron',monospace;color:var(--glow-yellow);font-size:1.2rem;">2/5</span>
+      </div>
+      <div class="float-anim" style="background:rgba(255,255,255,0.08);border:1.5px solid rgba(46,204,113,0.3);border-radius:12px;padding:10px 16px;animation-delay:0.9s">
+        <span style="font-family:'Orbitron',monospace;color:var(--correct);font-size:1.2rem;">6/8</span>
+      </div>
+    </div>
+    <div style="background:rgba(255,255,255,0.04);border-radius:14px;padding:16px 20px;margin-bottom:24px;font-size:0.88rem;color:rgba(255,255,255,0.75);line-height:1.7;border:1px solid rgba(255,255,255,0.08);">
+      🧩 Three modes await: <strong>Easy</strong> (build circle fractions), <strong>Medium</strong> (fill shapes & grids), <strong>Hard</strong> (drag tiles to match equivalents).<br>Unlock each mode by completing the previous one!
+    </div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn btn-secondary" onclick="showScreen('home-screen')">← Back</button>
+      <button class="btn btn-primary" onclick="showScreen('mode-screen')">🚀 Choose Mode</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODE SELECTION ===================== -->
+<div id="mode-screen" class="screen">
+  <div class="big-title" style="font-size:clamp(1.4rem,3.5vw,2.2rem);margin-bottom:4px;">Select Your Mode</div>
+  <div class="sub-title">LEVEL 1 — THREE CHALLENGES AWAIT</div>
+  <div class="mode-grid">
+    <div id="mc-easy" class="mode-card unlocked" onclick="startL1Mode('easy')">
+      <div class="mode-icon">🍰</div>
+      <h3 style="color:var(--accent);">EASY</h3>
+      <p>The Cake Slicer<br>Drag pieces to build fractions visually.</p>
+    </div>
+    <div id="mc-medium" class="mode-card locked" onclick="startL1Mode('medium')">
+      <div class="mode-icon">🔷</div>
+      <h3 style="color:var(--secondary);">MEDIUM</h3>
+      <p>Shape Scanner<br>Fill grids and hexagons with fraction pieces.</p>
+    </div>
+    <div id="mc-hard" class="mode-card locked" onclick="startL1Mode('hard')">
+      <div class="mode-icon">⚗️</div>
+      <h3 style="color:var(--glow-yellow);">HARD</h3>
+      <p>Equivalent Lab<br>Drag number tiles to match equivalents.</p>
+    </div>
+  </div>
+  <button class="btn btn-secondary" style="margin-top:28px;" onclick="showScreen('welcome1-screen')">← Back</button>
+</div>
+
+<!-- ===================== GAME SCREEN L1 ===================== -->
+<div id="game1-screen" class="screen">
+  <div class="game-header">
+    <button class="hdr-btn danger" onclick="confirmExitL1()">✕ Exit</button>
+    <div class="hdr-mode" id="g1-mode-label">EASY</div>
+    <div class="hdr-stat">⭐ <span id="g1-score">0</span></div>
+    <div class="hdr-timer" id="g1-timer">20</div>
+    <button class="hdr-btn" onclick="togglePauseL1()">⏸ Pause</button>
+  </div>
+  <div class="game1-body" id="game1-content"></div>
+</div>
+
+<!-- ===================== L1 RESULT ===================== -->
+<div id="result1-screen" class="screen">
+  <div class="result-box">
+    <div style="font-size:4rem;margin-bottom:8px;" id="r1-emoji" class="float-anim">🎉</div>
+    <div class="result-title" id="r1-title">Mode Complete!</div>
+    <div class="result-msg" id="r1-msg">Amazing puzzle skills!</div>
+    <div class="result-stats">
+      <div class="stat-card"><div class="stat-num" id="r1-score">0</div><div class="stat-label">Score</div></div>
+      <div class="stat-card"><div class="stat-num" id="r1-q">5/5</div><div class="stat-label">Questions</div></div>
+    </div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn btn-primary" id="r1-next-btn" onclick="goToNextL1Mode()">Next Mode →</button>
+      <button class="btn btn-secondary" onclick="startL1Mode(currentL1Mode)">↺ Replay</button>
+      <button class="btn btn-secondary" onclick="showScreen('mode-screen')">Menu</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== L2 WELCOME ===================== -->
+<div id="welcome2-screen" class="screen">
+  <div class="welcome2-box">
+    <div style="display:inline-block;padding:5px 18px;border-radius:20px;font-size:0.7rem;font-weight:800;letter-spacing:2px;background:rgba(157,80,187,0.15);color:var(--secondary);border:1px solid var(--secondary);margin-bottom:12px;">🌟 LEVEL 2 — QUIZ MODE</div>
+    <div class="big-title" style="font-size:clamp(1.5rem,4vw,2.6rem);background:linear-gradient(135deg,#fff,var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Fraction Quiz<br>Challenge</div>
+    <div style="color:rgba(255,255,255,0.6);font-size:0.9rem;margin-top:6px;margin-bottom:16px;">Test Your Fraction Skills!</div>
+    <div style="font-size:4.5rem;margin:12px 0;" class="float-anim">🚀</div>
+    <div style="background:rgba(255,255,255,0.04);border-radius:14px;padding:16px 20px;margin-bottom:24px;font-size:0.88rem;color:rgba(255,255,255,0.75);line-height:1.7;border:1px solid rgba(157,80,187,0.2);">
+      📝 Answer the questions, unlock the next challenge, and become a <strong>Fraction Master!</strong><br>
+      <span style="color:var(--glow-yellow);">10 questions • 20 seconds each • 50%+ to pass!</span>
+    </div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn btn-secondary" onclick="showScreen('home-screen')">← Back</button>
+      <button class="btn btn-primary" style="background:linear-gradient(45deg,var(--secondary),#e040fb);" onclick="startL2Quiz()">🌟 Start Quiz!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== QUIZ SCREEN L2 ===================== -->
+<div id="quiz2-screen" class="screen">
+  <div class="game-header" style="border-color:rgba(157,80,187,0.3);">
+    <button class="hdr-btn danger" onclick="confirmExitL2()">✕ Exit</button>
+    <div class="hdr-stat">⭐ <span id="q2-score">0</span></div>
+    <div class="hdr-timer" id="q2-timer">20</div>
+    <div class="hdr-mode" style="color:var(--secondary);">Q <span id="q2-progress">1/10</span></div>
+    <button class="hdr-btn" onclick="togglePauseL2()">⏸ Pause</button>
+  </div>
+  <div class="quiz2-body">
+    <div class="question-card" id="q2-card">
+      <div class="question-text" id="q2-text">Loading...</div>
+      <div class="options-grid" id="q2-options"></div>
+    </div>
+    <div class="progress-nodes" id="q2-nodes"></div>
+  </div>
+</div>
+
+<!-- ===================== L2 RESULT ===================== -->
+<div id="result2-screen" class="screen">
+  <div class="result-box">
+    <div style="font-size:3.5rem;margin-bottom:4px;" id="r2-emoji" class="float-anim">🏆</div>
+    <div class="result-title" id="r2-title">Quiz Complete!</div>
+    <div class="res-circle" id="r2-pct">0%</div>
+    <div class="result-msg" id="r2-msg">Great effort!</div>
+    <div class="result-stats">
+      <div class="stat-card"><div class="stat-num" id="r2-score">0</div><div class="stat-label">Score</div></div>
+      <div class="stat-card"><div class="stat-num" id="r2-correct">0/10</div><div class="stat-label">Correct</div></div>
+      <div class="stat-card"><div class="stat-num" id="r2-pct2">0%</div><div class="stat-label">Accuracy</div></div>
+    </div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn btn-primary" style="background:linear-gradient(45deg,var(--secondary),#e040fb);" onclick="startL2Quiz()">🔄 Play Again</button>
+      <button class="btn btn-secondary" onclick="showScreen('home-screen')">🏠 Home</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== OVERLAYS ===================== -->
+
+<!-- L1 Pause -->
+<div class="overlay" id="overlay-pause1">
+  <div class="modal">
+    <h2>⏸ PAUSED</h2>
+    <p>Ready to continue your mission?</p>
+    <div class="modal-btns">
+      <button class="btn btn-primary" style="width:100%;" onclick="resumeL1()">▶ Resume</button>
+      <button class="btn btn-secondary" style="width:100%;" onclick="restartL1()">↺ Restart Mode</button>
+      <button class="btn btn-secondary" style="width:100%;" onclick="exitToHome1()">🏠 Home</button>
+    </div>
+  </div>
+</div>
+
+<!-- L1 Exit Confirm -->
+<div class="overlay" id="overlay-exit1">
+  <div class="modal danger-border">
+    <h2 style="color:var(--wrong);">⚠️ Exit Mission?</h2>
+    <p>Your current score will be lost.</p>
+    <div class="modal-btns">
+      <button class="btn btn-primary" style="background:var(--wrong);width:100%;" onclick="exitToHome1()">Yes, Exit</button>
+      <button class="btn btn-secondary" style="width:100%;" onclick="closeAllOverlays()">No, Continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- L1 Feedback -->
+<div class="overlay" id="overlay-fb1">
+  <div class="modal" id="fb-modal">
+    <h1 id="fb-title">CORRECT!</h1>
+    <p id="fb-text" style="margin:14px 0 22px;font-size:0.95rem;color:rgba(255,255,255,0.75);"></p>
+    <button class="btn btn-primary" style="width:100%;" onclick="nextL1Question()">CONTINUE →</button>
+  </div>
+</div>
+
+<!-- L2 Pause -->
+<div class="overlay" id="overlay-pause2">
+  <div class="modal" style="border-color:var(--secondary);">
+    <h2 style="color:var(--secondary);">⏸ QUIZ PAUSED</h2>
+    <p>Take a breath! Ready to continue?</p>
+    <div class="modal-btns">
+      <button class="btn btn-primary" style="background:linear-gradient(45deg,var(--secondary),#e040fb);width:100%;" onclick="resumeL2()">▶ Resume</button>
+      <button class="btn btn-secondary" style="width:100%;" onclick="restartL2()">↺ Restart Quiz</button>
+      <button class="btn btn-secondary" style="width:100%;" onclick="exitToHome2()">🏠 Exit to Home</button>
+    </div>
+  </div>
+</div>
+
+<!-- L2 Exit Confirm -->
+<div class="overlay" id="overlay-exit2">
+  <div class="modal danger-border">
+    <h2 style="color:var(--wrong);">⚠️ Exit Quiz?</h2>
+    <p>Are you sure? Your progress will be lost.</p>
+    <div class="modal-btns">
+      <button class="btn btn-primary" style="background:var(--wrong);width:100%;" onclick="exitToHome2()">Yes, Exit</button>
+      <button class="btn btn-secondary" style="width:100%;" onclick="closeAllOverlays()">No, Continue</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== STARS =====================
+(function initStars(){
+  const c = document.getElementById('stars-container');
+  for(let i=0;i<130;i++){
+    const s=document.createElement('div'); s.className='star';
+    const sz=Math.random()*2.8+0.5;
+    s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${(Math.random()*3+2)}s;`;
+    c.appendChild(s);
+  }
+})();
+
+// ===================== SCREEN MGMT =====================
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  closeAllOverlays();
+}
+function closeAllOverlays(){
+  document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('show'));
+}
+function showOverlay(id){ closeAllOverlays(); document.getElementById(id).classList.add('show'); }
+
+function goToL1Welcome(){ showScreen('welcome1-screen'); }
+function goToL2Welcome(){ showScreen('welcome2-screen'); }
+
+// ===================== LEVEL 1 DATA =====================
+const L1_DATA = {
+  easy:[
+    {t:'1/4',d:4,n:1,type:'circle'},{t:'3/4',d:4,n:3,type:'circle'},
+    {t:'1/2',d:2,n:1,type:'circle'},{t:'2/3',d:3,n:2,type:'circle'},{t:'4/4',d:4,n:4,type:'circle'}
+  ],
+  medium:[
+    {t:'3/6',d:6,n:3,type:'triangle'},{t:'5/8',d:8,n:5,type:'grid'},
+    {t:'4/7',d:7,n:4,type:'honey'},{t:'1/4',d:4,n:1,type:'grid'},{t:'6/8',d:8,n:6,type:'circle'}
+  ],
+  hard:[
+    {start:[1,2],mult:2,res:[2,4]},{start:[2,3],mult:2,res:[4,6]},
+    {start:[3,4],mult:2,res:[6,8]},{start:[1,3],mult:3,res:[3,9]},{start:[2,5],mult:3,res:[6,15]}
+  ]
+};
+
+const TILE_COLORS=['#f1c40f','#3498db','#fd79a8','#a29bfe','#55efc4','#e67e22','#00cec9','#ff4757','#2ed573','#1e90ff','#ffa502','#3742fa','#eccc68','#e056fd','#ff6b81'];
+
+let currentL1Mode='easy', l1QIdx=0, l1Score=0, l1Paused=false;
+let l1TimerVal=20, l1TimerInt=null;
+let l1DragVal=null, l1PiecesPlaced=0;
+let l1Unlocked=['easy'];
+
+function startL1Mode(m){
+  if(!l1Unlocked.includes(m)) return;
+  currentL1Mode=m; l1QIdx=0; l1Score=0;
+  document.getElementById('g1-score').textContent='0';
+  document.getElementById('g1-mode-label').textContent=m.toUpperCase();
+  showScreen('game1-screen');
+  loadL1Q();
+}
+function restartL1(){ closeAllOverlays(); startL1Mode(currentL1Mode); }
+
+function loadL1Q(){
+  l1PiecesPlaced=0; l1DragVal=null;
+  stopL1Timer();
+  const q=L1_DATA[currentL1Mode][l1QIdx];
+  const body=document.getElementById('game1-content');
+  body.innerHTML='';
+  if(currentL1Mode==='hard') renderHard(q);
+  else renderVisual(q);
+  startL1Timer();
+}
+
+// VISUAL (easy/medium)
+function renderVisual(q){
+  const body=document.getElementById('game1-content');
+  body.innerHTML=`
+    <div class="visual-q-title">MISSION: BUILD ${q.t}</div>
+    <div id="drop-target" style="cursor:pointer;transition:filter 0.2s;">${getSVG(q.type,q.d,0,220)}</div>
+    <div class="tray" id="vis-tray"></div>
+    <div id="vis-feedback" style="font-size:1.1rem;font-weight:800;min-height:28px;color:var(--glow-yellow);"></div>
+  `;
+  const tray=document.getElementById('vis-tray');
+  for(let i=0;i<q.d;i++){
+    const p=document.createElement('div');
+    p.style.cssText='cursor:grab;transition:transform 0.2s;';
+    p.draggable=true;
+    p.innerHTML=getSVGPart(q.type,q.d,62);
+    p.addEventListener('dragstart',()=>{ l1DragVal=p; p.style.opacity='0.6'; });
+    p.addEventListener('dragend',()=>{ p.style.opacity='1'; });
+    p.addEventListener('mouseenter',()=>{ if(!p._used) p.style.transform='scale(1.12)'; });
+    p.addEventListener('mouseleave',()=>{ p.style.transform='scale(1)'; });
+    tray.appendChild(p);
+  }
+  const tgt=document.getElementById('drop-target');
+  tgt.addEventListener('dragover',e=>e.preventDefault());
+  tgt.addEventListener('drop',()=>{
+    if(l1DragVal && !l1DragVal._used){
+      l1PiecesPlaced++;
+      l1DragVal._used=true; l1DragVal.style.opacity='0.25'; l1DragVal.draggable=false; l1DragVal.style.cursor='default';
+      tgt.innerHTML=getSVG(q.type,q.d,l1PiecesPlaced,220);
+      l1DragVal=null;
+      playTone('pop');
+      if(l1PiecesPlaced===q.n){
+        stopL1Timer();
+        showFeedback(true,`🎉 Correct! That is ${q.t}`);
+      } else if(l1PiecesPlaced>q.n){
+        document.getElementById('vis-feedback').textContent='Too many! Restarting...';
+        setTimeout(()=>loadL1Q(),800);
+      }
+    }
+  });
+  // click to place
+  tgt.addEventListener('click',()=>{
+    if(l1PiecesPlaced<q.d){
+      const unused=[...tray.children].find(c=>!c._used);
+      if(unused){
+        l1PiecesPlaced++;
+        unused._used=true; unused.style.opacity='0.25'; unused.draggable=false;
+        tgt.innerHTML=getSVG(q.type,q.d,l1PiecesPlaced,220);
+        playTone('pop');
+        if(l1PiecesPlaced===q.n){ stopL1Timer(); showFeedback(true,`🎉 Correct! That is ${q.t}`); }
+        else if(l1PiecesPlaced>q.n){ setTimeout(()=>loadL1Q(),600); }
+      }
+    }
+  });
+}
+
+// HARD MODE
+function renderHard(q){
+  const body=document.getElementById('game1-content');
+  body.innerHTML=`
+    <div style="font-family:'Orbitron',monospace;font-size:1.1rem;color:var(--glow-yellow);margin-bottom:8px;">
+      MULTIPLY BY ${q.mult} TO FIND THE EQUIVALENT FRACTION
+    </div>
+    <div class="hard-board-wrap">
+      <div class="equation-row">
+        <div class="frac-col">
+          <div style="font-size:2rem;font-weight:900;">${q.start[0]}</div>
+          <div class="frac-line-eq"></div>
+          <div style="font-size:2rem;font-weight:900;">${q.start[1]}</div>
+        </div>
+        <div style="color:var(--accent);font-size:2rem;margin:0 6px;">×</div>
+        <div class="frac-col" style="gap:6px;">
+          <div class="drop-slot" data-target="${q.mult}" id="hs0">?</div>
+          <div class="frac-line-eq"></div>
+          <div class="drop-slot" data-target="${q.mult}" id="hs1">?</div>
+        </div>
+        <div style="color:var(--accent);font-size:2rem;margin:0 6px;">=</div>
+        <div class="frac-col" style="gap:6px;">
+          <div class="drop-slot" data-target="${q.res[0]}" id="hs2">?</div>
+          <div class="frac-line-eq"></div>
+          <div class="drop-slot" data-target="${q.res[1]}" id="hs3">?</div>
+        </div>
+      </div>
+      <div class="puzzle-tray" id="hard-tray"></div>
+    </div>
+  `;
+  const tray=document.getElementById('hard-tray');
+  const nums=[1,2,3,4,5,6,8,9,10,12,14,15,16,18,20,24];
+  nums.forEach((n,i)=>{
+    const t=document.createElement('div');
+    t.className='tile'; t.textContent=n; t.draggable=true;
+    t.style.background=`linear-gradient(135deg,${TILE_COLORS[i%TILE_COLORS.length]},${TILE_COLORS[(i+4)%TILE_COLORS.length]})`;
+    t.addEventListener('dragstart',()=>{ l1DragVal=n; t.classList.add('dragging'); });
+    t.addEventListener('dragend',()=>{ t.classList.remove('dragging'); });
+    // click to select then click slot
+    t.addEventListener('click',()=>{
+      document.querySelectorAll('.tile.selected-tile').forEach(x=>{ x.classList.remove('selected-tile'); x.style.outline='none'; });
+      l1DragVal=n; t.style.outline='3px solid var(--glow-yellow)'; t.classList.add('selected-tile');
+    });
+    tray.appendChild(t);
+  });
+  document.querySelectorAll('.drop-slot').forEach(slot=>{
+    slot.addEventListener('dragover',e=>e.preventDefault());
+    slot.addEventListener('drop',()=>{ tryFillSlot(slot); });
+    slot.addEventListener('click',()=>{ if(l1DragVal!==null) tryFillSlot(slot); });
+    slot.addEventListener('dragenter',()=>slot.classList.add('hovered'));
+    slot.addEventListener('dragleave',()=>slot.classList.remove('hovered'));
+  });
+}
+
+function tryFillSlot(slot){
+  if(slot.classList.contains('correct-glow')) return;
+  const target=parseInt(slot.dataset.target);
+  const val=parseInt(l1DragVal);
+  if(val===target){
+    slot.textContent=val; slot.classList.remove('hovered');
+    slot.classList.add('filled','correct-glow');
+    playTone('correct');
+    document.querySelectorAll('.tile.selected-tile').forEach(x=>{ x.classList.remove('selected-tile'); x.style.outline='none'; });
+    l1DragVal=null;
+    checkHardDone();
+  } else {
+    slot.classList.add('shake-anim'); slot.classList.remove('hovered');
+    setTimeout(()=>slot.classList.remove('shake-anim'),400);
+    playTone('wrong');
+    document.querySelectorAll('.tile.selected-tile').forEach(x=>{ x.classList.remove('selected-tile'); x.style.outline='none'; });
+    l1DragVal=null;
+  }
+}
+
+function checkHardDone(){
+  if(document.querySelectorAll('.drop-slot.correct-glow').length===4){
+    const q=L1_DATA.hard[l1QIdx];
+    stopL1Timer();
+    showFeedback(true,`✅ ${q.start[0]}/${q.start[1]} × ${q.mult}/${q.mult} = ${q.res[0]}/${q.res[1]}`);
+  }
+}
+
+function showFeedback(correct,msg){
+  l1Score+=(correct?20:0);
+  document.getElementById('g1-score').textContent=l1Score;
+  const title=document.getElementById('fb-title');
+  title.textContent=correct?'CORRECT! 🎉':'WRONG!';
+  title.className=correct?'correct':'wrong';
+  document.getElementById('fb-text').textContent=msg;
+  showOverlay('overlay-fb1');
+  if(correct) showScorePop('+20');
+}
+
+function nextL1Question(){
+  closeAllOverlays();
+  l1QIdx++;
+  if(l1QIdx<5) loadL1Q();
+  else finishL1();
+}
+
+function finishL1(){
+  const r1=document.getElementById('r1-title');
+  const r1m=document.getElementById('r1-msg');
+  const r1nb=document.getElementById('r1-next-btn');
+  document.getElementById('r1-score').textContent=l1Score;
+  document.getElementById('r1-q').textContent='5/5';
+  if(currentL1Mode==='easy'){
+    if(!l1Unlocked.includes('medium')) l1Unlocked.push('medium');
+    r1.textContent='Easy Mode Complete! 🌟';
+    r1m.textContent='You unlocked Medium Mode! Great job!';
+    r1nb.style.display='inline-block'; r1nb.textContent='Next: Medium Mode →';
+  } else if(currentL1Mode==='medium'){
+    if(!l1Unlocked.includes('hard')) l1Unlocked.push('hard');
+    r1.textContent='Medium Mode Complete! 💫';
+    r1m.textContent='You unlocked Hard Mode! Awesome!';
+    r1nb.style.display='inline-block'; r1nb.textContent='Next: Hard Mode →';
+  } else {
+    r1.textContent='Level 1 Complete! 🏆';
+    r1m.textContent='You are a Fraction Master! All modes cleared!';
+    r1nb.style.display='none';
+    triggerConfetti();
+  }
+  document.getElementById('r1-emoji').textContent=l1Score>=60?'🏆':l1Score>=40?'🌟':'💪';
+  showScreen('result1-screen');
+}
+
+function goToNextL1Mode(){
+  if(currentL1Mode==='easy') startL1Mode('medium');
+  else if(currentL1Mode==='medium') startL1Mode('hard');
+}
+
+function updateModeCards(){
+  ['medium','hard'].forEach(m=>{
+    const el=document.getElementById('mc-'+m);
+    if(l1Unlocked.includes(m)){ el.classList.remove('locked'); el.classList.add('unlocked'); }
+    else { el.classList.add('locked'); el.classList.remove('unlocked'); }
+  });
+}
+// patch mode screen show
+const origShowScreen = showScreen;
+window.showScreen=function(id){
+  origShowScreen(id);
+  if(id==='mode-screen') updateModeCards();
+};
+
+// L1 Timer
+function startL1Timer(){
+  l1TimerVal=20;
+  document.getElementById('g1-timer').textContent=l1TimerVal;
+  document.getElementById('g1-timer').classList.remove('low');
+  l1TimerInt=setInterval(()=>{
+    if(l1Paused) return;
+    l1TimerVal--;
+    document.getElementById('g1-timer').textContent=l1TimerVal;
+    if(l1TimerVal<=5) document.getElementById('g1-timer').classList.add('low');
+    if(l1TimerVal<=0){ stopL1Timer(); timeoutL1(); }
+  },1000);
+}
+function stopL1Timer(){ clearInterval(l1TimerInt); l1TimerInt=null; }
+function timeoutL1(){
+  showFeedback(false,"⏰ Time's up! Try to be quicker next time.");
+}
+function togglePauseL1(){
+  l1Paused=true; stopL1Timer(); showOverlay('overlay-pause1');
+}
+function resumeL1(){ closeAllOverlays(); l1Paused=false; startL1Timer(); }
+function confirmExitL1(){ l1Paused=true; stopL1Timer(); showOverlay('overlay-exit1'); }
+function exitToHome1(){ closeAllOverlays(); stopL1Timer(); showScreen('home-screen'); }
+
+// SVG Factory
+function getSVG(type,total,shaded,sz){
+  let s=`<svg width="${sz}" height="${sz}" viewBox="0 0 100 100">`;
+  if(type==='circle'){
+    for(let i=0;i<total;i++){
+      const a1=i*(360/total),a2=(i+1)*(360/total);
+      s+=drawSlice(50,50,44,a1,a2,i<shaded?'var(--accent)':'rgba(255,255,255,0.1)');
+    }
+    s+=`<circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>`;
+  } else if(type==='grid'){
+    const w=78/total;
+    for(let i=0;i<total;i++) s+=`<rect x="${11+i*w}" y="28" width="${w-1}" height="44" fill="${i<shaded?'var(--secondary)':'rgba(255,255,255,0.1)'}" stroke="rgba(255,255,255,0.3)" stroke-width="1" rx="3"/>`;
+  } else {
+    for(let i=0;i<total;i++) s+=`<circle cx="${15+i*(70/total)}" cy="50" r="${28/total}" fill="${i<shaded?'var(--glow-yellow)':'rgba(255,255,255,0.1)'}" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>`;
+  }
+  return s+'</svg>';
+}
+function getSVGPart(type,total,sz){
+  return `<svg width="${sz}" height="${sz}" viewBox="0 0 100 100">
+    ${type==='circle'?drawSlice(50,50,44,0,360/total,'var(--accent)'):
+      type==='grid'?`<rect x="11" y="20" width="${78/total}" height="60" fill="var(--secondary)" stroke="white" rx="3"/>`:
+      `<circle cx="50" cy="50" r="35" fill="var(--glow-yellow)" stroke="white"/>`}
+  </svg>`;
+}
+function drawSlice(x,y,r,sa,ea,fill){
+  const s=polar(x,y,r,ea),e=polar(x,y,r,sa);
+  const la=ea-sa<=180?'0':'1';
+  return `<path d="M${x} ${y} L${s.x} ${s.y} A${r} ${r} 0 ${la} 0 ${e.x} ${e.y} Z" fill="${fill}" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>`;
+}
+function polar(cx,cy,r,a){ const rad=(a-90)*Math.PI/180; return{x:cx+r*Math.cos(rad),y:cy+r*Math.sin(rad)}; }
+
+// ===================== LEVEL 2 QUIZ =====================
+const L2_QS = [
+  { q:"Which of the following statements is <strong style='color:var(--wrong)'>INCORRECT</strong>?",
+    opts:["1/2 > 1/3","7/8 > 6/7","8/9 < 9/10","10/11 < 9/10"], ans:3,
+    colors:['#f7dc6f','#3498db','#55efc4','#e74c3c'] },
+  { q:"The difference between <span class='frac'><span class='n'>8</span><span class='d'>9</span></span> and <span class='frac'><span class='n'>2</span><span class='d'>9</span></span> is:",
+    opts:["13/63","1/9","1/7","6/9"], ans:3,
+    colors:['#a29bfe','#00cec9','#fce38a','#55efc4'] },
+  { q:"What is the reciprocal of <span class='frac'><span class='n'>53</span><span class='d'>17</span></span>?",
+    opts:["53/17","5 3/17","17/53","3 5/17"], ans:2,
+    colors:['#f8c471','#3498db','#ff6b81','#98d8c8'] },
+  { q:"If <span class='frac'><span class='n'>6</span><span class='d'>7</span></span> = <span class='frac'><span class='n'>A</span><span class='d'>49</span></span>, what is the value of A?",
+    opts:["42","36","25","48"], ans:0,
+    colors:['#45b7d1','#ff6b81','#fce38a','#a29bfe'] },
+  { q:"Which pocket money choice gives the <strong>maximum</strong> amount?",
+    opts:["2/3 of ₹150","3/5 of ₹150","4/5 of ₹150","1/5 of ₹150"], ans:2,
+    colors:['#55efc4','#f7dc6f','#2ed573','#f8c471'] },
+  { q:"Simplify <span class='frac'><span class='n'>15</span><span class='d'>45</span></span> to its lowest form:",
+    opts:["1/2","1/3","1/5","3/9"], ans:1,
+    colors:['#fd79a8','#3742fa','#ffa502','#00cec9'] },
+  { q:"Convert the mixed number 3½ to an improper fraction:",
+    opts:["3/2","6/2","7/2","5/2"], ans:2,
+    colors:['#f1c40f','#1e90ff','#e67e22','#dda0dd'] },
+  { q:"Add: <span class='frac'><span class='n'>1</span><span class='d'>5</span></span> + <span class='frac'><span class='n'>2</span><span class='d'>5</span></span> = ?",
+    opts:["3/10","3/5","2/25","2/5"], ans:1,
+    colors:['#98d8c8','#f7dc6f','#a29bfe','#55efc4'] },
+  { q:"Which of these is a <strong>proper</strong> fraction?",
+    opts:["7/5","2/3","5/5","8/4"], ans:1,
+    colors:['#f1948a','#2ed573','#ffa502','#45b7d1'] },
+  { q:"What is <span class='frac'><span class='n'>3</span><span class='d'>4</span></span> of 20?",
+    opts:["12","15","18","10"], ans:1,
+    colors:['#ff6b6b','#4ecdc4','#dda0dd','#f8c471'] }
+];
+
+let l2QIdx=0, l2Score=0, l2Correct=0, l2TimerVal=20, l2TimerInt=null, l2Paused=false, l2CanAns=true;
+
+function startL2Quiz(){
+  l2QIdx=0; l2Score=0; l2Correct=0; l2CanAns=true;
+  document.getElementById('q2-score').textContent='0';
+  showScreen('quiz2-screen');
+  buildL2Nodes();
+  loadL2Q();
+}
+function restartL2(){ closeAllOverlays(); startL2Quiz(); }
+
+function buildL2Nodes(){
+  const c=document.getElementById('q2-nodes');
+  c.innerHTML='';
+  L2_QS.forEach((_,i)=>{
+    const n=document.createElement('div');
+    n.className='node'+(i===0?' unlocked':' locked');
+    n.id='l2n'+i; n.textContent=i+1;
+    c.appendChild(n);
+  });
+}
+
+function updateL2Node(i,cls){
+  const n=document.getElementById('l2n'+i);
+  if(n){ n.className='node '+cls; }
+}
+
+function loadL2Q(){
+  stopL2Timer(); l2CanAns=true;
+  const q=L2_QS[l2QIdx];
+  document.getElementById('q2-progress').textContent=`${l2QIdx+1}/${L2_QS.length}`;
+  document.getElementById('q2-text').innerHTML=q.q;
+  updateL2Node(l2QIdx,'unlocked');
+
+  const grid=document.getElementById('q2-options');
+  grid.innerHTML='';
+  const letters=['A','B','C','D'];
+  q.opts.forEach((opt,oi)=>{
+    const btn=document.createElement('button');
+    btn.className='option-tile';
+    btn.style.background=`linear-gradient(135deg,${q.colors[oi]},${brighten(q.colors[oi])})`;
+    btn.style.animationDelay=`${oi*0.07}s`;
+    btn.innerHTML=`<span class="opt-letter">${letters[oi]}</span>${formatOpt(opt)}`;
+    btn.addEventListener('click',()=>handleL2Ans(oi,btn));
+    grid.appendChild(btn);
+  });
+  startL2Timer();
+}
+
+function formatOpt(str){
+  if(!str.includes('/')) return str;
+  const parts=str.split('/');
+  if(parts.length!==2||isNaN(parts[0].trim())) return str;
+  return `<span class="frac"><span class="n">${parts[0].trim()}</span><span class="d">${parts[1].trim()}</span></span>`;
+}
+
+function brighten(hex){
+  try{
+    const n=parseInt(hex.replace('#',''),16);
+    const r=Math.min(255,((n>>16)&255)+40);
+    const g=Math.min(255,((n>>8)&255)+40);
+    const b=Math.min(255,(n&255)+40);
+    return `rgb(${r},${g},${b})`;
+  }catch(e){ return hex; }
+}
+
+function handleL2Ans(idx,btn){
+  if(!l2CanAns||l2Paused) return;
+  l2CanAns=false; stopL2Timer();
+  const q=L2_QS[l2QIdx];
+  const allBtns=document.querySelectorAll('.option-tile');
+  allBtns.forEach(b=>b.disabled=true);
+  if(idx===q.ans){
+    btn.classList.add('opt-correct');
+    l2Score+=10; l2Correct++;
+    document.getElementById('q2-score').textContent=l2Score;
+    playTone('correct'); showScorePop('+10');
+    updateL2Node(l2QIdx,'completed');
+  } else {
+    btn.classList.add('opt-wrong');
+    playTone('wrong');
+    updateL2Node(l2QIdx,'completed');
+    setTimeout(()=>{ allBtns[q.ans].classList.add('opt-reveal'); },650);
+  }
+  setTimeout(()=>advanceL2(),1600);
+}
+
+function advanceL2(){
+  if(l2QIdx+1<L2_QS.length){
+    l2QIdx++;
+    updateL2Node(l2QIdx,'unlocked');
+    loadL2Q();
+  } else {
+    showL2Result();
+  }
+}
+
+function l2Timeout(){
+  if(!l2CanAns) return;
+  l2CanAns=false;
+  const q=L2_QS[l2QIdx];
+  const allBtns=document.querySelectorAll('.option-tile');
+  allBtns.forEach(b=>b.disabled=true);
+  document.getElementById('q2-timer').textContent="⏰";
+  updateL2Node(l2QIdx,'completed');
+  playTone('wrong');
+  setTimeout(()=>{ allBtns[q.ans].classList.add('opt-reveal'); },400);
+  setTimeout(()=>advanceL2(),2000);
+}
+
+function showL2Result(){
+  stopL2Timer();
+  const total=L2_QS.length;
+  const pct=Math.round((l2Correct/total)*100);
+  const pass=pct>=50;
+  document.getElementById('r2-pct').textContent=pct+'%';
+  document.getElementById('r2-pct2').textContent=pct+'%';
+  document.getElementById('r2-score').textContent=l2Score;
+  document.getElementById('r2-correct').textContent=`${l2Correct}/${total}`;
+  document.getElementById('r2-emoji').textContent=pct>=80?'🏆':pct>=50?'🌟':'💪';
+  document.getElementById('r2-title').textContent=pass?'Quiz Complete! 🎉':'Good Effort!';
+  document.getElementById('r2-msg').textContent=pct>=80?'Excellent! You are a Fraction Master!':pct>=50?'Great job! You completed Level 2!':'Try again and improve your fraction skills!';
+  const circle=document.getElementById('r2-pct');
+  circle.style.borderColor=pass?'var(--correct)':'var(--wrong)';
+  showScreen('result2-screen');
+  if(pass) triggerConfetti();
+}
+
+// L2 Timer
+function startL2Timer(){
+  l2TimerVal=20;
+  document.getElementById('q2-timer').textContent=l2TimerVal;
+  document.getElementById('q2-timer').classList.remove('low');
+  l2TimerInt=setInterval(()=>{
+    if(l2Paused) return;
+    l2TimerVal--;
+    document.getElementById('q2-timer').textContent=l2TimerVal;
+    if(l2TimerVal<=5) document.getElementById('q2-timer').classList.add('low');
+    if(l2TimerVal<=0){ stopL2Timer(); l2Timeout(); }
+  },1000);
+}
+function stopL2Timer(){ clearInterval(l2TimerInt); l2TimerInt=null; }
+function togglePauseL2(){ l2Paused=true; stopL2Timer(); showOverlay('overlay-pause2'); }
+function resumeL2(){ closeAllOverlays(); l2Paused=false; startL2Timer(); }
+function confirmExitL2(){ l2Paused=true; stopL2Timer(); showOverlay('overlay-exit2'); }
+function exitToHome2(){ closeAllOverlays(); stopL2Timer(); showScreen('home-screen'); }
+
+// ===================== UTILS =====================
+function showScorePop(text){
+  const el=document.createElement('div');
+  el.className='score-pop';
+  el.textContent=text;
+  el.style.cssText=`top:${20+Math.random()*20}%;left:${35+Math.random()*30}%;`;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1300);
+}
+
+function triggerConfetti(){
+  const cols=['#ff006e','#00d2ff','#fce38a','#2ecc71','#9d50bb','#e67e22','#fff'];
+  for(let i=0;i<90;i++){
+    setTimeout(()=>{
+      const c=document.createElement('div');
+      c.className='confetti-bit';
+      const sz=Math.random()*13+6;
+      c.style.cssText=`left:${Math.random()*100}%;width:${sz}px;height:${sz}px;background:${cols[Math.floor(Math.random()*cols.length)]};border-radius:${Math.random()>.5?'50%':'3px'};animation-duration:${Math.random()*2+2.5}s;animation-delay:${Math.random()*1.5}s;`;
+      document.body.appendChild(c);
+      setTimeout(()=>c.remove(),4500);
+    },i*25);
+  }
+}
+
+function playTone(type){
+  try{
+    const ac=new(window.AudioContext||window.webkitAudioContext)();
+    const osc=ac.createOscillator(), g=ac.createGain();
+    osc.connect(g); g.connect(ac.destination);
+    if(type==='pop'){ osc.frequency.setValueAtTime(400,ac.currentTime); osc.frequency.exponentialRampToValueAtTime(100,ac.currentTime+0.12); }
+    else if(type==='correct'){ osc.frequency.setValueAtTime(520,ac.currentTime); osc.frequency.exponentialRampToValueAtTime(1050,ac.currentTime+0.25); }
+    else if(type==='wrong'){ osc.frequency.setValueAtTime(140,ac.currentTime); osc.frequency.exponentialRampToValueAtTime(50,ac.currentTime+0.25); }
+    g.gain.setValueAtTime(0.1,ac.currentTime); g.gain.linearRampToValueAtTime(0,ac.currentTime+0.28);
+    osc.start(); osc.stop(ac.currentTime+0.3);
+  }catch(e){}
+}
+</script>
+</body>
+</html>

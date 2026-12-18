@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sentence Galaxy Connect</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Exo+2:wght@300;400;500;600&display=swap');
+
+  :root {
+    --cyan: #00f5ff;
+    --yellow: #ffe600;
+    --blue: #1a8fff;
+    --purple: #8b5cf6;
+    --bg-dark: #050a1a;
+    --bg-card: rgba(10,20,50,0.85);
+    --node-idle: rgba(0,180,255,0.15);
+    --node-border: rgba(0,245,255,0.5);
+    --node-active: rgba(0,245,255,0.35);
+    --node-wrong: rgba(255,60,80,0.5);
+    --glow-cyan: 0 0 12px #00f5ff, 0 0 30px rgba(0,245,255,0.4);
+    --glow-yellow: 0 0 12px #ffe600, 0 0 30px rgba(255,230,0,0.4);
+    --glow-btn: 0 0 18px rgba(0,245,255,0.6);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Exo 2', sans-serif;
+    background: var(--bg-dark);
+    color: #fff;
+    min-height: 100vh;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* STARFIELD */
+  #starfield {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  }
+
+  /* NEBULA */
+  .nebula {
+    position: fixed; border-radius: 50%; filter: blur(80px); z-index: 0; pointer-events: none;
+    animation: nebulaPulse 8s ease-in-out infinite alternate;
+  }
+  .nebula-1 { width:400px; height:400px; background:rgba(138,92,246,0.08); top:-100px; left:-100px; }
+  .nebula-2 { width:500px; height:300px; background:rgba(0,180,255,0.07); bottom:-80px; right:-80px; animation-delay:-4s; }
+  .nebula-3 { width:300px; height:300px; background:rgba(255,100,150,0.05); top:40%; left:50%; animation-delay:-2s; }
+
+  @keyframes nebulaPulse { from{opacity:0.5} to{opacity:1} }
+
+  /* SCREENS */
+  .screen {
+    position: fixed; inset: 0; z-index: 10;
+    display: flex; flex-direction: column;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+  .screen.active { opacity: 1; pointer-events: all; }
+
+  /* HEADER */
+  .game-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px;
+    background: rgba(5,15,40,0.9);
+    border-bottom: 1px solid rgba(0,245,255,0.2);
+    backdrop-filter: blur(10px);
+    z-index: 20; flex-shrink: 0;
+  }
+  .header-back {
+    background: transparent;
+    border: 1px solid rgba(0,245,255,0.4);
+    color: var(--cyan);
+    font-family: 'Exo 2', sans-serif;
+    font-size: 13px; font-weight:500;
+    padding: 7px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .header-back:hover { background: rgba(0,245,255,0.1); box-shadow: var(--glow-cyan); }
+  .header-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 15px; font-weight: 700;
+    background: linear-gradient(90deg, var(--cyan), var(--yellow));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: 1px;
+  }
+  .header-badge {
+    font-size: 11px; font-weight: 500;
+    color: rgba(0,245,255,0.7);
+    text-align: right; line-height: 1.4;
+  }
+
+  /* ===== HOME SCREEN ===== */
+  #homeScreen .home-content {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 32px; padding: 20px;
+  }
+  .home-logo {
+    text-align: center;
+  }
+  .home-logo h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(22px, 5vw, 40px);
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--cyan) 0%, #fff 50%, var(--yellow) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: 2px;
+    animation: titleGlow 3s ease-in-out infinite alternate;
+  }
+  .home-logo p {
+    font-size: 13px; color: rgba(255,255,255,0.5);
+    margin-top: 6px; letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+  @keyframes titleGlow { from{filter:drop-shadow(0 0 8px rgba(0,245,255,0.4))} to{filter:drop-shadow(0 0 20px rgba(0,245,255,0.8))} }
+
+  .level-grid {
+    display: flex; gap: 20px; flex-wrap: wrap; justify-content: center;
+  }
+  .level-card {
+    width: 160px; height: 180px;
+    background: var(--bg-card);
+    border: 1px solid rgba(0,245,255,0.25);
+    border-radius: 20px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 12px; cursor: pointer;
+    transition: all 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .level-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 30%, rgba(0,245,255,0.08), transparent 70%);
+    transition: opacity 0.3s;
+  }
+  .level-card:hover { transform: translateY(-6px); border-color: var(--cyan); box-shadow: var(--glow-cyan); }
+  .level-card:hover::before { opacity: 2; }
+  .level-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 36px; font-weight: 900;
+    color: var(--cyan);
+  }
+  .level-label { font-size: 13px; color: rgba(255,255,255,0.7); font-weight: 500; }
+  .level-stars { font-size: 18px; letter-spacing: 2px; }
+  .level-card.level2 .level-num { color: var(--yellow); }
+  .level-card.level2:hover { border-color: var(--yellow); box-shadow: var(--glow-yellow); }
+
+  /* ===== WELCOME SCREEN ===== */
+  #welcomeScreen .welcome-content {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 28px; padding: 30px 20px; text-align: center;
+  }
+  .welcome-icon {
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    border: 2px solid rgba(0,245,255,0.4);
+    background: radial-gradient(circle, rgba(0,180,255,0.2), transparent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 40px;
+    animation: iconFloat 4s ease-in-out infinite;
+  }
+  @keyframes iconFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+  .welcome-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(18px,4vw,28px); font-weight:700;
+    color: var(--cyan);
+    text-shadow: 0 0 20px rgba(0,245,255,0.5);
+  }
+  .welcome-desc {
+    font-size: 15px; color: rgba(255,255,255,0.75);
+    line-height: 1.7; max-width: 420px;
+  }
+  .welcome-rules {
+    background: rgba(0,245,255,0.05);
+    border: 1px solid rgba(0,245,255,0.2);
+    border-radius: 14px; padding: 18px 24px;
+    font-size: 13px; color: rgba(255,255,255,0.65);
+    line-height: 1.8; text-align: left; max-width: 380px;
+  }
+  .welcome-rules strong { color: var(--cyan); }
+
+  /* BUTTONS */
+  .btn-primary {
+    font-family: 'Orbitron', monospace;
+    font-size: 14px; font-weight: 600;
+    padding: 14px 36px;
+    border: none; border-radius: 30px;
+    background: linear-gradient(135deg, #00a8d4, #0060ff);
+    color: #fff; cursor: pointer;
+    box-shadow: 0 0 20px rgba(0,180,255,0.4);
+    transition: all 0.25s;
+    letter-spacing: 1px;
+  }
+  .btn-primary:hover { transform: scale(1.05); box-shadow: 0 0 35px rgba(0,180,255,0.7); }
+  .btn-primary:active { transform: scale(0.97); }
+
+  /* ===== GAME SCREEN ===== */
+  #gameScreen {
+    flex-direction: column;
+  }
+  .game-hud {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 16px;
+    background: rgba(5,15,40,0.9);
+    border-bottom: 1px solid rgba(0,245,255,0.1);
+    flex-shrink: 0; flex-wrap: wrap;
+  }
+  .hud-item {
+    font-family: 'Orbitron', monospace;
+    font-size: 12px; font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid rgba(0,245,255,0.3);
+    background: rgba(0,245,255,0.07);
+    color: var(--cyan);
+    white-space: nowrap;
+  }
+  .hud-timer { color: var(--yellow); border-color: rgba(255,230,0,0.4); background: rgba(255,230,0,0.07); }
+  .hud-timer.urgent { color: #ff5555; border-color: rgba(255,85,85,0.5); animation: timerPulse 0.5s ease infinite alternate; }
+  @keyframes timerPulse { from{box-shadow:none} to{box-shadow:0 0 10px rgba(255,85,85,0.6)} }
+  .hud-score { margin-left: auto; }
+  .hud-btn {
+    font-family: 'Exo 2', sans-serif;
+    font-size: 12px; font-weight: 600;
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.07);
+    color: rgba(255,255,255,0.8);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .hud-btn:hover { background: rgba(255,255,255,0.15); }
+
+  /* ANSWER SLOTS */
+  .answer-area {
+    padding: 12px 16px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    flex-shrink: 0;
+  }
+  .answer-label { font-size: 11px; color: rgba(255,255,255,0.4); letter-spacing: 2px; text-transform: uppercase; }
+  .answer-slots {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+  }
+  .answer-slot {
+    min-width: 70px; height: 36px;
+    border-radius: 10px;
+    border: 1px solid rgba(0,245,255,0.3);
+    background: rgba(0,245,255,0.04);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600;
+    color: rgba(255,255,255,0.3);
+    padding: 0 10px;
+    transition: all 0.3s;
+  }
+  .answer-slot.filled {
+    color: #fff;
+    background: rgba(0,245,255,0.15);
+    border-color: var(--cyan);
+    box-shadow: 0 0 8px rgba(0,245,255,0.3);
+    animation: slotPop 0.3s cubic-bezier(0.175,0.885,0.32,1.275);
+  }
+  @keyframes slotPop { 0%{transform:scale(0.8)} 100%{transform:scale(1)} }
+
+  /* INSTRUCTION */
+  .instruction-bar {
+    text-align: center;
+    font-size: 12px; color: rgba(255,255,255,0.45);
+    padding: 4px 16px; flex-shrink: 0;
+    letter-spacing: 0.5px;
+  }
+
+  /* PLAY AREA */
+  #playArea {
+    flex: 1; position: relative; overflow: hidden;
+  }
+  #connectionCanvas {
+    position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  }
+  .word-node {
+    position: absolute;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    z-index: 2;
+    transition: transform 0.15s, box-shadow 0.15s;
+    font-weight: 600;
+    text-align: center;
+    border: 2px solid var(--node-border);
+    background: var(--node-idle);
+    backdrop-filter: blur(4px);
+    animation: nodeFloat 0s ease-in-out infinite;
+  }
+  .word-node:hover { transform: scale(1.1) !important; box-shadow: 0 0 20px rgba(0,245,255,0.6); }
+  .word-node.selected {
+    background: var(--node-active);
+    border-color: var(--cyan);
+    box-shadow: 0 0 16px rgba(0,245,255,0.7), 0 0 40px rgba(0,245,255,0.3);
+    color: #fff;
+  }
+  .word-node.wrong-anim {
+    animation: shakeNode 0.4s ease !important;
+    border-color: #ff4455;
+    background: var(--node-wrong);
+    box-shadow: 0 0 16px rgba(255,60,80,0.6);
+  }
+  @keyframes shakeNode {
+    0%{transform:translateX(0) scale(1.1)}
+    20%{transform:translateX(-8px) scale(1.1)}
+    40%{transform:translateX(8px) scale(1.1)}
+    60%{transform:translateX(-5px) scale(1.1)}
+    80%{transform:translateX(5px) scale(1.1)}
+    100%{transform:translateX(0) scale(1)}
+  }
+  @keyframes nodePulse {
+    0%,100%{box-shadow:0 0 8px rgba(0,245,255,0.3)}
+    50%{box-shadow:0 0 20px rgba(0,245,255,0.6)}
+  }
+  @keyframes nodeFloat2 {
+    0%,100%{margin-top:0px} 50%{margin-top:-6px}
+  }
+
+  /* OVERLAYS */
+  .overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(2,8,25,0.88);
+    backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .overlay.active { opacity: 1; pointer-events: all; }
+  .overlay-card {
+    background: rgba(8,20,55,0.97);
+    border: 1px solid rgba(0,245,255,0.3);
+    border-radius: 24px;
+    padding: 36px 40px;
+    text-align: center;
+    max-width: 340px; width: 90%;
+    box-shadow: 0 0 40px rgba(0,245,255,0.15);
+    animation: cardIn 0.3s cubic-bezier(0.175,0.885,0.32,1.275);
+  }
+  @keyframes cardIn { from{transform:scale(0.85)} to{transform:scale(1)} }
+  .overlay-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 20px; font-weight: 700;
+    color: var(--cyan); margin-bottom: 10px;
+  }
+  .overlay-text { font-size: 14px; color: rgba(255,255,255,0.65); margin-bottom: 24px; line-height:1.6; }
+  .overlay-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-overlay {
+    font-family: 'Exo 2', sans-serif;
+    font-size: 14px; font-weight: 600;
+    padding: 11px 26px; border-radius: 24px;
+    cursor: pointer; transition: all 0.2s;
+    border: 1px solid rgba(0,245,255,0.4);
+    background: rgba(0,245,255,0.1); color: var(--cyan);
+  }
+  .btn-overlay:hover { background: rgba(0,245,255,0.2); box-shadow: var(--glow-cyan); }
+  .btn-overlay.danger { border-color: rgba(255,80,80,0.5); background: rgba(255,80,80,0.1); color: #ff6666; }
+  .btn-overlay.danger:hover { background: rgba(255,80,80,0.2); box-shadow: 0 0 15px rgba(255,80,80,0.5); }
+
+  /* RESULTS SCREEN */
+  #resultsScreen .results-content {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 24px; padding: 20px; text-align: center;
+  }
+  .results-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(20px,4vw,32px); font-weight:900;
+    color: var(--yellow);
+    text-shadow: 0 0 20px rgba(255,230,0,0.5);
+    animation: titleGlow 2s ease infinite alternate;
+  }
+  .results-stars { font-size: 44px; letter-spacing: 8px; }
+  .results-score {
+    font-family: 'Orbitron', monospace;
+    font-size: 52px; font-weight: 900;
+    color: var(--cyan);
+    text-shadow: 0 0 30px rgba(0,245,255,0.6);
+  }
+  .results-label { font-size: 13px; color: rgba(255,255,255,0.5); letter-spacing: 2px; }
+  .results-btns { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+
+  /* ===== LEVEL 2 — PICTO GRAMMAR ===== */
+
+  /* Welcome L2 */
+  #lv2WelcomeScreen .lv2w-content {
+    flex:1; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    gap:22px; padding:24px 20px; text-align:center; overflow-y:auto;
+  }
+  .lv2w-title {
+    font-family:'Orbitron',monospace;
+    font-size:clamp(18px,4vw,26px); font-weight:800;
+    color:var(--yellow);
+    text-shadow:0 0 20px rgba(255,230,0,0.5);
+  }
+  .lv2w-icon { font-size:52px; animation:iconFloat 3s ease-in-out infinite; }
+
+  /* Conjunction explanation cards */
+  .conj-intro {
+    display:flex; gap:12px; flex-wrap:wrap; justify-content:center;
+    max-width:700px;
+  }
+  .conj-card {
+    background:rgba(0,245,255,0.05);
+    border:1px solid rgba(0,245,255,0.2);
+    border-radius:14px; padding:14px 18px;
+    min-width:140px; flex:1; max-width:200px;
+    text-align:center;
+  }
+  .conj-word {
+    font-family:'Orbitron',monospace;
+    font-size:22px; font-weight:900;
+    margin-bottom:6px;
+  }
+  .conj-word.but { color:#ff6b6b; text-shadow:0 0 12px rgba(255,107,107,0.5); }
+  .conj-word.and { color:#00ff88; text-shadow:0 0 12px rgba(0,255,136,0.5); }
+  .conj-word.so  { color:var(--yellow); text-shadow:0 0 12px rgba(255,230,0,0.5); }
+  .conj-meaning { font-size:12px; color:rgba(255,255,255,0.6); margin-bottom:6px; line-height:1.4; }
+  .conj-example { font-size:11px; color:rgba(255,255,255,0.4); font-style:italic; line-height:1.4; }
+
+  .conj-rule-box {
+    background:rgba(255,230,0,0.05);
+    border:1px solid rgba(255,230,0,0.2);
+    border-radius:12px; padding:12px 20px;
+    font-size:13px; color:rgba(255,255,255,0.7);
+    max-width:480px; line-height:1.6; text-align:center;
+  }
+  .conj-rule-box strong { color:var(--yellow); }
+
+  /* L2 Rules page */
+  #lv2RulesScreen .lv2r-content {
+    flex:1; display:flex; flex-direction:column;
+    align-items:center; gap:16px;
+    padding:16px; overflow-y:auto;
+  }
+  .lv2r-title {
+    font-family:'Orbitron',monospace;
+    font-size:clamp(15px,3vw,20px); font-weight:800;
+    color:var(--cyan); text-align:center;
+    text-shadow:0 0 14px rgba(0,245,255,0.5);
+    flex-shrink:0;
+  }
+  .lv2-howplay-box {
+    background:rgba(0,245,255,0.04);
+    border:1px solid rgba(0,245,255,0.18);
+    border-radius:14px; padding:14px 18px;
+    width:100%; max-width:680px; flex-shrink:0;
+  }
+  .lv2-howplay-box ul { list-style:none; display:flex; flex-direction:column; gap:7px; }
+  .lv2-howplay-box li {
+    font-size:13px; color:rgba(255,255,255,0.75);
+    display:flex; align-items:flex-start; gap:8px; line-height:1.5;
+  }
+  .lv2-howplay-box li::before { content:'▸'; color:var(--cyan); flex-shrink:0; }
+  .lv2-howplay-box li strong { color:#fff; }
+
+  /* Q Preview cards */
+  .lv2-qpreview {
+    display:grid; grid-template-columns:1fr 1fr;
+    gap:10px; width:100%; max-width:680px; flex-shrink:0;
+  }
+  @media(max-width:500px){ .lv2-qpreview{ grid-template-columns:1fr; } }
+  .lv2-qcard {
+    background:rgba(255,230,0,0.04);
+    border:1px solid rgba(255,230,0,0.15);
+    border-radius:12px; padding:12px 14px;
+  }
+  .lv2-qcard-num {
+    font-family:'Orbitron',monospace; font-size:10px;
+    color:rgba(255,230,0,0.5); letter-spacing:2px;
+    margin-bottom:4px;
+  }
+  .lv2-qcard-sentence {
+    font-size:13px; color:rgba(255,255,255,0.8); line-height:1.5;
+  }
+  .lv2-qcard-sentence .cword {
+    font-weight:800; padding:1px 6px; border-radius:4px;
+  }
+  .cword.but { color:#ff6b6b; background:rgba(255,107,107,0.12); }
+  .cword.and { color:#00ff88; background:rgba(0,255,136,0.12); }
+  .cword.so  { color:var(--yellow); background:rgba(255,230,0,0.12); }
+
+  /* ===== L2 GAME SCREEN ===== */
+  #lv2GameScreen { flex-direction:column; }
+
+  .lv2-game-hud {
+    display:flex; align-items:center; gap:10px;
+    padding:8px 16px;
+    background:rgba(5,15,40,0.9);
+    border-bottom:1px solid rgba(255,230,0,0.15);
+    flex-shrink:0; flex-wrap:wrap;
+  }
+  .lv2-hud-item {
+    font-family:'Orbitron',monospace; font-size:12px; font-weight:600;
+    padding:5px 12px; border-radius:20px;
+    border:1px solid rgba(255,230,0,0.3);
+    background:rgba(255,230,0,0.07); color:var(--yellow);
+    white-space:nowrap;
+  }
+  .lv2-hud-score { margin-left:auto; }
+
+  /* Picture display area */
+  .lv2-picture-area {
+    display:flex; align-items:center; justify-content:center;
+    padding:14px 16px 8px; flex-shrink:0;
+  }
+  .lv2-glasses-card {
+    background:rgba(8,20,55,0.9);
+    border:2px solid rgba(255,230,0,0.25);
+    border-radius:20px;
+    padding:14px 20px;
+    max-width:600px; width:100%;
+    box-shadow:0 0 24px rgba(255,230,0,0.08);
+  }
+  .lv2-glasses-inner {
+    display:flex; align-items:center; gap:10px;
+  }
+  /* Left lens */
+  .lv2-lens {
+    flex:1;
+    background:rgba(0,0,0,0.5);
+    border:2px solid rgba(255,200,100,0.4);
+    border-radius:40% 40% 40% 40% / 50% 50% 50% 50%;
+    padding:10px 8px;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    min-height:80px; gap:4px;
+    position:relative;
+  }
+  .lv2-lens-scene {
+    font-size:28px; line-height:1;
+  }
+  .lv2-lens-desc {
+    font-size:10px; color:rgba(255,255,255,0.5);
+    text-align:center; line-height:1.3;
+  }
+  /* Bridge with conjunction slot */
+  .lv2-bridge {
+    display:flex; flex-direction:column;
+    align-items:center; gap:4px; flex-shrink:0;
+  }
+  .lv2-bridge-bar {
+    width:40px; height:6px;
+    background:linear-gradient(90deg,rgba(255,200,100,0.3),rgba(255,200,100,0.6),rgba(255,200,100,0.3));
+    border-radius:3px;
+  }
+  .lv2-conjunction-slot {
+    width:54px; height:32px;
+    border:2px dashed rgba(255,230,0,0.5);
+    border-radius:8px;
+    background:rgba(255,230,0,0.06);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Orbitron',monospace; font-size:14px; font-weight:800;
+    color:rgba(255,230,0,0.3);
+    transition:all 0.4s;
+    position:relative; overflow:hidden;
+  }
+  .lv2-conjunction-slot.filled {
+    border-style:solid;
+    border-color:var(--yellow);
+    background:rgba(255,230,0,0.15);
+    color:var(--yellow);
+    box-shadow:0 0 14px rgba(255,230,0,0.5);
+    animation:slotPop 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+  }
+
+  /* Sentence answer bar */
+  .lv2-sentence-bar {
+    padding:8px 16px; flex-shrink:0;
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+  }
+  .lv2-sentence-label {
+    font-size:10px; color:rgba(255,255,255,0.35);
+    letter-spacing:2px; text-transform:uppercase;
+  }
+  .lv2-sentence-display {
+    font-size:14px; font-weight:600;
+    color:rgba(255,255,255,0.85);
+    background:rgba(255,230,0,0.05);
+    border:1px solid rgba(255,230,0,0.15);
+    border-radius:10px;
+    padding:8px 18px; text-align:center;
+    min-height:36px; line-height:1.5;
+    max-width:560px; width:100%;
+    transition:all 0.3s;
+  }
+  .lv2-sentence-display .filled-conj {
+    font-family:'Orbitron',monospace;
+    padding:1px 7px; border-radius:5px;
+    animation:slotPop 0.3s ease;
+  }
+  .lv2-sentence-display .filled-conj.but { color:#ff6b6b; background:rgba(255,107,107,0.15); }
+  .lv2-sentence-display .filled-conj.and { color:#00ff88; background:rgba(0,255,136,0.15); }
+  .lv2-sentence-display .filled-conj.so  { color:var(--yellow); background:rgba(255,230,0,0.15); }
+
+  /* BOX GRID */
+  .lv2-grid-area {
+    flex:1; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    padding:8px 16px 12px; gap:10px;
+  }
+  .lv2-grid-label {
+    font-size:11px; color:rgba(255,255,255,0.4);
+    letter-spacing:2px; text-transform:uppercase; flex-shrink:0;
+  }
+  .lv2-grid {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px; width:100%; max-width:540px;
+  }
+  .lv2-box {
+    aspect-ratio:1.6/1;
+    background:rgba(10,25,65,0.9);
+    border:1.5px solid rgba(0,245,255,0.25);
+    border-radius:14px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    font-family:'Orbitron',monospace;
+    font-size:11px; font-weight:700;
+    color:rgba(0,245,255,0.5);
+    letter-spacing:1px;
+    transition:all 0.2s;
+    position:relative; overflow:hidden;
+    animation:boxPulse 3s ease-in-out infinite;
+    user-select:none;
+  }
+  @keyframes boxPulse {
+    0%,100%{box-shadow:0 0 6px rgba(0,245,255,0.1)}
+    50%{box-shadow:0 0 16px rgba(0,245,255,0.25)}
+  }
+  .lv2-box::before {
+    content:''; position:absolute; inset:0;
+    background:radial-gradient(circle at 50% 30%,rgba(0,245,255,0.06),transparent 70%);
+  }
+  .lv2-box:hover {
+    border-color:var(--cyan);
+    box-shadow:var(--glow-cyan);
+    transform:translateY(-3px) scale(1.03);
+    color:var(--cyan);
+  }
+  .lv2-box.selected-first {
+    border-color:var(--yellow);
+    background:rgba(255,230,0,0.12);
+    box-shadow:var(--glow-yellow);
+    color:var(--yellow);
+    animation:none;
+  }
+  .lv2-box.matched {
+    pointer-events:none;
+    animation:boxMatch 0.5s ease forwards;
+  }
+  @keyframes boxMatch {
+    0%{transform:scale(1.1);opacity:1;box-shadow:0 0 30px rgba(0,255,136,0.6);}
+    60%{transform:scale(1.15);opacity:0.6;}
+    100%{transform:scale(0);opacity:0;}
+  }
+  .lv2-box.wrong-flash {
+    animation:boxWrong 0.4s ease !important;
+    border-color:#ff4455;
+    background:rgba(255,60,80,0.15);
+  }
+  @keyframes boxWrong {
+    0%,100%{transform:translateX(0);}
+    25%{transform:translateX(-8px);}
+    75%{transform:translateX(8px);}
+  }
+  /* hidden label on box — LGG watermark */
+  .lv2-box-lgg {
+    font-size:10px; opacity:0.3; letter-spacing:2px;
+  }
+  /* word revealed inside box */
+  .lv2-box-word {
+    font-size:16px; font-weight:900; letter-spacing:2px;
+  }
+
+  /* L2 Results */
+  #lv2ResultsScreen .lv2res-content {
+    flex:1; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    gap:22px; padding:20px; text-align:center;
+  }
+  .lv2res-title {
+    font-family:'Orbitron',monospace;
+    font-size:clamp(20px,4vw,30px); font-weight:900;
+    color:var(--yellow);
+    text-shadow:0 0 20px rgba(255,230,0,0.5);
+  }
+  .lv2res-score {
+    font-family:'Orbitron',monospace;
+    font-size:52px; font-weight:900;
+    color:var(--cyan);
+    text-shadow:0 0 30px rgba(0,245,255,0.6);
+  }
+  .lv2res-stars { font-size:44px; letter-spacing:8px; }
+  .lv2res-label { font-size:13px; color:rgba(255,255,255,0.5); letter-spacing:2px; }
+  .lv2res-btns { display:flex; gap:14px; flex-wrap:wrap; justify-content:center; }
+
+  /* ===== RULES / ANSWERS PAGE ===== */
+  #rulesScreen .rules-content {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center;
+    gap: 0; padding: 0 16px 16px;
+    overflow-y: auto;
+  }
+  .rules-top {
+    text-align: center; padding: 18px 0 14px;
+    flex-shrink: 0;
+  }
+  .rules-top h2 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(16px,3.5vw,22px); font-weight:800;
+    color: var(--cyan);
+    text-shadow: 0 0 16px rgba(0,245,255,0.5);
+    margin-bottom: 4px;
+  }
+  .rules-top p {
+    font-size: 12px; color: rgba(255,255,255,0.45);
+    letter-spacing: 1px;
+  }
+  .rules-two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px; width: 100%; max-width: 820px;
+    flex-shrink: 0; margin-bottom: 16px;
+  }
+  @media(max-width:600px){
+    .rules-two-col { grid-template-columns: 1fr; }
+  }
+  .rules-box {
+    background: rgba(0,245,255,0.04);
+    border: 1px solid rgba(0,245,255,0.18);
+    border-radius: 16px; padding: 16px 18px;
+  }
+  .rules-box-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px; font-weight: 700;
+    color: var(--cyan); letter-spacing: 2px;
+    text-transform: uppercase; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .rules-box-title span {
+    display: inline-block; width: 22px; height: 22px;
+    border-radius: 50%; background: rgba(0,245,255,0.15);
+    border: 1px solid rgba(0,245,255,0.4);
+    font-size: 12px; text-align: center; line-height: 22px;
+  }
+  .rules-list {
+    list-style: none; display: flex; flex-direction: column; gap: 8px;
+  }
+  .rules-list li {
+    font-size: 13px; color: rgba(255,255,255,0.75);
+    line-height: 1.5;
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+  .rules-list li::before {
+    content: '▸'; color: var(--cyan); flex-shrink: 0; margin-top: 1px;
+  }
+  .rules-list li strong { color: #fff; }
+  /* Answer sentences list */
+  .answers-box {
+    width: 100%; max-width: 820px;
+    background: rgba(255,230,0,0.03);
+    border: 1px solid rgba(255,230,0,0.2);
+    border-radius: 16px; padding: 16px 20px;
+    flex-shrink: 0; margin-bottom: 18px;
+  }
+  .answers-box-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px; font-weight: 700;
+    color: var(--yellow); letter-spacing: 2px;
+    text-transform: uppercase; margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .answer-rows { display: flex; flex-direction: column; gap: 10px; }
+  .answer-row {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px 14px;
+    background: rgba(255,230,0,0.04);
+    border: 1px solid rgba(255,230,0,0.12);
+    border-radius: 12px;
+    transition: all 0.2s;
+  }
+  .answer-row:hover { background: rgba(255,230,0,0.08); border-color: rgba(255,230,0,0.25); }
+  .ans-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 13px; font-weight: 700;
+    color: var(--yellow); flex-shrink: 0;
+    width: 22px; text-align: center;
+    margin-top: 1px;
+  }
+  .ans-body { flex: 1; }
+  .ans-jumbled {
+    font-size: 11px; color: rgba(255,255,255,0.35);
+    margin-bottom: 4px; letter-spacing: 0.5px;
+  }
+  .ans-jumbled span { color: rgba(0,245,255,0.5); }
+  .ans-correct {
+    font-size: 14px; font-weight: 600;
+    color: #fff; line-height: 1.4;
+  }
+  .ans-correct em {
+    font-style: normal;
+    background: rgba(255,230,0,0.15);
+    border-radius: 4px; padding: 1px 5px;
+    color: var(--yellow);
+  }
+  .rules-start-btn-wrap {
+    flex-shrink: 0; padding-bottom: 4px;
+  }
+
+  /* FEEDBACK TOAST */
+  #feedback {
+    position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+    z-index: 200; font-family: 'Orbitron', monospace;
+    font-size: 13px; font-weight: 700;
+    padding: 10px 24px; border-radius: 20px;
+    pointer-events: none;
+    opacity: 0; transition: opacity 0.2s;
+    letter-spacing: 1px;
+  }
+  #feedback.show { opacity: 1; }
+  #feedback.correct { background: rgba(0,200,100,0.15); border: 1px solid rgba(0,200,100,0.5); color: #00ff88; }
+  #feedback.wrong { background: rgba(255,60,80,0.15); border: 1px solid rgba(255,60,80,0.5); color: #ff6677; }
+  #feedback.info { background: rgba(0,200,255,0.1); border: 1px solid rgba(0,200,255,0.3); color: var(--cyan); }
+
+  /* NEXT QUESTION TRANSITION */
+  .correct-flash { animation: correctFlash 0.5s ease; }
+  @keyframes correctFlash { 0%{background:rgba(0,255,136,0.1)} 100%{background:transparent} }
+
+  /* FLOATING PARTICLES */
+  .particle {
+    position: fixed; border-radius: 50%; pointer-events: none; z-index: 0;
+    animation: particleDrift linear infinite;
+    opacity: 0.3;
+  }
+  @keyframes particleDrift {
+    0%{ transform: translateY(100vh) translateX(0); opacity:0; }
+    10%{ opacity: 0.4; }
+    90%{ opacity: 0.3; }
+    100%{ transform: translateY(-10vh) translateX(30px); opacity:0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CANVAS STARFIELD -->
+<canvas id="starfield"></canvas>
+
+<!-- NEBULA GLOWS -->
+<div class="nebula nebula-1"></div>
+<div class="nebula nebula-2"></div>
+<div class="nebula nebula-3"></div>
+
+<!-- FEEDBACK TOAST -->
+<div id="feedback"></div>
+
+<!-- ==================== HOME SCREEN ==================== -->
+<div class="screen active" id="homeScreen">
+  <header class="game-header">
+    <button class="header-back" onclick="window.location.href='English.html'">&#8592; Back</button>
+    <div class="header-title">LGG</div>
+    <div class="header-badge">Grade 6 English<br>Level Select</div>
+  </header>
+  <div class="home-content">
+    <div class="home-logo">
+      <h1>Sentence and Picto Grammar Galaxy Connect</h1>
+      <p>Word Order &bull; Space Edition</p>
+    </div>
+    <div class="level-grid">
+      <div class="level-card" onclick="openWelcome()">
+        <div class="level-num">1</div>
+        <div class="level-label">Level 1</div>
+        <div class="level-stars">&#9733;&#9733;&#9733;</div>
+      </div>
+      <div class="level-card level2" onclick="openLevel2()">
+        <div class="level-num" style="color:var(--yellow)">2</div>
+        <div class="level-label">Level 2</div>
+        <div class="level-stars" style="color:rgba(255,230,0,0.4)">&#9733;&#9733;&#9733;</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== WELCOME SCREEN ==================== -->
+<div class="screen" id="welcomeScreen">
+  <header class="game-header">
+    <button class="header-back" onclick="goHome()">&#8592; Back</button>
+    <div class="header-title">LGG</div>
+    <div class="header-badge">Grade 6 English<br>Level 1</div>
+  </header>
+  <div class="welcome-content">
+    <div class="welcome-icon">&#10024;</div>
+    <div class="welcome-title">Sentence Galaxy Connect</div>
+    <div class="welcome-desc">Build sentences by tapping words in the correct order across the galaxy!</div>
+    <div class="welcome-rules">
+      <strong>How to play:</strong><br>
+      &#8226; Words appear as glowing nodes in the play area<br>
+      &#8226; Tap them in the <strong>correct sentence order</strong><br>
+      &#8226; A glowing line will connect each word you select<br>
+      &#8226; Complete 5 questions before time runs out!<br>
+      &#8226; Each question has a <strong>20-second timer</strong>
+    </div>
+    <button class="btn-primary" onclick="showScreen('rulesScreen')">View Rules &amp; Start &#9658;</button>
+  </div>
+</div>
+
+<!-- ==================== RULES / ANSWERS SCREEN ==================== -->
+<div class="screen" id="rulesScreen">
+  <header class="game-header">
+    <button class="header-back" onclick="showScreen('welcomeScreen')">&#8592; Back</button>
+    <div class="header-title">LGG</div>
+    <div class="header-badge">Grade 6 English<br>Level 1</div>
+  </header>
+  <div class="rules-content">
+
+    <div class="rules-top">
+      <h2>&#128218; Rules &amp; Answers</h2>
+      <p>Read the sentences below, then tap Start to play!</p>
+    </div>
+
+    <!-- HOW TO PLAY + SCORING side by side -->
+    <div class="rules-two-col">
+      <div class="rules-box">
+        <div class="rules-box-title"><span>&#9654;</span> How to Play</div>
+        <ul class="rules-list">
+          <li>Words appear as <strong>glowing nodes</strong> in the space area</li>
+          <li>Tap them in the <strong>correct sentence order</strong></li>
+          <li>A glowing line connects each word you select</li>
+          <li>Each question has a <strong>20-second timer</strong></li>
+          <li>Wrong tap = red shake. Try again!</li>
+          <li>Complete all 5 sentences to finish the mission</li>
+        </ul>
+      </div>
+      <div class="rules-box">
+        <div class="rules-box-title"><span>&#9733;</span> Scoring</div>
+        <ul class="rules-list">
+          <li><strong>+20 points</strong> for every completed sentence</li>
+          <li>Max score = <strong>100 points</strong></li>
+          <li>Timer runs out = sentence is skipped, no points</li>
+          <li>Wrong taps do <strong>not</strong> cost points</li>
+          <li>3 stars = 80+ pts &nbsp;|&nbsp; 2 stars = 50+ pts</li>
+          <li>Use the <strong>Pause</strong> button if you need a break</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ANSWERS TABLE -->
+    <div class="answers-box">
+      <div class="answers-box-title">&#128218; Correct Answers &mdash; Study these before you play!</div>
+      <div class="answer-rows">
+
+        <div class="answer-row">
+          <div class="ans-num">1</div>
+          <div class="ans-body">
+            <div class="ans-jumbled">Jumbled: <span>was / somebody / there / nearby / standing</span></div>
+            <div class="ans-correct"><em>There</em> was somebody standing nearby</div>
+          </div>
+        </div>
+
+        <div class="answer-row">
+          <div class="ans-num">2</div>
+          <div class="ans-body">
+            <div class="ans-jumbled">Jumbled: <span>came / Anand / to / school / early</span></div>
+            <div class="ans-correct"><em>Anand</em> came to school early</div>
+          </div>
+        </div>
+
+        <div class="answer-row">
+          <div class="ans-num">3</div>
+          <div class="ans-body">
+            <div class="ans-jumbled">Jumbled: <span>softly / Murali / speaks</span></div>
+            <div class="ans-correct"><em>Murali</em> speaks softly</div>
+          </div>
+        </div>
+
+        <div class="answer-row">
+          <div class="ans-num">4</div>
+          <div class="ans-body">
+            <div class="ans-jumbled">Jumbled: <span>beautifully / the / house / have / they / decorated</span></div>
+            <div class="ans-correct"><em>They</em> have decorated the house beautifully</div>
+          </div>
+        </div>
+
+        <div class="answer-row">
+          <div class="ans-num">5</div>
+          <div class="ans-body">
+            <div class="ans-jumbled">Jumbled: <span>English / classes / during / always / we / English / speak</span></div>
+            <div class="ans-correct"><em>We</em> always speak English during English classes</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="rules-start-btn-wrap">
+      <button class="btn-primary" onclick="startLevel1()">&#9654; Start Game &mdash; I&#39;m Ready!</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==================== GAME SCREEN ==================== -->
+<div class="screen" id="gameScreen">
+  <header class="game-header">
+    <button class="header-back" onclick="confirmExit()">&#8592; Exit</button>
+    <div class="header-title">LGG</div>
+    <div class="header-badge">Grade 6 English<br>Level 1</div>
+  </header>
+
+  <div class="game-hud">
+    <div class="hud-item" id="hudQ">Q 1/5</div>
+    <div class="hud-item hud-timer" id="hudTimer">&#8987; 20s</div>
+    <div class="hud-item hud-score" id="hudScore">&#9733; 0 pts</div>
+    <button class="hud-btn" onclick="pauseGame()">&#9646;&#9646; Pause</button>
+  </div>
+
+  <div class="answer-area">
+    <div class="answer-label">Build the sentence</div>
+    <div class="answer-slots" id="answerSlots"></div>
+  </div>
+
+  <div class="instruction-bar" id="instrBar">Tap the words in the correct order &#8594;</div>
+
+  <div id="playArea">
+    <canvas id="connectionCanvas"></canvas>
+  </div>
+</div>
+
+<!-- ==================== RESULTS SCREEN ==================== -->
+<div class="screen" id="resultsScreen">
+  <header class="game-header">
+    <button class="header-back" onclick="goHome()">&#8592; Home</button>
+    <div class="header-title">LGG</div>
+    <div class="header-badge">Grade 6 English<br>Level 1</div>
+  </header>
+  <div class="results-content">
+    <div class="results-title">Mission Complete!</div>
+    <div class="results-stars" id="resultStars">&#9733;&#9733;&#9733;</div>
+    <div class="results-score" id="resultScore">0</div>
+    <div class="results-label">TOTAL POINTS</div>
+    <div id="resultBreakdown" style="font-size:13px;color:rgba(255,255,255,0.5);"></div>
+    <div class="results-btns">
+      <button class="btn-primary" onclick="startLevel1()">Play Again</button>
+      <button class="btn-overlay" style="padding:11px 26px" onclick="goHome()">Home</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== LV2 WELCOME (Conjunction Intro) ==================== -->
+<div class="screen" id="lv2WelcomeScreen">
+  <header class="game-header">
+    <button class="header-back" onclick="goHome()">&#8592; Back</button>
+    <div class="header-title">LGG</div>
+    <div class="header-badge">Grade 6 English<br>Level 2</div>
+  </header>
+  <div class="lv2w-content">
+    <div class="lv2w-icon">&#128083;</div>
+    <div class="lv2w-title">Picto Grammar<br>Conjunctions</div>
+    <div style="font-size:13px;color:rgba(255,255,255,0.55);max-width:440px;text-align:center;line-height:1.6;">
+      A <strong style="color:var(--yellow)">conjunction</strong> is a word that joins two words or sentences together. Learn the three conjunctions below!
+    </div>
+
+    <div class="conj-intro">
+      <div class="conj-card">
+        <div class="conj-word but">BUT</div>
+        <div class="conj-meaning">Shows contrast or opposite ideas</div>
+        <div class="conj-example">"He ran fast <strong>but</strong> missed the train."</div>
+      </div>
+      <div class="conj-card">
+        <div class="conj-word and">AND</div>
+        <div class="conj-meaning">Joins two similar ideas together</div>
+        <div class="conj-example">"Rani went to market <strong>and</strong> bought vegetables."</div>
+      </div>
+      <div class="conj-card">
+        <div class="conj-word so">SO</div>
+        <div class="conj-meaning">Shows result or consequence</div>
+        <div class="conj-example">"He is sick <strong>so</strong> he is in hospital."</div>
+      </div>
+    </div>
+
+    <div class="conj-rule-box">
+      &#128218; <strong>Remember:</strong> Conjunctions are joining words. They connect two sentences into one!
+    </div>
+    <button class="btn-primary" onclick="showScreen('lv2RulesScreen')">How to Play &#9658;</button>
+  </div>
+</div>
+
+<!-- ==================== LV2 RULES + ANSWERS ==================== -->
+<div class="screen" id="lv2RulesScreen">
+  <header class="game-header">
+    <button class="header-back" onclick="showScreen('lv2WelcomeScreen')">&#8592; Back</button>
+    <div class="header-title">LGG</div>
+    <div class="header-badge">Grade 6 English<br>Level 2</div>
+  </header>
+  <div class="lv2r-content">
+    <div class="lv2r-title">&#127918; How to Play &mdash; Picto Grammar</div>
+
+    <div class="lv2-howplay-box">
+      <ul>
+        <li>You will see a <strong>picture of glasses</strong> showing two scenes joined by a missing conjunction</li>
+        <li>Below, there are <strong>6 hidden boxes</strong> — each hides a word</li>
+        <li>Find and tap the <strong>2 matching boxes</strong> that have the correct conjunction</li>
+        <li>When you match correctly, the boxes <strong>disappear</strong> and the word fills the picture!</li>
+        <li>The sentence at the bottom also <strong>fills in automatically</strong></li>
+        <li>Wrong pair = red shake, try again &mdash; no points lost</li>
+        <li><strong>+25 points</strong> for each correct match &mdash; 4 questions total</li>
+      </ul>
+    </div>
+
+    <div class="lv2r-title" style="font-size:13px;margin-top:4px;">&#128218; Correct Answers &mdash; Study before you play!</div>
+
+    <div class="lv2-qpreview">
+      <div class="lv2-qcard">
+        <div class="lv2-qcard-num">PICTURE 1</div>
+        <div class="lv2-qcard-sentence">He ran fast <span class="cword but">but</span> he missed the train.</div>
+      </div>
+      <div class="lv2-qcard">
+        <div class="lv2-qcard-num">PICTURE 2</div>
+        <div class="lv2-qcard-sentence">It rained heavily <span class="cword but">but</span> the match continued.</div>
+      </div>
+      <div class="lv2-qcard">
+        <div class="lv2-qcard-num">PICTURE 3</div>
+        <div class="lv2-qcard-sentence">Rani went to the market <span class="cword and">and</span> bought vegetables.</div>
+      </div>
+      <div class="lv2-qcard">
+        <div class="lv2-qcard-num">PICTURE 4</div>
+        <div class="lv2-qcard-sentence">He is sick <span class="cword so">so</span> he is in hospital.</div>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="startLevel2()" style="flex-shrink:0;margin-bottom:4px;">&#9654; Start Picto Grammar!</button>
+  </div>
+</div>
+
+<!-- ==================== LV2 GAME SCREEN ==================== -->
+<div class="screen" id="lv2GameScreen">
+  <header class="game-header">
+    <button class="header-back" onclick="lv2ConfirmExit()">&#8592; Exit</button>
+    <div class="header-title">LGG</div>
+    <div class="header-badge">Grade 6 English<br>Level 2</div>
+  </header>
+
+  <div class="lv2-game-hud">
+    <div class="lv2-hud-item" id="lv2HudQ">Picture 1 / 4</div>
+    <div class="lv2-hud-item lv2-hud-score" id="lv2HudScore">&#9733; 0 pts</div>
+    <button class="hud-btn" onclick="lv2PauseGame()">&#9646;&#9646; Pause</button>
+  </div>
+
+  <!-- GLASSES PICTURE -->
+  <div class="lv2-picture-area">
+    <div class="lv2-glasses-card">
+      <div style="font-size:10px;color:rgba(255,255,255,0.3);letter-spacing:2px;text-align:center;margin-bottom:8px;text-transform:uppercase;">Find the missing conjunction</div>
+      <div class="lv2-glasses-inner">
+        <div class="lv2-lens" id="lv2LensLeft">
+          <div class="lv2-lens-scene" id="lv2SceneLeft">&#127939;</div>
+          <div class="lv2-lens-desc" id="lv2DescLeft">He ran fast</div>
+        </div>
+        <div class="lv2-bridge">
+          <div class="lv2-bridge-bar"></div>
+          <div class="lv2-conjunction-slot" id="lv2ConjSlot">?</div>
+          <div class="lv2-bridge-bar"></div>
+        </div>
+        <div class="lv2-lens" id="lv2LensRight">
+          <div class="lv2-lens-scene" id="lv2SceneRight">&#128650;</div>
+          <div class="lv2-lens-desc" id="lv2DescRight">he missed the train</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SENTENCE ANSWER -->
+  <div class="lv2-sentence-bar">
+    <div class="lv2-sentence-label">Complete Sentence</div>
+    <div class="lv2-sentence-display" id="lv2SentenceDisplay">He ran fast <span style="color:rgba(255,230,0,0.3)">[ ? ]</span> he missed the train.</div>
+  </div>
+
+  <!-- BOX GRID -->
+  <div class="lv2-grid-area">
+    <div class="lv2-grid-label">&#128270; Tap two matching boxes to find the conjunction</div>
+    <div class="lv2-grid" id="lv2Grid"></div>
+  </div>
+</div>
+
+<!-- ==================== LV2 RESULTS ==================== -->
+<div class="screen" id="lv2ResultsScreen">
+  <header class="game-header">
+    <button class="header-back" onclick="goHome()">&#8592; Home</button>
+    <div class="header-title">LGG</div>
+    <div class="header-badge">Grade 6 English<br>Level 2</div>
+  </header>
+  <div class="lv2res-content">
+    <div class="lv2res-title">&#127942; Picto Grammar Complete!</div>
+    <div class="lv2res-stars" id="lv2ResStars">&#9733;&#9733;&#9733;</div>
+    <div class="lv2res-score" id="lv2ResScore">0</div>
+    <div class="lv2res-label">TOTAL POINTS</div>
+    <div id="lv2ResBreakdown" style="font-size:13px;color:rgba(255,255,255,0.5);"></div>
+    <div class="lv2res-btns">
+      <button class="btn-primary" onclick="startLevel2()">Play Again</button>
+      <button class="btn-overlay" style="padding:11px 26px" onclick="goHome()">Home</button>
+    </div>
+  </div>
+</div>
+
+<!-- LV2 PAUSE OVERLAY -->
+<div class="overlay" id="lv2PauseOverlay">
+  <div class="overlay-card">
+    <div class="overlay-title">&#9646;&#9646; Paused</div>
+    <div class="overlay-text">Picto Grammar is on hold.<br>Ready to continue?</div>
+    <div class="overlay-btns">
+      <button class="btn-overlay" onclick="lv2ResumeGame()">&#9658; Resume</button>
+      <button class="btn-overlay danger" onclick="lv2ExitGame()">&#8962; Exit</button>
+    </div>
+  </div>
+</div>
+
+<!-- LV2 EXIT OVERLAY -->
+<div class="overlay" id="lv2ExitOverlay">
+  <div class="overlay-card">
+    <div class="overlay-title">Exit Mission?</div>
+    <div class="overlay-text">Your Picto Grammar progress will be lost.<br>Are you sure?</div>
+    <div class="overlay-btns">
+      <button class="btn-overlay" onclick="lv2CloseExit()">Stay</button>
+      <button class="btn-overlay danger" onclick="lv2ExitGame()">Exit</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAUSE OVERLAY -->
+<div class="overlay" id="pauseOverlay">
+  <div class="overlay-card">
+    <div class="overlay-title">&#9646;&#9646; Paused</div>
+    <div class="overlay-text">Mission is on hold.<br>Ready to continue your journey?</div>
+    <div class="overlay-btns">
+      <button class="btn-overlay" onclick="resumeGame()">&#9658; Resume</button>
+      <button class="btn-overlay danger" onclick="exitGame()">&#8962; Exit</button>
+    </div>
+  </div>
+</div>
+
+<!-- EXIT CONFIRM OVERLAY -->
+<div class="overlay" id="exitOverlay">
+  <div class="overlay-card">
+    <div class="overlay-title">Exit Mission?</div>
+    <div class="overlay-text">Your progress will be lost.<br>Are you sure you want to leave?</div>
+    <div class="overlay-btns">
+      <button class="btn-overlay" onclick="closeExitOverlay()">Stay</button>
+      <button class="btn-overlay danger" onclick="exitGame()">Exit</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== STARFIELD =====================
+(function initStarfield() {
+  const canvas = document.getElementById('starfield');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  function createStars() {
+    stars = [];
+    for (let i = 0; i < 180; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.5 + 0.3,
+        alpha: Math.random(),
+        speed: Math.random() * 0.008 + 0.003,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+  }
+  function drawStars(ts) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let s of stars) {
+      s.phase += s.speed;
+      let a = 0.2 + 0.7 * (0.5 + 0.5 * Math.sin(s.phase));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${a})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(drawStars);
+  }
+  window.addEventListener('resize', () => { resize(); createStars(); });
+  resize(); createStars(); requestAnimationFrame(drawStars);
+})();
+
+// ===================== FLOATING PARTICLES =====================
+(function spawnParticles() {
+  for (let i = 0; i < 12; i++) {
+    setTimeout(() => {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const size = Math.random() * 3 + 1;
+      p.style.cssText = `
+        width:${size}px; height:${size}px;
+        left:${Math.random() * 100}%;
+        background: ${Math.random() > 0.5 ? '#00f5ff' : '#8b5cf6'};
+        animation-duration: ${Math.random() * 12 + 8}s;
+        animation-delay: ${Math.random() * -10}s;
+      `;
+      document.body.appendChild(p);
+    }, i * 600);
+  }
+})();
+
+// ===================== GAME DATA =====================
+const QUESTIONS = [
+  {
+    words: ['was','somebody','there','nearby','standing'],
+    answer: ['There','was','somebody','standing','nearby'],
+    display: ['was','somebody','there','nearby','standing']
+  },
+  {
+    words: ['came','Anand','to','school','early'],
+    answer: ['Anand','came','to','school','early'],
+    display: ['came','Anand','to','school','early']
+  },
+  {
+    words: ['softly','Murali','speaks'],
+    answer: ['Murali','speaks','softly'],
+    display: ['softly','Murali','speaks']
+  },
+  {
+    words: ['beautifully','the','house','have','they','decorated'],
+    answer: ['They','have','decorated','the','house','beautifully'],
+    display: ['beautifully','the','house','have','they','decorated']
+  },
+  {
+    words: ['English','classes','during','always','we','English','speak'],
+    answer: ['We','always','speak','English','during','English','classes'],
+    display: ['English','classes','during','always','we','English','speak']
+  }
+];
+
+// ===================== STATE =====================
+let currentQ = 0;
+let score = 0;
+let selectedNodes = [];
+let nodePositions = [];
+let timerInterval = null;
+let timeLeft = 20;
+let isPaused = false;
+let gameActive = false;
+let canSelect = true;
+let answerProgress = 0;
+let floatAnimFrames = [];
+let nodeElements = [];
+let nodeFloatOffsets = [];
+let nodeFloatPhases = [];
+let floatRAF = null;
+let connectionCtx = null;
+let connectionCanvas = null;
+let drawnConnections = [];
+
+// ===================== SCREEN MANAGEMENT =====================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goHome() {
+  stopTimer();
+  gameActive = false;
+  closeAllOverlays();
+  if (floatRAF) { cancelAnimationFrame(floatRAF); floatRAF = null; }
+  showScreen('homeScreen');
+}
+
+function openWelcome() {
+  showScreen('welcomeScreen');
+}
+
+function openLevel2() {
+  showScreen('lv2WelcomeScreen');
+}
+
+// ===================== LEVEL 2 — PICTO GRAMMAR =====================
+const LV2_QUESTIONS = [
+  {
+    qNum: 1,
+    sceneLeft:  '&#127939;',  descLeft:  'He ran fast',
+    sceneRight: '&#128650;',  descRight: 'he missed the train',
+    sentence:   'He ran fast {C} he missed the train.',
+    answer:     'but',
+    answerClass:'but',
+    boxes:      ['but','but','and','so','this','are']
+  },
+  {
+    qNum: 2,
+    sceneLeft:  '&#127783;',  descLeft:  'It rained heavily',
+    sceneRight: '&#127953;',  descRight: 'the match continued',
+    sentence:   'It rained heavily {C} the match continued.',
+    answer:     'but',
+    answerClass:'but',
+    boxes:      ['but','but','by','are','there','this']
+  },
+  {
+    qNum: 3,
+    sceneLeft:  '&#128722;',  descLeft:  'Rani went to the market',
+    sceneRight: '&#129367;',  descRight: 'bought vegetables',
+    sentence:   'Rani went to the market {C} bought vegetables.',
+    answer:     'and',
+    answerClass:'and',
+    boxes:      ['and','and','but','this','are','there']
+  },
+  {
+    qNum: 4,
+    sceneLeft:  '&#129298;',  descLeft:  'He is sick',
+    sceneRight: '&#127973;',  descRight: 'he is in hospital',
+    sentence:   'He is sick {C} he is in hospital.',
+    answer:     'so',
+    answerClass:'so',
+    boxes:      ['so','so','are','is','there','but']
+  }
+];
+
+let lv2CurrentQ = 0;
+let lv2Score    = 0;
+let lv2FirstSel = null;   // index of first selected box
+let lv2GameActive = false;
+let lv2IsPaused   = false;
+let lv2BoxEls     = [];   // references to box DOM elements
+
+function startLevel2() {
+  lv2CurrentQ   = 0;
+  lv2Score      = 0;
+  lv2GameActive = true;
+  lv2IsPaused   = false;
+  lv2FirstSel   = null;
+  showScreen('lv2GameScreen');
+  lv2LoadQuestion();
+}
+
+function lv2LoadQuestion() {
+  if (lv2CurrentQ >= LV2_QUESTIONS.length) { lv2EndGame(); return; }
+  lv2FirstSel = null;
+  lv2BoxEls   = [];
+
+  const q = LV2_QUESTIONS[lv2CurrentQ];
+  document.getElementById('lv2HudQ').textContent     = `Picture ${q.qNum} / 4`;
+  document.getElementById('lv2HudScore').textContent = `\u2605 ${lv2Score} pts`;
+
+  // Update glasses picture
+  document.getElementById('lv2SceneLeft').innerHTML  = q.sceneLeft;
+  document.getElementById('lv2DescLeft').textContent  = q.descLeft;
+  document.getElementById('lv2SceneRight').innerHTML = q.sceneRight;
+  document.getElementById('lv2DescRight').textContent = q.descRight;
+
+  // Reset conjunction slot
+  const slot = document.getElementById('lv2ConjSlot');
+  slot.textContent = '?';
+  slot.className   = 'lv2-conjunction-slot';
+
+  // Reset sentence
+  lv2UpdateSentence(null, q);
+
+  // Build shuffled boxes
+  const grid = document.getElementById('lv2Grid');
+  grid.innerHTML = '';
+  const shuffled = [...q.boxes].sort(() => Math.random() - 0.5);
+
+  shuffled.forEach((word, i) => {
+    const box = document.createElement('div');
+    box.className = 'lv2-box';
+    box.innerHTML = `<span class="lv2-box-lgg">LGG</span>`;
+    box.dataset.word  = word;
+    box.dataset.index = i;
+    box.dataset.revealed = '0';
+
+    box.addEventListener('click', () => lv2SelectBox(box, word, i));
+    box.addEventListener('touchstart', e => { e.preventDefault(); lv2SelectBox(box, word, i); }, {passive:false});
+
+    grid.appendChild(box);
+    lv2BoxEls.push(box);
+  });
+}
+
+function lv2SelectBox(box, word, idx) {
+  if (!lv2GameActive || lv2IsPaused) return;
+  if (box.classList.contains('matched') || box.classList.contains('wrong-flash')) return;
+
+  const q = LV2_QUESTIONS[lv2CurrentQ];
+
+  // Reveal word on box
+  box.innerHTML = `<span class="lv2-box-word">${word.toUpperCase()}</span>`;
+  box.dataset.revealed = '1';
+
+  if (lv2FirstSel === null) {
+    // First selection
+    lv2FirstSel = { box, word, idx };
+    box.classList.add('selected-first');
+  } else {
+    // Second selection — check pair
+    const first = lv2FirstSel;
+    lv2FirstSel = null;
+
+    if (word === first.word && word === q.answer && idx !== first.idx) {
+      // CORRECT MATCH
+      box.classList.add('matched');
+      first.box.classList.add('matched');
+
+      // Fill conjunction slot
+      const slot = document.getElementById('lv2ConjSlot');
+      slot.textContent = q.answer.toUpperCase();
+      slot.className   = 'lv2-conjunction-slot filled';
+
+      // Fill sentence
+      lv2UpdateSentence(q.answer, q);
+
+      lv2Score += 25;
+      showFeedback('correct', `+25 pts — "${q.answer.toUpperCase()}" matched!`);
+
+      setTimeout(() => {
+        lv2CurrentQ++;
+        lv2LoadQuestion();
+      }, 1500);
+
+    } else {
+      // WRONG PAIR — shake both and hide word again after delay
+      box.classList.add('wrong-flash');
+      first.box.classList.add('wrong-flash');
+      showFeedback('wrong', 'Wrong pair! Try again');
+
+      setTimeout(() => {
+        // Reset first box
+        first.box.classList.remove('selected-first','wrong-flash');
+        first.box.dataset.revealed = '0';
+        first.box.innerHTML = `<span class="lv2-box-lgg">LGG</span>`;
+        // Reset second box
+        box.classList.remove('wrong-flash');
+        box.dataset.revealed = '0';
+        box.innerHTML = `<span class="lv2-box-lgg">LGG</span>`;
+      }, 700);
+    }
+  }
+}
+
+function lv2UpdateSentence(filledWord, q) {
+  const display = document.getElementById('lv2SentenceDisplay');
+  if (!filledWord) {
+    display.innerHTML = q.sentence.replace('{C}',
+      `<span style="color:rgba(255,230,0,0.35)">[ ? ]</span>`);
+  } else {
+    display.innerHTML = q.sentence.replace('{C}',
+      `<span class="filled-conj ${q.answerClass}">${filledWord}</span>`);
+  }
+}
+
+function lv2EndGame() {
+  lv2GameActive = false;
+  const pct = lv2Score / 100;
+  const stars = pct >= 0.8 ? '&#9733;&#9733;&#9733;' : pct >= 0.5 ? '&#9733;&#9733;&#9734;' : '&#9733;&#9734;&#9734;';
+  document.getElementById('lv2ResStars').innerHTML  = stars;
+  document.getElementById('lv2ResScore').textContent = lv2Score;
+  document.getElementById('lv2ResBreakdown').textContent =
+    `${Math.round(lv2Score / 25)} / 4 conjunctions matched`;
+  showScreen('lv2ResultsScreen');
+}
+
+function lv2PauseGame() {
+  if (!lv2GameActive) return;
+  lv2IsPaused = true;
+  document.getElementById('lv2PauseOverlay').classList.add('active');
+}
+function lv2ResumeGame() {
+  lv2IsPaused = false;
+  document.getElementById('lv2PauseOverlay').classList.remove('active');
+}
+function lv2ConfirmExit() {
+  lv2PauseGame();
+  document.getElementById('lv2ExitOverlay').classList.add('active');
+}
+function lv2CloseExit() {
+  document.getElementById('lv2ExitOverlay').classList.remove('active');
+  document.getElementById('lv2PauseOverlay').classList.remove('active');
+  lv2IsPaused = false;
+}
+function lv2ExitGame() {
+  document.getElementById('lv2ExitOverlay').classList.remove('active');
+  document.getElementById('lv2PauseOverlay').classList.remove('active');
+  lv2IsPaused   = false;
+  lv2GameActive = false;
+  goHome();
+}
+
+// ===================== GAME START =====================
+function startLevel1() {
+  currentQ = 0;
+  score = 0;
+  gameActive = true;
+  isPaused = false;
+  showScreen('gameScreen');
+  loadQuestion();
+}
+
+function loadQuestion() {
+  if (currentQ >= QUESTIONS.length) {
+    endGame();
+    return;
+  }
+  stopTimer();
+  canSelect = true;
+  selectedNodes = [];
+  drawnConnections = [];
+  answerProgress = 0;
+  nodeElements = [];
+  nodeFloatOffsets = [];
+  nodeFloatPhases = [];
+  if (floatRAF) { cancelAnimationFrame(floatRAF); floatRAF = null; }
+
+  const q = QUESTIONS[currentQ];
+  document.getElementById('hudQ').textContent = `Q ${currentQ + 1}/5`;
+  document.getElementById('hudScore').textContent = `\u2605 ${score} pts`;
+
+  buildAnswerSlots(q.answer.length);
+  buildWordNodes(q.display, q.answer);
+  startTimer();
+  updateCanvas();
+
+  document.getElementById('instrBar').textContent =
+    `Tap the words in the correct order \u2192`;
+}
+
+// ===================== ANSWER SLOTS =====================
+function buildAnswerSlots(count) {
+  const container = document.getElementById('answerSlots');
+  container.innerHTML = '';
+  for (let i = 0; i < count; i++) {
+    const slot = document.createElement('div');
+    slot.className = 'answer-slot';
+    slot.id = `slot-${i}`;
+    slot.textContent = '_';
+    container.appendChild(slot);
+  }
+}
+
+function updateAnswerSlots(word, index) {
+  const slot = document.getElementById(`slot-${index}`);
+  if (slot) {
+    slot.textContent = word;
+    slot.classList.add('filled');
+  }
+}
+
+// ===================== WORD NODES =====================
+function buildWordNodes(displayWords, answerWords) {
+  const playArea = document.getElementById('playArea');
+  // clear old nodes
+  playArea.querySelectorAll('.word-node').forEach(n => n.remove());
+  nodeElements = [];
+  nodePositions = [];
+  nodeFloatOffsets = [];
+  nodeFloatPhases = [];
+
+  const areaW = playArea.offsetWidth;
+  const areaH = playArea.offsetHeight;
+  const count = displayWords.length;
+
+  // Place nodes in a scattered orbit pattern
+  const placed = computeNodePositions(count, areaW, areaH);
+
+  displayWords.forEach((word, i) => {
+    const pos = placed[i];
+    const nodeSize = Math.max(72, Math.min(95, Math.floor(areaW / (count + 1)) + 10));
+
+    const node = document.createElement('div');
+    node.className = 'word-node';
+    node.style.cssText = `
+      width:${nodeSize}px; height:${nodeSize}px;
+      left:${pos.x - nodeSize/2}px;
+      top:${pos.y - nodeSize/2}px;
+      font-size:${word.length > 7 ? '11px' : '13px'};
+      color: rgba(200,240,255,0.9);
+      animation: nodePulse ${2 + Math.random()}s ease-in-out infinite;
+      animation-delay: ${Math.random() * 2}s;
+    `;
+    node.textContent = word;
+    node.dataset.index = i;
+    node.dataset.word = word;
+    node.addEventListener('click', () => selectWordNode(i));
+
+    // Touch support
+    node.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      selectWordNode(i);
+    }, {passive: false});
+
+    playArea.appendChild(node);
+    nodeElements.push(node);
+    nodePositions.push({x: pos.x, y: pos.y, size: nodeSize});
+    nodeFloatOffsets.push(0);
+    nodeFloatPhases.push(Math.random() * Math.PI * 2);
+  });
+
+  // Start float animation
+  startFloatAnimation();
+}
+
+function computeNodePositions(count, areaW, areaH) {
+  const positions = [];
+  const minMargin = 60;
+  const cx = areaW / 2;
+  const cy = areaH / 2;
+
+  if (count <= 3) {
+    // Horizontal spread
+    for (let i = 0; i < count; i++) {
+      positions.push({
+        x: (areaW / (count + 1)) * (i + 1),
+        y: cy + (i % 2 === 0 ? -30 : 30)
+      });
+    }
+  } else {
+    // Orbital scatter with jitter
+    const radX = Math.min(areaW * 0.38, 200);
+    const radY = Math.min(areaH * 0.36, 160);
+    const angleStep = (Math.PI * 2) / count;
+    const jitters = [-20, 18, -12, 22, -15, 10, -18];
+
+    for (let i = 0; i < count; i++) {
+      const angle = angleStep * i - Math.PI / 2;
+      const jx = (jitters[i % jitters.length]) * (i % 2 === 0 ? 1 : -1);
+      const jy = (jitters[(i + 2) % jitters.length]) * (i % 2 === 0 ? -1 : 1);
+      let x = cx + Math.cos(angle) * radX + jx;
+      let y = cy + Math.sin(angle) * radY + jy;
+      x = Math.max(minMargin, Math.min(areaW - minMargin, x));
+      y = Math.max(minMargin, Math.min(areaH - minMargin, y));
+      positions.push({x, y});
+    }
+  }
+  return positions;
+}
+
+function startFloatAnimation() {
+  if (floatRAF) cancelAnimationFrame(floatRAF);
+  let last = 0;
+  function tick(ts) {
+    if (!gameActive || isPaused) { floatRAF = requestAnimationFrame(tick); return; }
+    const dt = ts - last; last = ts;
+    nodeElements.forEach((node, i) => {
+      if (node.classList.contains('selected')) return;
+      nodeFloatPhases[i] += 0.015;
+      const offset = Math.sin(nodeFloatPhases[i]) * 5;
+      const stored = nodePositions[i];
+      node.style.top = (stored.y - stored.size / 2 + offset) + 'px';
+    });
+    floatRAF = requestAnimationFrame(tick);
+  }
+  floatRAF = requestAnimationFrame(tick);
+}
+
+// ===================== SELECT WORD NODE =====================
+function selectWordNode(index) {
+  if (!gameActive || isPaused || !canSelect) return;
+  const q = QUESTIONS[currentQ];
+  const node = nodeElements[index];
+  const word = node.dataset.word;
+
+  // Check if already selected
+  if (node.classList.contains('selected')) return;
+
+  // Check correct answer
+  const expected = q.answer[answerProgress];
+  const isCorrect = word.toLowerCase() === expected.toLowerCase();
+
+  if (isCorrect) {
+    node.classList.add('selected');
+    // Fix position (stop floating)
+    const pos = nodePositions[index];
+    node.style.top = (pos.y - pos.size / 2) + 'px';
+
+    selectedNodes.push(index);
+    if (selectedNodes.length > 1) {
+      drawnConnections.push({
+        from: selectedNodes[selectedNodes.length - 2],
+        to: index
+      });
+    }
+
+    updateAnswerSlots(expected, answerProgress);
+    answerProgress++;
+    drawConnections();
+    showFeedback('correct', '+20 pts');
+
+    if (answerProgress >= q.answer.length) {
+      // Sentence complete
+      score += 20;
+      canSelect = false;
+      document.getElementById('hudScore').textContent = `\u2605 ${score} pts`;
+      showFeedback('correct', 'Sentence Complete! \u2714');
+      setTimeout(() => {
+        currentQ++;
+        loadQuestion();
+      }, 1400);
+    }
+  } else {
+    // Wrong
+    node.classList.add('wrong-anim');
+    showFeedback('wrong', 'Wrong order! Try again');
+    setTimeout(() => node.classList.remove('wrong-anim'), 450);
+  }
+}
+
+// ===================== DRAW CONNECTIONS =====================
+function updateCanvas() {
+  connectionCanvas = document.getElementById('connectionCanvas');
+  const playArea = document.getElementById('playArea');
+  connectionCanvas.width = playArea.offsetWidth;
+  connectionCanvas.height = playArea.offsetHeight;
+  connectionCtx = connectionCanvas.getContext('2d');
+}
+
+function drawConnections() {
+  if (!connectionCtx) return;
+  connectionCtx.clearRect(0, 0, connectionCanvas.width, connectionCanvas.height);
+  drawnConnections.forEach(conn => {
+    const from = nodePositions[conn.from];
+    const to = nodePositions[conn.to];
+    drawGlowLine(from.x, from.y, to.x, to.y);
+  });
+}
+
+function drawGlowLine(x1, y1, x2, y2) {
+  const ctx = connectionCtx;
+
+  // Outer glow
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.strokeStyle = 'rgba(0,245,255,0.15)';
+  ctx.lineWidth = 14;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+
+  // Mid glow
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.strokeStyle = 'rgba(0,245,255,0.4)';
+  ctx.lineWidth = 5;
+  ctx.stroke();
+
+  // Core line
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.strokeStyle = '#00f5ff';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Animate pulsing dot along line
+  animateDot(x1, y1, x2, y2);
+}
+
+function animateDot(x1, y1, x2, y2) {
+  const ctx = connectionCtx;
+  let t = 0;
+  function step() {
+    t += 0.06;
+    if (t > 1) return;
+    // Redraw all connections then add dot
+    connectionCtx.clearRect(0, 0, connectionCanvas.width, connectionCanvas.height);
+    drawnConnections.forEach(conn => {
+      const from = nodePositions[conn.from];
+      const to = nodePositions[conn.to];
+      const dctx = connectionCtx;
+      dctx.beginPath(); dctx.moveTo(from.x, from.y); dctx.lineTo(to.x, to.y);
+      dctx.strokeStyle = 'rgba(0,245,255,0.15)'; dctx.lineWidth = 14; dctx.lineCap='round'; dctx.stroke();
+      dctx.beginPath(); dctx.moveTo(from.x, from.y); dctx.lineTo(to.x, to.y);
+      dctx.strokeStyle = 'rgba(0,245,255,0.4)'; dctx.lineWidth = 5; dctx.stroke();
+      dctx.beginPath(); dctx.moveTo(from.x, from.y); dctx.lineTo(to.x, to.y);
+      dctx.strokeStyle = '#00f5ff'; dctx.lineWidth = 2; dctx.stroke();
+    });
+    const px = x1 + (x2 - x1) * t;
+    const py = y1 + (y2 - y1) * t;
+    ctx.beginPath();
+    ctx.arc(px, py, 5, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(px, py, 9, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0,245,255,0.3)';
+    ctx.fill();
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+// ===================== TIMER =====================
+function startTimer() {
+  timeLeft = 20;
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    if (isPaused || !gameActive) return;
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      timerExpired();
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById('hudTimer');
+  el.textContent = `\u231B ${timeLeft}s`;
+  if (timeLeft <= 5) el.classList.add('urgent');
+  else el.classList.remove('urgent');
+}
+
+function timerExpired() {
+  canSelect = false;
+  showFeedback('wrong', 'Time\'s up! Next question...');
+  setTimeout(() => {
+    currentQ++;
+    loadQuestion();
+  }, 1200);
+}
+
+// ===================== PAUSE / RESUME =====================
+function pauseGame() {
+  if (!gameActive) return;
+  isPaused = true;
+  document.getElementById('pauseOverlay').classList.add('active');
+}
+
+function resumeGame() {
+  isPaused = false;
+  document.getElementById('pauseOverlay').classList.remove('active');
+}
+
+function confirmExit() {
+  if (!gameActive) { goHome(); return; }
+  pauseGame();
+  document.getElementById('exitOverlay').classList.add('active');
+}
+
+function closeExitOverlay() {
+  document.getElementById('exitOverlay').classList.remove('active');
+  if (isPaused) {
+    document.getElementById('pauseOverlay').classList.remove('active');
+    isPaused = false;
+  }
+}
+
+function exitGame() {
+  closeAllOverlays();
+  goHome();
+}
+
+function closeAllOverlays() {
+  document.getElementById('pauseOverlay').classList.remove('active');
+  document.getElementById('exitOverlay').classList.remove('active');
+  isPaused = false;
+}
+
+// ===================== END GAME =====================
+function endGame() {
+  gameActive = false;
+  stopTimer();
+  if (floatRAF) { cancelAnimationFrame(floatRAF); floatRAF = null; }
+
+  // Stars based on score
+  const pct = score / (QUESTIONS.length * 20);
+  let stars = pct >= 0.8 ? '&#9733;&#9733;&#9733;' : pct >= 0.5 ? '&#9733;&#9733;&#9734;' : '&#9733;&#9734;&#9734;';
+  document.getElementById('resultStars').innerHTML = stars;
+  document.getElementById('resultScore').textContent = score;
+  document.getElementById('resultBreakdown').textContent =
+    `${Math.round(pct * 5)} / 5 sentences completed`;
+
+  showScreen('resultsScreen');
+}
+
+// ===================== FEEDBACK TOAST =====================
+let feedbackTimeout = null;
+function showFeedback(type, msg) {
+  const el = document.getElementById('feedback');
+  el.className = '';
+  el.textContent = msg;
+  void el.offsetWidth;
+  el.classList.add('show', type);
+  if (feedbackTimeout) clearTimeout(feedbackTimeout);
+  feedbackTimeout = setTimeout(() => { el.classList.remove('show'); }, 1400);
+}
+
+// ===================== RESIZE HANDLER =====================
+window.addEventListener('resize', () => {
+  if (document.getElementById('gameScreen').classList.contains('active') && gameActive) {
+    updateCanvas();
+    // Reposition nodes
+    const playArea = document.getElementById('playArea');
+    const areaW = playArea.offsetWidth;
+    const areaH = playArea.offsetHeight;
+    const q = QUESTIONS[currentQ];
+    if (!q) return;
+    const count = q.display ? q.display.length : nodeElements.length;
+    const placed = computeNodePositions(count, areaW, areaH);
+    nodeElements.forEach((node, i) => {
+      const pos = placed[i];
+      nodePositions[i] = {x: pos.x, y: pos.y, size: nodePositions[i].size};
+      node.style.left = (pos.x - nodePositions[i].size / 2) + 'px';
+      node.style.top = (pos.y - nodePositions[i].size / 2) + 'px';
+    });
+    drawConnections();
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,950 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LGG – Learn by Gaming & Grow</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06111f;
+  --bg2:#0a1a2e;
+  --bg3:#0d2040;
+  --card:#0f2544;
+  --card2:#132d52;
+  --border:rgba(100,200,255,0.12);
+  --accent:#1dd1a1;
+  --accent2:#00b4d8;
+  --accent3:#f9ca24;
+  --text:#e8f4ff;
+  --muted:#7bafc8;
+  --glow:rgba(29,209,161,0.25);
+  --glow2:rgba(0,180,216,0.2);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',sans-serif;background:black;color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none;}
+
+.particle{position:fixed;border-radius:50%;pointer-events:none;animation:floatUp linear infinite;}
+@keyframes floatUp{0%{transform:translateY(0) scale(1);opacity:0.6}100%{transform:translateY(-100vh) scale(0);opacity:0}}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:0 5%;height:64px;background:rgba(6,17,31,0.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);}
+.logo{font-family:'Orbitron',sans-serif;font-weight:900;font-size:1.5rem;letter-spacing:0.05em;background:linear-gradient(90deg,#fff,var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+.nav-stats{display:flex;align-items:center;gap:8px;margin-left:20px;flex-wrap:nowrap;}
+.nav-stat-pill{display:flex;align-items:center;gap:5px;padding:4px 12px;border-radius:100px;font-size:0.72rem;font-weight:800;letter-spacing:0.04em;border:1px solid;white-space:nowrap;transition:all 0.2s;cursor:default;}
+.nav-stat-pill:hover{transform:translateY(-1px);}
+.nsp-grade{background:rgba(249,202,36,0.1);border-color:rgba(249,202,36,0.3);color:#f9ca24;}
+.nsp-streak{background:rgba(255,107,79,0.1);border-color:rgba(255,107,79,0.3);color:#ff6b4f;}
+.nsp-xp{background:rgba(29,209,161,0.1);border-color:rgba(29,209,161,0.3);color:#1dd1a1;}
+.nsp-badge{background:rgba(167,139,250,0.1);border-color:rgba(167,139,250,0.3);color:#a78bfa;}
+.nav-left{display:flex;align-items:center;}
+.nav-right{display:flex;gap:10px;}
+.btn{padding:9px 22px;border-radius:10px;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.88rem;cursor:pointer;border:none;transition:all 0.25s;display:inline-flex;align-items:center;gap:6px;}
+.btn-outline{background:transparent;color:var(--text);border:1.5px solid rgba(100,200,255,0.3);}
+.btn-outline:hover{background:rgba(100,200,255,0.08);border-color:var(--accent2);}
+.btn-green{background:linear-gradient(135deg,var(--accent),#00b894);color:#fff;box-shadow:0 4px 20px rgba(29,209,161,0.4);}
+.btn-green:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(29,209,161,0.5);}
+
+.page{display:none;position:relative;z-index:1;}
+.page.active{display:block;}
+
+.home-hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:80px 6% 40px;gap:40px;position:relative;}
+.hero-right{display:flex;justify-content:flex-end;align-items:center;}
+.orbit-system{position:relative;width:420px;height:420px;flex-shrink:0;}
+.orbit-system::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:60%;height:60%;border-radius:50%;background:radial-gradient(ellipse,rgba(0,180,216,0.22),rgba(29,209,161,0.1),transparent 70%);box-shadow:0 0 90px rgba(0,180,216,0.2);animation:glowPulse 4s ease-in-out infinite;pointer-events:none;}
+@keyframes glowPulse{0%,100%{opacity:0.7;transform:translate(-50%,-50%) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}}
+.orbit-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:190px;height:190px;border-radius:50%;overflow:hidden;border:3px solid rgba(0,180,216,0.5);box-shadow:0 0 40px rgba(0,180,216,0.4),0 0 80px rgba(29,209,161,0.15);background:#060f1e;z-index:10;display:flex;align-items:center;justify-content:center;font-size:5rem;}
+.orbit-ring{position:absolute;top:50%;left:50%;border-radius:50%;border:1px dashed rgba(100,200,255,0.1);transform:translate(-50%,-50%);pointer-events:none;}
+.ring-sm{width:300px;height:300px;}
+.ring-lg{width:400px;height:400px;}
+.spin-track{position:absolute;top:50%;left:50%;border-radius:50%;transform:translate(-50%,-50%);transform-origin:center;}
+.spin-cw{animation:spinCW linear infinite;}
+.spin-ccw{animation:spinCCW linear infinite;}
+@keyframes spinCW{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes spinCCW{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(-360deg)}}
+.track-sm{width:300px;height:300px;animation-duration:13s;}
+.track-lg{width:400px;height:400px;animation-duration:20s;}
+.onode{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;}
+.onode:nth-child(2){top:100%;transform:translate(-50%,50%);}
+.onode:nth-child(3){top:50%;left:100%;transform:translate(50%,-50%);}
+.spin-cw .onode{animation:counterCW linear infinite;animation-duration:13s;}
+@keyframes counterCW{from{rotate:0deg}to{rotate:-360deg}}
+.spin-ccw .onode{animation:counterCCW linear infinite;animation-duration:20s;}
+@keyframes counterCCW{from{rotate:0deg}to{rotate:360deg}}
+.sbubble{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.7rem;background:rgba(6,17,40,0.92);border:2px solid var(--sc);box-shadow:0 0 18px var(--sg);backdrop-filter:blur(8px);transition:transform 0.25s,box-shadow 0.25s;animation:bubbleGlow 3s ease-in-out infinite;animation-delay:var(--sd,0s);}
+@keyframes bubbleGlow{0%,100%{box-shadow:0 0 14px var(--sg)}50%{box-shadow:0 0 32px var(--sg),0 0 60px var(--sg)}}
+.onode:hover .sbubble{transform:scale(1.22);box-shadow:0 0 36px var(--sg);}
+.slabel{font-size:0.62rem;font-weight:900;letter-spacing:0.07em;text-transform:uppercase;color:var(--sc);background:rgba(6,17,40,0.9);padding:3px 9px;border-radius:100px;border:1px solid var(--sc);white-space:nowrap;backdrop-filter:blur(4px);}
+.hero-left .tag{display:inline-flex;align-items:center;gap:8px;background:rgba(29,209,161,0.12);border:1px solid rgba(29,209,161,0.3);color:var(--accent);padding:6px 14px;border-radius:100px;font-size:0.75rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:22px;}
+.hero-left h1{font-family:'Orbitron',sans-serif;font-size:clamp(2rem,4vw,3rem);font-weight:900;line-height:1.15;letter-spacing:-0.01em;margin-bottom:18px;background:linear-gradient(135deg,#fff 0%,var(--accent2) 60%,var(--accent) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-left p{color:var(--muted);font-size:1.05rem;line-height:1.7;margin-bottom:32px;max-width:440px;font-weight:600;}
+.hero-acts{display:flex;gap:12px;flex-wrap:wrap;}
+.btn-lg{padding:14px 30px;font-size:1rem;border-radius:14px;}
+
+.subjects-strip{padding:20px 6% 80px;position:relative;z-index:1;}
+.strip-title{text-align:center;font-size:0.78rem;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:36px;}
+.subj-flow{display:flex;gap:24px;justify-content:center;flex-wrap:wrap;}
+.scard{background:rgba(15,37,68,0.8);border:1px solid var(--border);border-radius:20px;padding:36px 28px 0;width:300px;text-align:center;cursor:pointer;overflow:hidden;transition:transform 0.35s,box-shadow 0.35s,border-color 0.35s;animation:cardFloat 5s ease-in-out infinite;position:relative;backdrop-filter:blur(8px);}
+.scard:nth-child(2){animation-delay:0.8s;}
+.scard:nth-child(3){animation-delay:1.6s;}
+@keyframes cardFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.scard:hover{transform:translateY(-14px) scale(1.02)!important;box-shadow:0 20px 60px rgba(0,0,0,0.4);border-color:var(--cc);}
+.scard-glow{position:absolute;inset:0;border-radius:20px;opacity:0;background:radial-gradient(ellipse at 50% 0%,var(--cg),transparent 60%);transition:opacity 0.35s;pointer-events:none;}
+.scard:hover .scard-glow{opacity:1;}
+.scard-icon{font-size:4rem;margin-bottom:16px;display:block;filter:drop-shadow(0 0 20px var(--cg));animation:iconPulse 3s ease-in-out infinite;}
+@keyframes iconPulse{0%,100%{filter:drop-shadow(0 0 12px var(--cg))}50%{filter:drop-shadow(0 0 28px var(--cg))}}
+.scard h3{font-family:'Orbitron',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:10px;color:#fff;}
+.scard p{font-size:0.85rem;color:var(--muted);line-height:1.6;font-weight:600;padding:0 4px;}
+.scard-footer{margin-top:24px;padding:14px 0;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.scard-footer span{font-size:0.88rem;font-weight:800;color:var(--cc);}
+.scard-footer .arr{color:var(--cc);font-size:1rem;transition:transform 0.2s;}
+.scard:hover .arr{transform:translateX(6px);}
+.scard-subs{display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap;padding-bottom:4px;}
+.scard-sub{font-size:0.7rem;font-weight:700;padding:3px 9px;border-radius:100px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:var(--muted);}
+
+/* SIGNUP */
+.signup-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:80px 4% 40px;position:relative;z-index:1;}
+.signup-box{background:rgba(13,32,64,0.95);border:1px solid var(--border);border-radius:28px;padding:48px 40px;width:100%;max-width:720px;box-shadow:0 30px 80px rgba(0,0,0,0.5);backdrop-filter:blur(20px);}
+.signup-box h2{font-family:'Orbitron',sans-serif;font-size:1.6rem;font-weight:900;text-align:center;margin-bottom:6px;background:linear-gradient(90deg,#fff,var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.signup-box .sub{text-align:center;color:var(--muted);font-size:0.88rem;font-weight:600;margin-bottom:32px;}
+
+.avatar-section{text-align:center;margin-bottom:28px;}
+.avatar-section label{display:block;font-size:0.75rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:12px;}
+.avatar-preview{width:88px;height:88px;border-radius:50%;background:rgba(255,255,255,0.06);border:2px dashed rgba(100,200,255,0.3);display:flex;align-items:center;justify-content:center;font-size:3rem;margin:0 auto 14px;cursor:pointer;transition:all 0.2s;position:relative;}
+.avatar-preview:hover{border-color:var(--accent);background:rgba(29,209,161,0.08);}
+.avatar-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.av-opt{font-size:1.8rem;width:46px;height:46px;border-radius:50%;border:2px solid transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;background:rgba(255,255,255,0.05);}
+.av-opt:hover{border-color:var(--accent);background:rgba(29,209,161,0.1);transform:scale(1.15);}
+.av-opt.selected{border-color:var(--accent);background:rgba(29,209,161,0.18);box-shadow:0 0 12px var(--glow);}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.fg{display:flex;flex-direction:column;gap:7px;}
+.fg.full{grid-column:span 2;}
+.fg label{font-size:0.75rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.07em;}
+.fg input,.fg select{padding:12px 16px;background:rgba(255,255,255,0.05);border:1.5px solid var(--border);border-radius:12px;color:var(--text);font-family:'Nunito',sans-serif;font-size:0.9rem;font-weight:600;outline:none;transition:all 0.2s;-webkit-appearance:none;}
+.fg input:focus,.fg select:focus{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(0,180,216,0.15);background:rgba(0,180,216,0.05);}
+.fg select option{background:#0d2040;color:var(--text);}
+.fg input::placeholder{color:rgba(123,175,200,0.5);}
+
+/* Grade buttons - only 6th and 12th */
+.grade-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px;}
+.grade-btn{padding:12px 4px;border-radius:12px;border:1.5px solid var(--border);background:rgba(255,255,255,0.04);color:var(--muted);font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;cursor:pointer;transition:all 0.2s;text-align:center;}
+.grade-btn:hover{border-color:var(--accent2);color:var(--text);}
+.grade-btn.sel{border-color:var(--accent);background:rgba(29,209,161,0.15);color:var(--accent);box-shadow:0 0 10px var(--glow);}
+
+.btn-signup{width:100%;padding:14px;font-size:1rem;border-radius:14px;margin-top:20px;justify-content:center;background:linear-gradient(135deg,var(--accent),#00b894);color:#fff;font-family:'Nunito',sans-serif;font-weight:900;cursor:pointer;border:none;transition:all 0.25s;letter-spacing:0.02em;}
+.btn-signup:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(29,209,161,0.4);}
+.back-link{text-align:center;margin-top:16px;font-size:0.85rem;color:var(--muted);font-weight:600;}
+.back-link a{color:var(--accent2);text-decoration:none;font-weight:800;}
+.back-link a:hover{text-decoration:underline;}
+
+/* LOGIN */
+.login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:80px 4% 40px;position:relative;z-index:1;}
+.login-box{background:rgba(13,32,64,0.95);border:1px solid var(--border);border-radius:28px;padding:48px 44px;width:100%;max-width:420px;box-shadow:0 30px 80px rgba(0,0,0,0.5);backdrop-filter:blur(20px);}
+.login-box h2{font-family:'Orbitron',sans-serif;font-size:1.5rem;font-weight:900;text-align:center;margin-bottom:6px;background:linear-gradient(90deg,#fff,var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.login-box .sub{text-align:center;color:var(--muted);font-size:0.88rem;font-weight:600;margin-bottom:28px;}
+.btn-login{width:100%;padding:14px;font-size:1rem;border-radius:14px;margin-top:8px;justify-content:center;background:linear-gradient(135deg,var(--accent2),#0077b6);color:#fff;font-family:'Nunito',sans-serif;font-weight:900;cursor:pointer;border:none;transition:all 0.25s;}
+.btn-login:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,180,216,0.4);}
+
+/* DASHBOARD */
+.dashboard{min-height:100vh;padding:80px 5% 60px;position:relative;z-index:1;}
+.dash-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:40px;flex-wrap:wrap;gap:16px;}
+.dash-profile{display:flex;align-items:center;gap:16px;}
+.dash-av{width:64px;height:64px;border-radius:50%;background:rgba(29,209,161,0.15);border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:2.2rem;box-shadow:0 0 20px var(--glow);}
+.dash-info h3{font-family:'Orbitron',sans-serif;font-size:1.1rem;font-weight:700;color:#fff;}
+.dash-info p{font-size:0.82rem;color:var(--muted);font-weight:600;margin-top:2px;}
+.grade-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(249,202,36,0.15);border:1px solid rgba(249,202,36,0.4);color:var(--accent3);padding:5px 14px;border-radius:100px;font-size:0.78rem;font-weight:800;margin-top:6px;letter-spacing:0.04em;}
+.btn-logout{background:rgba(255,255,255,0.06);border:1.5px solid var(--border);color:var(--muted);padding:9px 18px;border-radius:10px;font-family:'Nunito',sans-serif;font-weight:800;cursor:pointer;transition:all 0.2s;font-size:0.85rem;}
+.btn-logout:hover{background:rgba(255,80,80,0.1);border-color:rgba(255,80,80,0.4);color:#ff6b6b;}
+
+.dash-welcome{background:linear-gradient(135deg,rgba(0,180,216,0.15),rgba(29,209,161,0.1));border:1px solid rgba(0,180,216,0.2);border-radius:20px;padding:28px 32px;margin-bottom:36px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;}
+.dash-welcome h2{font-family:'Orbitron',sans-serif;font-size:1.4rem;font-weight:900;color:#fff;margin-bottom:6px;}
+.dash-welcome p{color:var(--muted);font-size:0.9rem;font-weight:600;max-width:480px;line-height:1.6;}
+.welcome-em{font-size:3.5rem;animation:heroFloat 3s ease-in-out infinite;}
+
+.dash-section-title{font-size:0.75rem;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:20px;}
+
+.dash-subjects{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:48px;}
+.dcard{background:rgba(15,37,68,0.85);border:1px solid var(--border);border-radius:20px;padding:28px;flex:1;min-width:240px;cursor:pointer;transition:all 0.35s;position:relative;overflow:hidden;animation:cardFloat 5s ease-in-out infinite;text-decoration:none;display:block;}
+.dcard:nth-child(2){animation-delay:0.8s;}
+.dcard:nth-child(3){animation-delay:1.6s;}
+.dcard:hover{transform:translateY(-8px) scale(1.02)!important;box-shadow:0 16px 50px rgba(0,0,0,0.4);border-color:var(--dc);}
+.dcard-shine{position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(ellipse at 50% 50%,var(--dg),transparent 55%);opacity:0;transition:opacity 0.35s;pointer-events:none;}
+.dcard:hover .dcard-shine{opacity:0.6;}
+.dcard-icon{font-size:3rem;margin-bottom:14px;display:block;filter:drop-shadow(0 0 12px var(--dg));}
+.dcard h3{font-family:'Orbitron',sans-serif;font-size:1rem;font-weight:700;color:#fff;margin-bottom:6px;}
+.dcard p{font-size:0.82rem;color:var(--muted);font-weight:600;line-height:1.5;margin-bottom:16px;}
+.dcard-progress{background:rgba(255,255,255,0.08);border-radius:100px;height:5px;overflow:hidden;}
+.dcard-bar{height:100%;border-radius:100px;background:var(--dc);transition:width 1s ease;}
+.dcard-meta{display:flex;align-items:center;justify-content:space-between;margin-top:10px;}
+.dcard-meta span{font-size:0.75rem;color:var(--muted);font-weight:700;}
+.dcard-meta .go{font-size:0.78rem;color:var(--dc);font-weight:800;}
+
+.sci-sub-row{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.sci-sub-chip{font-size:0.7rem;font-weight:800;padding:4px 10px;border-radius:100px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:var(--muted);}
+
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:40px;}
+.sstat{background:rgba(15,37,68,0.8);border:1px solid var(--border);border-radius:16px;padding:20px;text-align:center;}
+.sstat-n{font-family:'Orbitron',sans-serif;font-size:1.6rem;font-weight:700;background:linear-gradient(135deg,var(--accent2),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.sstat-l{font-size:0.76rem;color:var(--muted);font-weight:700;margin-top:4px;}
+
+.err{background:rgba(255,80,80,0.1);border:1px solid rgba(255,80,80,0.3);color:#ff6b6b;padding:10px 14px;border-radius:10px;font-size:0.84rem;font-weight:700;margin-bottom:12px;display:none;}
+.err.show{display:block;}
+.success-msg{background:rgba(29,209,161,0.1);border:1px solid rgba(29,209,161,0.3);color:#1dd1a1;padding:10px 14px;border-radius:10px;font-size:0.84rem;font-weight:700;margin-bottom:12px;display:none;}
+.success-msg.show{display:block;}
+
+/* HOME SECTIONS */
+.home-section{padding:80px 6%;max-width:1300px;margin:0 auto;}
+.section-header-center{text-align:center;margin-bottom:48px;}
+.home-stag{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:0.72rem;font-weight:900;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin-bottom:12px;}
+.home-h2{font-family:"Orbitron",sans-serif;font-size:clamp(1.6rem,3vw,2.3rem);font-weight:900;color:#fff;margin-bottom:10px;letter-spacing:-0.02em;}
+.home-subp{color:var(--muted);font-size:0.95rem;line-height:1.7;font-weight:600;max-width:500px;margin:0 auto;}
+
+.stats-section{background:rgba(15,37,68,0.5);border-top:1px solid var(--border);border-bottom:1px solid var(--border);max-width:100%;padding:60px 6%;}
+.stats-counter-grid{display:flex;justify-content:center;gap:0;flex-wrap:wrap;max-width:1100px;margin:0 auto;}
+.sc-card{flex:1;min-width:160px;text-align:center;padding:32px 24px;border-right:1px solid var(--border);transition:background 0.3s;}
+.sc-card:last-child{border-right:none;}
+.sc-card:hover{background:rgba(29,209,161,0.04);}
+.sc-icon{font-size:2rem;margin-bottom:10px;}
+.sc-num{font-family:"Orbitron",sans-serif;font-size:2.2rem;font-weight:900;background:linear-gradient(135deg,var(--accent2),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px;}
+.sc-label{font-size:0.8rem;color:var(--muted);font-weight:700;letter-spacing:0.04em;}
+
+.steps-row{display:flex;align-items:flex-start;justify-content:center;gap:0;flex-wrap:wrap;}
+.step-card{background:rgba(15,37,68,0.8);border:1px solid var(--border);border-radius:20px;padding:28px 24px;flex:1;min-width:180px;max-width:240px;text-align:center;transition:transform 0.3s,box-shadow 0.3s;cursor:default;}
+.step-card:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(0,0,0,0.3);}
+.step-num{font-family:"Orbitron",sans-serif;font-size:0.65rem;font-weight:700;color:var(--accent);letter-spacing:0.12em;margin-bottom:10px;opacity:0.8;}
+.step-icon{font-size:2.4rem;margin-bottom:12px;}
+.step-card h4{font-size:0.95rem;font-weight:800;color:#fff;margin-bottom:8px;}
+.step-card p{font-size:0.8rem;color:var(--muted);line-height:1.6;font-weight:600;}
+.step-arrow{font-size:1.5rem;color:rgba(100,200,255,0.2);display:flex;align-items:center;padding:0 8px;margin-top:60px;}
+
+.bento-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.bento-card{background:var(--bc);border:1px solid var(--bb);border-radius:18px;padding:26px;transition:transform 0.3s,box-shadow 0.3s;cursor:default;position:relative;overflow:hidden;}
+.bento-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,0.3);}
+.bento-wide{grid-column:span 2;}
+.bento-icon{font-size:2.2rem;margin-bottom:12px;}
+.bento-card h3{font-size:1rem;font-weight:800;color:#fff;margin-bottom:8px;}
+.bento-card p{font-size:0.82rem;color:var(--muted);line-height:1.6;font-weight:600;margin-bottom:14px;}
+.bento-tag{display:inline-flex;padding:4px 12px;border-radius:100px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);font-size:0.7rem;font-weight:800;color:var(--muted);letter-spacing:0.06em;text-transform:uppercase;}
+
+.curriculum-tabs{display:flex;gap:8px;justify-content:center;margin-bottom:28px;flex-wrap:wrap;}
+.ctab{padding:9px 24px;border-radius:100px;border:1.5px solid var(--border);background:rgba(255,255,255,0.04);color:var(--muted);font-family:"Nunito",sans-serif;font-weight:800;font-size:0.88rem;cursor:pointer;transition:all 0.2s;}
+.ctab.active{border-color:var(--accent);background:rgba(29,209,161,0.12);color:var(--accent);}
+.ctab:hover:not(.active){border-color:var(--muted);color:var(--text);}
+.cur-panel{background:rgba(15,37,68,0.7);border:1px solid var(--border);border-radius:20px;padding:32px;}
+.cur-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;}
+.cur-item{display:flex;align-items:center;gap:10px;font-size:0.85rem;color:var(--muted);font-weight:600;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);transition:background 0.2s;}
+.cur-item:hover{background:rgba(255,255,255,0.06);color:var(--text);}
+.cur-dot-green{width:10px;height:10px;border-radius:50%;flex-shrink:0;background:#00ff9d;box-shadow:0 0 6px #00ff9d;}
+.cur-dot-yellow{width:10px;height:10px;border-radius:50%;flex-shrink:0;background:#ffd60a;box-shadow:0 0 6px #ffd60a;}
+.cur-dot-blue{width:10px;height:10px;border-radius:50%;flex-shrink:0;background:#4cc9f0;box-shadow:0 0 6px #4cc9f0;}
+.cur-tier-label{font-size:0.65rem;font-weight:900;padding:2px 7px;border-radius:100px;letter-spacing:0.06em;text-transform:uppercase;margin-left:auto;}
+.tier-g{background:rgba(0,255,157,0.1);color:#00ff9d;border:1px solid rgba(0,255,157,0.25);}
+.tier-y{background:rgba(255,214,10,0.1);color:#ffd60a;border:1px solid rgba(255,214,10,0.25);}
+.tier-b{background:rgba(76,201,240,0.1);color:#4cc9f0;border:1px solid rgba(76,201,240,0.25);}
+
+.grades-band{padding:80px 6%;background:linear-gradient(180deg,rgba(15,37,68,0.3),rgba(6,17,31,0.6));border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.grade-cards-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:8px;}
+.grade-card{width:120px;text-align:center;background:rgba(15,37,68,0.9);border:1.5px solid var(--border);border-radius:18px;padding:22px 12px;cursor:pointer;transition:all 0.3s;position:relative;overflow:hidden;}
+.grade-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,var(--gc),transparent 70%);opacity:0;transition:opacity 0.3s;}
+.grade-card:hover{transform:translateY(-6px);box-shadow:0 12px 30px rgba(0,0,0,0.3);border-color:var(--gc);}
+.grade-card:hover::before{opacity:0.15;}
+.grade-num{font-family:"Orbitron",sans-serif;font-size:2rem;font-weight:900;color:var(--gc);margin-bottom:6px;}
+.grade-lbl{font-size:0.78rem;font-weight:800;color:#fff;margin-bottom:2px;}
+.grade-sub{font-size:0.65rem;color:var(--muted);font-weight:700;letter-spacing:0.04em;}
+
+.testimonials-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+.tcard{background:rgba(15,37,68,0.85);border:1px solid var(--border);border-radius:18px;padding:24px;transition:transform 0.3s,box-shadow 0.3s;}
+.tcard:hover{transform:translateY(-4px);box-shadow:0 12px 36px rgba(0,0,0,0.3);}
+.tcard-top{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.tav{font-size:2rem;width:46px;height:46px;background:rgba(0,180,216,0.1);border:1px solid rgba(0,180,216,0.25);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.tname{font-size:0.9rem;font-weight:800;color:#fff;}
+.tgrade{font-size:0.72rem;color:var(--muted);font-weight:600;margin-top:2px;}
+.tstars{margin-left:auto;font-size:0.7rem;}
+.tcard p{font-size:0.83rem;color:var(--muted);line-height:1.7;font-weight:600;font-style:italic;}
+
+.cta-banner{padding:80px 6%;text-align:center;position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(0,180,216,0.08),rgba(29,209,161,0.06));}
+.cta-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:300px;background:radial-gradient(ellipse,rgba(29,209,161,0.1),transparent 70%);pointer-events:none;}
+.cta-content{position:relative;z-index:1;}
+.cta-em{font-size:3rem;margin-bottom:16px;animation:heroFloat 3s ease-in-out infinite;}
+.cta-banner h2{font-family:"Orbitron",sans-serif;font-size:clamp(1.6rem,3vw,2.4rem);font-weight:900;color:#fff;margin-bottom:12px;letter-spacing:-0.02em;}
+.cta-banner p{color:var(--muted);font-size:0.97rem;line-height:1.7;font-weight:600;max-width:500px;margin:0 auto 32px;}
+.cta-acts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+
+.site-footer{background:rgba(6,14,26,0.97);border-top:1px solid var(--border);padding:60px 6% 0;}
+.footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;padding-bottom:48px;}
+.footer-logo{font-family:"Orbitron",sans-serif;font-size:1.8rem;font-weight:900;background:linear-gradient(90deg,#fff,var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:12px;}
+.footer-brand p{font-size:0.82rem;color:var(--muted);line-height:1.7;font-weight:600;max-width:280px;margin-bottom:16px;}
+.footer-langs{display:flex;gap:8px;flex-wrap:wrap;}
+.footer-langs span{font-size:0.72rem;font-weight:700;padding:3px 10px;border-radius:100px;background:rgba(255,255,255,0.05);border:1px solid var(--border);color:var(--muted);}
+.footer-links-col{display:flex;flex-direction:column;gap:10px;}
+.flc-title{font-size:0.72rem;font-weight:900;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+.footer-links-col a{font-size:0.84rem;color:var(--muted);text-decoration:none;font-weight:600;transition:color 0.2s;}
+.footer-links-col a:hover{color:var(--text);}
+.footer-bottom{border-top:1px solid var(--border);padding:20px 0;display:flex;align-items:center;justify-content:space-between;font-size:0.78rem;color:var(--muted);font-weight:600;flex-wrap:wrap;gap:8px;}
+
+@keyframes heroFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+
+@media(max-width:768px){
+  .nav-stats{display:none;}
+  .home-hero{grid-template-columns:1fr;min-height:auto;padding:80px 5% 30px;gap:0;text-align:center;}
+  .hero-acts{justify-content:center;}
+  .orbit-system{width:280px;height:280px;margin:0 auto;}
+  .orbit-center{width:130px;height:130px;}
+  .ring-sm{width:200px;height:200px;}
+  .ring-lg{width:270px;height:270px;}
+  .track-sm{width:200px;height:200px;}
+  .track-lg{width:270px;height:270px;}
+  .sbubble{width:42px;height:42px;font-size:1.2rem;}
+  .subj-flow{flex-direction:column;align-items:center;}
+  .scard{width:100%;max-width:420px;animation:none;}
+  .form-grid{grid-template-columns:1fr;}
+  .fg.full{grid-column:span 1;}
+  .grade-grid{grid-template-columns:1fr 1fr;}
+  .stats-row{grid-template-columns:1fr 1fr;}
+  .dash-subjects{flex-direction:column;}
+  .bento-grid{grid-template-columns:1fr;}
+  .bento-wide{grid-column:span 1;}
+  .testimonials-grid{grid-template-columns:1fr;}
+  .footer-top{grid-template-columns:1fr 1fr;}
+  .footer-brand{grid-column:span 2;}
+  .steps-row{flex-direction:column;align-items:center;}
+  .step-arrow{transform:rotate(90deg);}
+  .step-card{max-width:100%;width:100%;}
+}
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+
+<nav>
+  <div class="nav-left">
+    <div class="logo">LGG</div>
+    <div class="nav-stats" id="nav-stats" style="display:none;">
+      <div class="nav-stat-pill nsp-grade" id="nsp-grade">⭐ Grade 6</div>
+      <div class="nav-stat-pill nsp-streak" id="nsp-streak">🔥 1 Day Streak</div>
+      <div class="nav-stat-pill nsp-xp" id="nsp-xp">✨ 0 XP</div>
+      <div class="nav-stat-pill nsp-badge" id="nsp-badge">🏅 0 Badges</div>
+    </div>
+  </div>
+  <div class="nav-right" id="nav-right">
+    <button class="btn btn-outline" onclick="showPage('login')">Login</button>
+    <button class="btn btn-green" onclick="showPage('signup')">Sign Up</button>
+  </div>
+</nav>
+
+<!-- HOME PAGE -->
+<div id="page-home" class="page active">
+  <section class="home-hero">
+    <div class="hero-left">
+      <div class="tag">🌾 For Rural Students · Grades 6–12</div>
+      <h1>Learn by Gaming<br>&amp; Grow</h1>
+      <p>Interactive learning for rural students with offline support. STEM subjects made fun, multilingual, and accessible.</p>
+      <div class="hero-acts">
+        <button class="btn btn-green btn-lg" onclick="showPage('signup')">Get Started →</button>
+        <button class="btn btn-outline btn-lg" onclick="showPage('login')">Login</button>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="orbit-system">
+        <div class="orbit-ring ring-sm"></div>
+        <div class="orbit-ring ring-lg"></div>
+        <div class="orbit-center">🧑‍🎓</div>
+        <div class="spin-track track-sm spin-cw">
+          <div class="onode" style="top:0;left:50%;transform:translate(-50%,-50%);">
+            <div class="sbubble" style="--sc:#f9ca24;--sg:rgba(249,202,36,0.4);--sd:0s;">🧮</div>
+            <span class="slabel" style="--sc:#f9ca24;">Maths</span>
+          </div>
+          <div class="onode" style="top:82%;left:14%;transform:translate(-50%,-50%);">
+            <div class="sbubble" style="--sc:#00b4d8;--sg:rgba(0,180,216,0.4);--sd:0.6s;">📖</div>
+            <span class="slabel" style="--sc:#00b4d8;">English</span>
+          </div>
+          <div class="onode" style="top:82%;left:86%;transform:translate(-50%,-50%);">
+            <div class="sbubble" style="--sc:#a78bfa;--sg:rgba(167,139,250,0.4);--sd:1.2s;">💻</div>
+            <span class="slabel" style="--sc:#a78bfa;">CS</span>
+          </div>
+        </div>
+        <div class="spin-track track-lg spin-ccw">
+          <div class="onode" style="top:15%;left:85%;transform:translate(-50%,-50%);">
+            <div class="sbubble" style="--sc:#1dd1a1;--sg:rgba(29,209,161,0.4);--sd:0.3s;">🐍</div>
+            <span class="slabel" style="--sc:#1dd1a1;">Python</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="subjects-strip">
+    <div class="strip-title">✦ Explore Subjects ✦</div>
+    <div class="subj-flow">
+      <div class="scard" style="--cc:#f9ca24;--cg:rgba(249,202,36,0.2);" onclick="showPage('login')">
+        <div class="scard-glow"></div>
+        <span class="scard-icon">🧮</span>
+        <h3>Maths</h3>
+        <p>Explore numbers, formulas, and equations</p>
+        <div class="scard-footer"><span>Maths</span><span class="arr">›</span></div>
+      </div>
+      <div class="scard" style="--cc:#00b4d8;--cg:rgba(0,180,216,0.2);" onclick="showPage('login')">
+        <div class="scard-glow"></div>
+        <span class="scard-icon">📖</span>
+        <h3>English</h3>
+        <p>Improve your grammar, vocabulary, and reading</p>
+        <div class="scard-footer"><span>English</span><span class="arr">›</span></div>
+      </div>
+      <div class="scard" style="--cc:#a78bfa;--cg:rgba(167,139,250,0.2);" onclick="showPage('login')">
+        <div class="scard-glow"></div>
+        <span class="scard-icon">💻</span>
+        <h3>Computer Science</h3>
+        <p>Excel, Python, Java &amp; Web Development</p>
+        <div class="scard-subs">
+          <span class="scard-sub">Excel</span>
+          <span class="scard-sub">Python</span>
+          <span class="scard-sub">Java</span>
+          <span class="scard-sub">HTML/CSS</span>
+        </div>
+        <div class="scard-footer"><span>CS Grades 6–12</span><span class="arr">›</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section">
+    <div class="section-header-center">
+      <div class="home-stag">⚙️ How It Works</div>
+      <h2 class="home-h2">Simple Steps to Start Learning</h2>
+      <p class="home-subp">From sign-up to your first lesson in under 2 minutes</p>
+    </div>
+    <div class="steps-row">
+      <div class="step-card"><div class="step-num">01</div><div class="step-icon">📝</div><h4>Create Account</h4><p>Sign up with your name, school, grade and choose a fun avatar — totally free!</p></div>
+      <div class="step-arrow">→</div>
+      <div class="step-card"><div class="step-num">02</div><div class="step-icon">🎯</div><h4>Pick Your Subject</h4><p>Choose Maths, English or Computer Science. Content is auto-matched to your grade level.</p></div>
+      <div class="step-arrow">→</div>
+      <div class="step-card"><div class="step-num">03</div><div class="step-icon">🚀</div><h4>Start Learning</h4><p>Study lessons, earn badges, track your progress and level up every day!</p></div>
+      <div class="step-arrow">→</div>
+      <div class="step-card"><div class="step-num">04</div><div class="step-icon">🏆</div><h4>Grow &amp; Excel</h4><p>Beat your own scores, climb the leaderboard and achieve academic excellence.</p></div>
+    </div>
+  </section>
+
+  <section class="home-section">
+    <div class="section-header-center">
+      <div class="home-stag">✨ Platform Features</div>
+      <h2 class="home-h2">Everything You Need to Succeed</h2>
+      <p class="home-subp">Built specifically for rural students across Odisha</p>
+    </div>
+    <div class="bento-grid">
+      <div class="bento-card bento-wide" style="--bc:rgba(0,180,216,0.12);--bb:rgba(0,180,216,0.25);"><div class="bento-icon">📶</div><h3>Works Offline</h3><p>Download full lessons and study without internet. Perfect for villages with limited connectivity.</p><div class="bento-tag">No WiFi Needed</div></div>
+      <div class="bento-card" style="--bc:rgba(29,209,161,0.1);--bb:rgba(29,209,161,0.25);"><div class="bento-icon">📱</div><h3>Low-Cost Devices</h3><p>Runs on budget Android phones &amp; low-spec tablets.</p><div class="bento-tag">Any Device</div></div>
+      <div class="bento-card bento-wide" style="--bc:rgba(255,107,157,0.1);--bb:rgba(255,107,157,0.25);"><div class="bento-icon">🏆</div><h3>Gamified Rewards System</h3><p>Earn XP points, collect badges and unlock levels as you complete chapters and quizzes.</p><div class="bento-tag">Stay Motivated</div></div>
+      <div class="bento-card" style="--bc:rgba(29,209,161,0.1);--bb:rgba(29,209,161,0.25);"><div class="bento-icon">🔒</div><h3>100% Safe</h3><p>Ad-free, child-safe environment.</p><div class="bento-tag">Student First</div></div>
+      <div class="bento-card" style="--bc:rgba(0,180,216,0.1);--bb:rgba(0,180,216,0.25);"><div class="bento-icon">📅</div><h3>Daily Streaks</h3><p>Build learning habits with daily goals.</p><div class="bento-tag">Stay Consistent</div></div>
+    </div>
+  </section>
+
+  <section class="home-section">
+    <div class="section-header-center">
+      <div class="home-stag">📚 What You'll Learn</div>
+      <h2 class="home-h2">Deep Curriculum Coverage</h2>
+      <p class="home-subp">NCERT-aligned content for every grade from 6 to 12</p>
+    </div>
+    <div class="curriculum-tabs">
+      <button class="ctab active" onclick="switchCurTab(this,'maths-cur')">🧮 Maths</button>
+      <button class="ctab" onclick="switchCurTab(this,'eng-cur')">📖 English</button>
+      <button class="ctab" onclick="switchCurTab(this,'cs-cur')">💻 Computer Science</button>
+    </div>
+    <div id="maths-cur" class="cur-panel">
+      <div class="cur-grid">
+        <div class="cur-item"><span class="cur-dot-green"></span>Grade 6 — Basic Geometry<span class="cur-tier-label tier-g">Foundation</span></div>
+        <div class="cur-item"><span class="cur-dot-green"></span>Grade 7 — Integers<span class="cur-tier-label tier-g">Foundation</span></div>
+        <div class="cur-item"><span class="cur-dot-green"></span>Grade 8 — Exponents &amp; Powers<span class="cur-tier-label tier-g">Foundation</span></div>
+        <div class="cur-item"><span class="cur-dot-yellow"></span>Grade 9 — Polynomials<span class="cur-tier-label tier-y">Intermediate</span></div>
+        <div class="cur-item"><span class="cur-dot-yellow"></span>Grade 10 — Trigonometry 🔥<span class="cur-tier-label tier-y">Intermediate</span></div>
+        <div class="cur-item"><span class="cur-dot-blue"></span>Grade 11 — Coordinate Geometry<span class="cur-tier-label tier-b">Advanced</span></div>
+        <div class="cur-item"><span class="cur-dot-blue"></span>Grade 12 — Probability 🔥<span class="cur-tier-label tier-b">Advanced</span></div>
+      </div>
+    </div>
+    <div id="eng-cur" class="cur-panel" style="display:none;">
+      <div class="cur-grid">
+        <div class="cur-item"><span class="cur-dot-green"></span>Grade 6 — New Word Learning<span class="cur-tier-label tier-g">Foundation</span></div>
+        <div class="cur-item"><span class="cur-dot-green"></span>Grade 7 — Basic Grammar<span class="cur-tier-label tier-g">Foundation</span></div>
+        <div class="cur-item"><span class="cur-dot-green"></span>Grade 8 — Active &amp; Passive Voice<span class="cur-tier-label tier-g">Foundation</span></div>
+        <div class="cur-item"><span class="cur-dot-yellow"></span>Grade 9 — Direct &amp; Indirect Speech<span class="cur-tier-label tier-y">Intermediate</span></div>
+        <div class="cur-item"><span class="cur-dot-yellow"></span>Grade 10 — Advertisement Builder<span class="cur-tier-label tier-y">Intermediate</span></div>
+        <div class="cur-item"><span class="cur-dot-blue"></span>Grade 11 — Letter Writing ✉️<span class="cur-tier-label tier-b">Advanced</span></div>
+        <div class="cur-item"><span class="cur-dot-blue"></span>Grade 12 — Email Writing 📧<span class="cur-tier-label tier-b">Advanced</span></div>
+      </div>
+    </div>
+    <div id="cs-cur" class="cur-panel" style="display:none;">
+      <div class="cur-grid">
+        <div class="cur-item"><span class="cur-dot-green"></span>Grade 6 — Excel Basics 📊<span class="cur-tier-label tier-g">Foundation</span></div>
+        <div class="cur-item"><span class="cur-dot-green"></span>Grade 7 — Word Processing 📄<span class="cur-tier-label tier-g">Foundation</span></div>
+        <div class="cur-item"><span class="cur-dot-green"></span>Grade 8 — PowerPoint Presentations 🖼️<span class="cur-tier-label tier-g">Foundation</span></div>
+        <div class="cur-item"><span class="cur-dot-yellow"></span>Grade 9 — C Basics 🔥<span class="cur-tier-label tier-y">Intermediate</span></div>
+        <div class="cur-item"><span class="cur-dot-yellow"></span>Grade 10 — Python Basics 🐍 🔥<span class="cur-tier-label tier-y">Intermediate</span></div>
+        <div class="cur-item"><span class="cur-dot-blue"></span>Grade 11 — HTML &amp; CSS Basics 🌐 🔥<span class="cur-tier-label tier-b">Advanced</span></div>
+        <div class="cur-item"><span class="cur-dot-blue"></span>Grade 12 — Java Programming ☕ 🔥<span class="cur-tier-label tier-b">Advanced</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="grades-band">
+    <div class="section-header-center" style="margin-bottom:32px;">
+      <div class="home-stag" style="justify-content:center;">🎓 Grades Covered</div>
+      <h2 class="home-h2">From Grade 6 to Grade 12</h2>
+      <p class="home-subp">Every lesson is mapped to the curriculum for your specific grade</p>
+    </div>
+    <div class="grade-cards-row">
+      <div class="grade-card" style="--gc:#f9ca24;"><div class="grade-num">6</div><div class="grade-lbl">Grade 6</div><div class="grade-sub">Foundation</div></div>
+      <div class="grade-card" style="--gc:#f97316;"><div class="grade-num">7</div><div class="grade-lbl">Grade 7</div><div class="grade-sub">Elementary</div></div>
+      <div class="grade-card" style="--gc:#a78bfa;"><div class="grade-num">8</div><div class="grade-lbl">Grade 8</div><div class="grade-sub">Middle</div></div>
+      <div class="grade-card" style="--gc:#00b4d8;"><div class="grade-num">9</div><div class="grade-lbl">Grade 9</div><div class="grade-sub">Secondary</div></div>
+      <div class="grade-card" style="--gc:#1dd1a1;"><div class="grade-num">10</div><div class="grade-lbl">Grade 10</div><div class="grade-sub">Board Prep</div></div>
+      <div class="grade-card" style="--gc:#ff6b9d;"><div class="grade-num">11</div><div class="grade-lbl">Grade 11</div><div class="grade-sub">Senior</div></div>
+      <div class="grade-card" style="--gc:#06d6a0;"><div class="grade-num">12</div><div class="grade-lbl">Grade 12</div><div class="grade-sub">Advanced</div></div>
+    </div>
+  </section>
+
+  <section class="cta-banner">
+    <div class="cta-glow"></div>
+    <div class="cta-content">
+      <div class="cta-em">🚀</div>
+      <h2>Ready to Start Your Journey?</h2>
+      <p>Join thousands of students learning smarter across Odisha. It's free, fun and built just for you.</p>
+      <div class="cta-acts">
+        <button class="btn btn-green btn-lg" onclick="showPage('signup')">Create Free Account →</button>
+        <button class="btn btn-outline btn-lg" onclick="showPage('login')">Already have an account</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-logo">LGG</div>
+        <p>Learn by Gaming &amp; Grow — A Smart Education Initiative by the Government of Odisha, Electronics &amp; IT Department.</p>
+        <div class="footer-langs"><span>🇮🇳 Odia</span><span>Hindi</span><span>Telugu</span><span>English</span></div>
+      </div>
+      <div class="footer-links-col">
+        <div class="flc-title">Platform</div>
+        <a href="#">Home</a><a href="#">Subjects</a><a href="#">Grades</a><a href="#">Features</a>
+      </div>
+      <div class="footer-links-col">
+        <div class="flc-title">Subjects</div>
+        <a href="#">Mathematics</a><a href="#">English</a><a href="#">Computer Science</a><a href="#">Python</a><a href="#">Java</a>
+      </div>
+      <div class="footer-links-col">
+        <div class="flc-title">Support</div>
+        <a href="#">Help Center</a><a href="#">Privacy Policy</a><a href="#">Terms of Use</a><a href="#">Contact Us</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 LGG — Gamified Learning Platform · Problem Statement #25048</span>
+      <span>Made with ❤️ for Rural India</span>
+    </div>
+  </footer>
+</div>
+
+<!-- SIGN UP PAGE -->
+<div id="page-signup" class="page">
+  <div class="signup-page">
+    <div class="signup-box">
+      <h2>Create Your Account</h2>
+      <p class="sub">Fill in all details to start your learning journey 🚀</p>
+      <div class="avatar-section">
+        <label>Choose Your Avatar</label>
+        <div class="avatar-preview" id="avatarPreview">🧑‍🎓</div>
+        <div class="avatar-row">
+          <div class="av-opt selected" data-av="🧑‍🎓" onclick="selectAvatar(this)">🧑‍🎓</div>
+          <div class="av-opt" data-av="👧" onclick="selectAvatar(this)">👧</div>
+          <div class="av-opt" data-av="👦" onclick="selectAvatar(this)">👦</div>
+          <div class="av-opt" data-av="🧒" onclick="selectAvatar(this)">🧒</div>
+          <div class="av-opt" data-av="👩‍💻" onclick="selectAvatar(this)">👩‍💻</div>
+          <div class="av-opt" data-av="👨‍🔬" onclick="selectAvatar(this)">👨‍🔬</div>
+          <div class="av-opt" data-av="🦸" onclick="selectAvatar(this)">🦸</div>
+          <div class="av-opt" data-av="🧙" onclick="selectAvatar(this)">🧙</div>
+          <div class="av-opt" data-av="🐯" onclick="selectAvatar(this)">🐯</div>
+          <div class="av-opt" data-av="🦊" onclick="selectAvatar(this)">🦊</div>
+        </div>
+      </div>
+      <div id="su-err" class="err"></div>
+      <div id="su-success" class="success-msg">✅ Account created! You can now login.</div>
+      <div class="form-grid">
+        <div class="fg"><label>Full Name *</label><input type="text" id="su-name" placeholder="e.g. Rohan Kumar"></div>
+        <div class="fg"><label>Age *</label><input type="number" id="su-age" placeholder="e.g. 14" min="10" max="20"></div>
+        <div class="fg"><label>School Name *</label><input type="text" id="su-school" placeholder="e.g. Govt. High School Bhubaneswar"></div>
+        <div class="fg"><label>Email ID *</label><input type="email" id="su-email" placeholder="you@example.com"></div>
+        <div class="fg"><label>Password *</label><input type="password" id="su-pass" placeholder="Create strong password"></div>
+        <div class="fg"><label>Language</label>
+          <select id="su-lang">
+            <option value="English">English</option>
+            <option value="Odia">Odia</option>
+            <option value="Hindi">Hindi</option>
+            <option value="Telugu">Telugu</option>
+          </select>
+        </div>
+        <!-- ONLY 6th and 12th grade options -->
+        <div class="fg full">
+          <label>Select Your Grade *</label>
+          <div class="grade-grid" id="gradeGrid">
+            <button type="button" class="grade-btn" onclick="selectGrade(this,'6')">6th Grade</button>
+            <button type="button" class="grade-btn" onclick="selectGrade(this,'12')">12th Grade</button>
+          </div>
+        </div>
+      </div>
+      <button class="btn-signup" onclick="doSignup()">🚀 Create My Account</button>
+      <div class="back-link">Already have an account? <a href="#" onclick="showPage('login')">Log in here</a></div>
+      <div class="back-link" style="margin-top:8px;"><a href="#" onclick="showPage('home')" style="color:var(--muted);">← Back to Home</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN PAGE -->
+<div id="page-login" class="page">
+  <div class="login-page">
+    <div class="login-box">
+      <h2>Welcome Back</h2>
+      <p class="sub">Login with your email &amp; password 🎮</p>
+      <div id="ln-err" class="err"></div>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="fg"><label>Email ID</label><input type="email" id="ln-email" placeholder="you@example.com"></div>
+        <div class="fg"><label>Password</label><input type="password" id="ln-pass" placeholder="Your password"></div>
+        <button class="btn-login" onclick="doLogin()">Login →</button>
+      </div>
+      <div class="back-link" style="margin-top:18px;">New here? <a href="#" onclick="showPage('signup')">Create a free account</a></div>
+      <div class="back-link" style="margin-top:8px;"><a href="#" onclick="showPage('home')" style="color:var(--muted);">← Back to Home</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="page-dashboard" class="page">
+  <div class="dashboard">
+    <div class="dash-header">
+      <div class="dash-profile">
+        <div class="dash-av" id="dash-av">🧑‍🎓</div>
+        <div class="dash-info">
+          <h3 id="dash-name">Student Name</h3>
+          <p id="dash-school">School Name</p>
+          <div class="grade-badge" id="dash-grade">⭐ Grade 6</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">⏻ Logout</button>
+    </div>
+    <div class="dash-welcome">
+      <div>
+        <h2 id="dash-welcome-name">Welcome back!</h2>
+        <p>Ready to continue your learning adventure? Your subjects are waiting for you below. Keep going! 🌟</p>
+      </div>
+      <div class="welcome-em">🏆</div>
+    </div>
+    <div class="stats-row">
+      <div class="sstat"><div class="sstat-n">3</div><div class="sstat-l">Subjects Active</div></div>
+      <div class="sstat"><div class="sstat-n" id="dash-stat-grade">6th</div><div class="sstat-l">Current Grade</div></div>
+      <div class="sstat"><div class="sstat-n">0</div><div class="sstat-l">Lessons Done</div></div>
+      <div class="sstat"><div class="sstat-n">🔥 1</div><div class="sstat-l">Day Streak</div></div>
+    </div>
+    <div class="dash-section-title">📚 Your Subjects — Click to Start Learning</div>
+    <div class="dash-subjects">
+      <!-- Each card is an anchor tag linking to a separate HTML page -->
+      <a class="dcard" style="--dc:#f9ca24;--dg:rgba(249,202,36,0.15);" href="math.html">
+        <div class="dcard-shine"></div>
+        <span class="dcard-icon">🧮</span>
+        <h3>Mathematics</h3>
+        <p>G-6(FRACTIONS)&amp;G-12(TRUTH TABLE AND LOGIC GATES)</p>
+        <div class="dcard-progress"><div class="dcard-bar" style="width:0%"></div></div>
+        <div class="dcard-meta"><span>0% Complete</span><span class="go">Start →</span></div>
+      </a>
+      <a class="dcard" style="--dc:#00b4d8;--dg:rgba(0,180,216,0.15);" href="English.html">
+        <div class="dcard-shine"></div>
+        <span class="dcard-icon">📖</span>
+        <h3>English</h3>
+        <p>Grade-6(Jumble words && picto grammar) &amp; Grade-12(Tenses and Letter writing)</p>
+        <div class="dcard-progress"><div class="dcard-bar" style="width:0%"></div></div>
+        <div class="dcard-meta"><span>0% Complete</span><span class="go">Start →</span></div>
+      </a>
+      <a class="dcard" style="--dc:#a78bfa;--dg:rgba(167,139,250,0.15);" href="ComputerScience.html">
+        <div class="dcard-shine"></div>
+        <span class="dcard-icon">💻</span>
+        <h3>Computer Science</h3>
+        <div class="sci-sub-row">
+          <span class="sci-sub-chip">🐍 Python</span>
+        </div>
+        <div class="dcard-progress"><div class="dcard-bar" style="width:0%"></div></div>
+        <div class="dcard-meta"><span>0% Complete</span><span class="go">Start →</span></div>
+      </a>
+    </div>
+    <div class="dash-section-title">🌟 Grade-Specific Content</div>
+    <div id="grade-content" style="background:rgba(15,37,68,0.7);border:1px solid var(--border);border-radius:16px;padding:24px;"></div>
+  </div>
+</div>
+
+<script>
+// STARFIELD
+const canvas = document.getElementById("stars");
+const ctx = canvas ? canvas.getContext("2d") : null;
+
+function resizeCanvas() {
+  if (!canvas) return;
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+if (canvas && ctx) {
+  resizeCanvas();
+  window.addEventListener("resize", resizeCanvas);
+  const STARS = [];
+  for (let i = 0; i < 180; i++) {
+    STARS.push({ x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight, r: Math.random() * 1.4 + 0.3, speed: Math.random() * 0.4 + 0.1, alpha: Math.random() });
+  }
+  function drawStars() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    STARS.forEach((s) => {
+      s.alpha += s.speed * 0.02;
+      if (s.alpha > 1) { s.alpha = 0; s.x = Math.random() * canvas.width; s.y = Math.random() * canvas.height; }
+      ctx.globalAlpha = Math.sin(s.alpha * Math.PI);
+      ctx.fillStyle = "#aee";
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(drawStars);
+  }
+  drawStars();
+}
+
+// PARTICLES
+(function spawnParticles() {
+  const colors = ["rgba(0,180,216,0.6)", "rgba(29,209,161,0.5)", "rgba(249,202,36,0.4)"];
+  setInterval(() => {
+    const p = document.createElement("div");
+    p.className = "particle";
+    const size = Math.random() * 6 + 3;
+    p.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}vw;bottom:-10px;background:${colors[Math.floor(Math.random()*3)]};animation-duration:${Math.random()*8+6}s;animation-delay:0s;`;
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 14000);
+  }, 600);
+})();
+
+// STATE — stored in localStorage only, no backend
+let currentUser = JSON.parse(localStorage.getItem("lgg_user")) || null;
+let selectedGrade = "";
+let selectedAvatar = "🧑‍🎓";
+
+// PAGE NAVIGATION
+function showPage(name) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  const page = document.getElementById("page-" + name);
+  if (page) page.classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+// AVATAR SELECTION
+function selectAvatar(el) {
+  document.querySelectorAll(".av-opt").forEach(a => a.classList.remove("selected"));
+  el.classList.add("selected");
+  selectedAvatar = el.dataset.av;
+  const preview = document.getElementById("avatarPreview");
+  if (preview) preview.textContent = selectedAvatar;
+}
+
+// GRADE SELECTION (only 6 and 12)
+function selectGrade(el, grade) {
+  document.querySelectorAll(".grade-btn").forEach(btn => btn.classList.remove("sel"));
+  el.classList.add("sel");
+  selectedGrade = grade;
+}
+
+// SIGN UP — saves to localStorage only
+function doSignup() {
+  const fullName = document.getElementById("su-name")?.value.trim();
+  const age = document.getElementById("su-age")?.value.trim();
+  const schoolName = document.getElementById("su-school")?.value.trim();
+  const email = document.getElementById("su-email")?.value.trim();
+  const password = document.getElementById("su-pass")?.value.trim();
+  const language = document.getElementById("su-lang")?.value || "English";
+  const errBox = document.getElementById("su-err");
+  const successBox = document.getElementById("su-success");
+
+  errBox.style.display = "none";
+  errBox.classList.remove("show");
+  successBox.style.display = "none";
+  successBox.classList.remove("show");
+
+  if (!fullName || !age || !schoolName || !email || !password || !selectedGrade) {
+    errBox.textContent = "Please fill all required fields and select a grade (6th or 12th).";
+    errBox.style.display = "block";
+    errBox.classList.add("show");
+    return;
+  }
+
+  if (password.length < 4) {
+    errBox.textContent = "Password must be at least 4 characters.";
+    errBox.style.display = "block";
+    errBox.classList.add("show");
+    return;
+  }
+
+  // Check if email already registered
+  const allUsers = JSON.parse(localStorage.getItem("lgg_all_users") || "[]");
+  const exists = allUsers.find(u => u.email === email);
+  if (exists) {
+    errBox.textContent = "This email is already registered. Please login.";
+    errBox.style.display = "block";
+    errBox.classList.add("show");
+    return;
+  }
+
+  const userData = { fullName, age: Number(age), schoolName, email, password, language, grade: selectedGrade, avatar: selectedAvatar };
+
+  allUsers.push(userData);
+  localStorage.setItem("lgg_all_users", JSON.stringify(allUsers));
+
+  successBox.style.display = "block";
+  successBox.classList.add("show");
+
+  // Auto redirect to login after 1.5s
+  setTimeout(() => {
+    showPage("login");
+    successBox.style.display = "none";
+  }, 1500);
+}
+
+// LOGIN — checks localStorage
+function doLogin() {
+  const email = document.getElementById("ln-email")?.value.trim();
+  const password = document.getElementById("ln-pass")?.value.trim();
+  const errBox = document.getElementById("ln-err");
+
+  errBox.style.display = "none";
+  errBox.classList.remove("show");
+
+  if (!email || !password) {
+    errBox.textContent = "Please enter your email and password.";
+    errBox.style.display = "block";
+    errBox.classList.add("show");
+    return;
+  }
+
+  const allUsers = JSON.parse(localStorage.getItem("lgg_all_users") || "[]");
+  const user = allUsers.find(u => u.email === email && u.password === password);
+
+  if (!user) {
+    errBox.textContent = "Email or password is incorrect. Please try again.";
+    errBox.style.display = "block";
+    errBox.classList.add("show");
+    return;
+  }
+
+  currentUser = user;
+  localStorage.setItem("lgg_user", JSON.stringify(user));
+  updateNavStats(user);
+  loadDashboard(user);
+  showPage("dashboard");
+}
+
+// LOGOUT
+function doLogout() {
+  currentUser = null;
+  localStorage.removeItem("lgg_user");
+  updateNavStats(null);
+  showPage("home");
+}
+
+// NAV STATS
+function updateNavStats(user) {
+  const navStats = document.getElementById("nav-stats");
+  const navRight = document.getElementById("nav-right");
+  const gradeEl = document.getElementById("nsp-grade");
+  if (!navRight) return;
+
+  if (!user) {
+    if (navStats) navStats.style.display = "none";
+    navRight.innerHTML = `<button class="btn btn-outline" onclick="showPage('login')">Login</button><button class="btn btn-green" onclick="showPage('signup')">Sign Up</button>`;
+    return;
+  }
+
+  if (navStats) navStats.style.display = "flex";
+  if (gradeEl) gradeEl.textContent = "⭐ Grade " + (user.grade || "");
+  document.getElementById("nsp-streak").textContent = "🔥 1 Day Streak";
+  document.getElementById("nsp-xp").textContent = "✨ 0 XP";
+  document.getElementById("nsp-badge").textContent = "🏅 0 Badges";
+
+  const firstName = (user.fullName || "").split(" ")[0] || "Student";
+  navRight.innerHTML = `<span style="color:var(--muted);font-size:0.85rem;font-weight:800;padding:9px 4px;">👋 ${firstName}</span><button class="btn btn-outline" onclick="doLogout()">⏻ Logout</button>`;
+}
+
+// DASHBOARD LOAD
+function loadDashboard(user) {
+  if (!user) return;
+  const firstName = (user.fullName || "").split(" ")[0] || "Student";
+
+  document.getElementById("dash-av").textContent = user.avatar || "🧑‍🎓";
+  document.getElementById("dash-name").textContent = user.fullName || "";
+  document.getElementById("dash-school").textContent = user.schoolName || "";
+  document.getElementById("dash-grade").textContent = "⭐ Grade " + (user.grade || "");
+  document.getElementById("dash-welcome-name").textContent = "Welcome back, " + firstName + "!";
+  document.getElementById("dash-stat-grade").textContent = (user.grade || "") + "th";
+
+  const gradeTopics = {
+    "6":  ["Basic Geometry, Fractions &amp; Number Systems", "New Word Learning, Basic Reading", "Excel Basics 📊 &amp; Computer Fundamentals"],
+    "7":  ["Integers, Rational Numbers, Simple Equations", "Basic Grammar &amp; Comprehension", "Word Processing 📄 &amp; MS Word"],
+    "8":  ["Exponents &amp; Powers, Algebraic Expressions", "Active &amp; Passive Voice, Tenses", "PowerPoint Presentations 🖼️"],
+    "9":  ["Polynomials, Triangles, Co-ordinate Geometry", "Direct &amp; Indirect Speech", "C Basics 🔥 &amp; Programming Logic"],
+    "10": ["Trigonometry 🔥, Circles, Quadratic Equations", "All Tenses, Letter Writing", "Python Basics 🐍 — Print, Loops, Functions"],
+    "11": ["Coordinate Geometry, Statistics, Limits", "Letter Writing ✉️ &amp; Formal Communication", "HTML &amp; CSS Basics 🌐 — Build Web Pages"],
+    "12": ["Probability 🔥, Calculus, Matrices", "Email Writing 📧 &amp; Report Writing", "Java Programming ☕ — OOP, Classes, Methods"]
+  };
+
+  const topics = gradeTopics[user.grade] || ["Grade content", "Grade content", "Grade content"];
+
+  document.getElementById("grade-content").innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;">
+      <div style="background:rgba(249,202,36,0.08);border:1px solid rgba(249,202,36,0.2);border-radius:12px;padding:16px;">
+        <div style="font-size:1.3rem;margin-bottom:6px;">🧮</div>
+        <div style="font-size:0.72rem;font-weight:800;color:#f9ca24;margin-bottom:6px;letter-spacing:0.06em;text-transform:uppercase;">Maths — Grade ${user.grade}</div>
+        <div style="font-size:0.82rem;color:var(--muted);font-weight:600;line-height:1.5;">${topics[0]}</div>
+      </div>
+      <div style="background:rgba(0,180,216,0.08);border:1px solid rgba(0,180,216,0.2);border-radius:12px;padding:16px;">
+        <div style="font-size:1.3rem;margin-bottom:6px;">📖</div>
+        <div style="font-size:0.72rem;font-weight:800;color:#00b4d8;margin-bottom:6px;letter-spacing:0.06em;text-transform:uppercase;">English — Grade ${user.grade}</div>
+        <div style="font-size:0.82rem;color:var(--muted);font-weight:600;line-height:1.5;">${topics[1]}</div>
+      </div>
+      <div style="background:rgba(167,139,250,0.08);border:1px solid rgba(167,139,250,0.2);border-radius:12px;padding:16px;">
+        <div style="font-size:1.3rem;margin-bottom:6px;">💻</div>
+        <div style="font-size:0.72rem;font-weight:800;color:#a78bfa;margin-bottom:6px;letter-spacing:0.06em;text-transform:uppercase;">Computer Science — Grade ${user.grade}</div>
+        <div style="font-size:0.82rem;color:var(--muted);font-weight:600;line-height:1.5;">${topics[2]}</div>
+      </div>
+    </div>
+  `;
+}
+
+// CURRICULUM TAB
+function switchCurTab(el, id) {
+  document.querySelectorAll(".ctab").forEach(t => t.classList.remove("active"));
+  el.classList.add("active");
+  document.querySelectorAll(".cur-panel").forEach(p => p.style.display = "none");
+  const panel = document.getElementById(id);
+  if (panel) panel.style.display = "block";
+}
+
+// ENTER KEY for login
+document.addEventListener("keydown", (e) => {
+  const loginPage = document.getElementById("page-login");
+  if (e.key === "Enter" && loginPage && loginPage.classList.contains("active")) doLogin();
+});
+
+// INIT
+window.addEventListener("DOMContentLoaded", () => {
+  updateNavStats(currentUser);
+  if (currentUser) {
+    loadDashboard(currentUser);
+    showPage("dashboard");
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LGG - Tense Match Mission</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-deep: #020210;
+            --neon-cyan: #00f2ff;
+            --neon-pink: #ff00ff;
+            --glass: rgba(255,255,255,0.05);
+            --glass-border: rgba(255,255,255,0.1);
+            --success: #39ff14;
+            --danger: #ff3131;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: radial-gradient(circle at center, #0a0a2e 0%, #020210 100%);
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        #star-canvas { position: fixed; top:0; left:0; width:100%; height:100%; z-index:-1; }
+
+        .premium-header {
+            height: 70px;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--neon-cyan);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            position: sticky; top:0; z-index:200;
+        }
+        .logo-tag { font-family:'Orbitron'; font-weight:700; color:var(--neon-cyan); letter-spacing:2px; }
+        .header-info h2 { font-size:0.8rem; color:#aaa; text-transform:uppercase; }
+        .header-info p { font-size:1rem; font-weight:600; }
+        .back-btn {
+            background:var(--glass); border:1px solid var(--neon-cyan); color:var(--neon-cyan);
+            padding:8px 18px; border-radius:6px; cursor:pointer; font-family:'Orbitron'; font-size:0.75rem;
+            text-decoration:none; transition:0.3s;
+        }
+        .back-btn:hover { background:var(--neon-cyan); color:#000; }
+        .game-controls { display:flex; gap:10px; align-items:center; }
+        .ctrl-btn {
+            background:var(--glass); border:1px solid var(--glass-border); color:#fff;
+            padding:7px 16px; border-radius:6px; cursor:pointer; font-family:'Orbitron'; font-size:0.7rem;
+            letter-spacing:1px; transition:0.3s; display:flex; align-items:center; gap:5px;
+        }
+        .ctrl-btn.pause-btn { border-color:#f0c040; color:#f0c040; }
+        .ctrl-btn.pause-btn:hover { background:#f0c040; color:#000; }
+        .ctrl-btn.exit-btn { border-color:#ff4444; color:#ff4444; }
+        .ctrl-btn.exit-btn:hover { background:#ff4444; color:#fff; }
+
+        .screen { min-height: calc(100vh - 70px); display:none; flex-direction:column; align-items:center; padding:30px 20px; }
+        .screen.active { display:flex; animation:fadeIn 0.4s ease; }
+        @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+        .mission-title { font-family:'Orbitron'; font-size:2rem; margin-bottom:40px; text-shadow:0 0 10px var(--neon-cyan); text-align:center; }
+        .level-grid { display:grid; grid-template-columns:repeat(2,300px); gap:30px; justify-content:center; }
+        .level-grid .level-card:nth-child(3) { grid-column:1/span 2; justify-self:center; }
+        .level-card {
+            background:var(--glass); border:1px solid var(--glass-border); border-radius:15px;
+            padding:30px; text-align:center; cursor:pointer; transition:0.4s; backdrop-filter:blur(10px);
+        }
+        .level-card.available:hover { border-color:var(--neon-cyan); transform:scale(1.05); background:rgba(0,242,255,0.05); }
+        .level-card h3 { font-family:'Orbitron'; margin:15px 0; font-size:1.4rem; }
+        .level-tag { padding:4px 12px; border-radius:20px; font-size:0.7rem; font-weight:800; background:var(--neon-cyan); color:#000; }
+
+        .modal-overlay {
+            position:fixed; top:0; left:0; width:100%; height:100%;
+            background:rgba(0,0,0,0.85); display:none; justify-content:center; align-items:center; z-index:1000;
+        }
+        .modal-overlay.active { display:flex; }
+        .rules-panel {
+            background:#0a0a1a; width:90%; max-width:650px; border:1px solid var(--neon-cyan);
+            border-radius:20px; padding:40px; position:relative; box-shadow:0 0 50px rgba(0,242,255,0.3);
+        }
+        .rules-panel h2 { font-family:'Orbitron'; color:var(--neon-cyan); margin-bottom:20px; }
+        .rule-content { max-height:280px; overflow-y:auto; background:rgba(255,255,255,0.05); padding:20px; border-radius:10px; margin-bottom:25px; line-height:1.8; font-size:0.85rem; }
+        .mode-btns { display:flex; gap:20px; }
+        .btn-mode { flex:1; padding:15px; border:none; border-radius:8px; font-family:'Orbitron'; font-weight:bold; cursor:pointer; transition:0.3s; }
+        .btn-bot { background:var(--neon-cyan); color:#000; }
+        .btn-friend { background:var(--neon-pink); color:#fff; }
+        .btn-mode:hover { transform:scale(1.04); filter:brightness(1.2); }
+
+        .game-stats {
+            width:100%; max-width:1000px; display:flex; justify-content:space-between;
+            align-items:center; margin-bottom:20px;
+        }
+        .p-stat {
+            padding:10px 20px; border-radius:8px; background:var(--glass);
+            border-bottom:3px solid transparent; transition:all 0.4s;
+        }
+        .p1-active { border-color:var(--neon-cyan); box-shadow:0 4px 20px rgba(0,242,255,0.3); background:rgba(0,242,255,0.07); }
+        .p2-active { border-color:var(--neon-pink); box-shadow:0 4px 20px rgba(255,0,255,0.3); background:rgba(255,0,255,0.07); }
+        .timer-box { font-family:'Orbitron'; font-size:1.5rem; color:var(--neon-cyan); }
+        .timer-warning { color:red; animation:blink 0.5s infinite; }
+        @keyframes blink { 50%{opacity:0} }
+        #p1-label { color:var(--neon-cyan); font-size:0.75rem; font-family:'Orbitron'; }
+        #p2-label { color:var(--neon-pink); font-size:0.75rem; font-family:'Orbitron'; }
+
+        /* === WORD CONNECT ARENA === */
+        .connect-wrapper {
+            width:100%; max-width:1000px; position:relative;
+        }
+        .connect-arena {
+            display:flex; gap:0; align-items:flex-start; position:relative;
+            width:100%;
+        }
+        .connect-col {
+            flex:1; display:flex; flex-direction:column; gap:10px; padding:0 10px;
+        }
+        .word-node {
+            padding:13px 14px; border-radius:10px; cursor:pointer;
+            border:2px solid rgba(255,255,255,0.15); background:rgba(255,255,255,0.04);
+            font-size:0.82rem; font-weight:600; text-align:center;
+            transition:all 0.25s; user-select:none; min-height:50px; display:flex; align-items:center; justify-content:center;
+        }
+        .word-node:hover:not(.matched) { border-color:var(--neon-cyan); background:rgba(0,242,255,0.08); }
+        .word-node.selected-p1 { border-color:var(--neon-cyan); background:rgba(0,242,255,0.18); box-shadow:0 0 12px rgba(0,242,255,0.5); }
+        .word-node.selected-p2 { border-color:var(--neon-pink); background:rgba(255,0,255,0.18); box-shadow:0 0 12px rgba(255,0,255,0.5); }
+        .word-node.matched { border-color:var(--success); background:rgba(57,255,20,0.1); color:var(--success); cursor:default; opacity:0.7; }
+        .word-node.wrong-shake { animation:shake 0.4s; border-color:var(--danger) !important; background:rgba(255,49,49,0.15) !important; }
+        @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+
+        .answer-strip {
+            width:180px; flex-shrink:0; display:flex; flex-direction:column; gap:10px; align-items:center; padding:0;
+        }
+        .answer-slot {
+            width:100%; min-height:50px; border-radius:8px;
+            border:2px dashed rgba(0,242,255,0.3); background:rgba(0,242,255,0.03);
+            display:flex; align-items:center; justify-content:center;
+            font-size:0.7rem; color:#555; text-align:center; padding:6px;
+            transition:all 0.4s;
+        }
+        .answer-slot.filled { border-color:var(--success); color:var(--success); font-weight:700; font-size:0.72rem; background:rgba(57,255,20,0.08); }
+
+        #connect-svg {
+            position:absolute; top:0; left:0; width:100%; height:100%;
+            pointer-events:none; overflow:visible; z-index:5;
+        }
+
+        #pause-overlay {
+            position:fixed; top:0; left:0; width:100%; height:100%;
+            background:rgba(0,0,0,0.88); display:none; justify-content:center; align-items:center; z-index:900;
+        }
+        #pause-overlay.active { display:flex; }
+        .pause-panel { background:#0a0a1a; border:1px solid #f0c040; border-radius:20px; padding:50px 60px; text-align:center; box-shadow:0 0 50px rgba(240,192,64,0.3); }
+        .pause-panel h2 { font-family:'Orbitron'; font-size:2rem; color:#f0c040; margin-bottom:10px; }
+        .pause-panel p { color:#aaa; margin-bottom:30px; }
+        .pause-actions { display:flex; gap:20px; }
+        .resume-btn { flex:1; padding:15px; border:none; border-radius:8px; background:#f0c040; color:#000; font-family:'Orbitron'; font-weight:bold; cursor:pointer; transition:0.3s; }
+        .exit-confirm-btn { flex:1; padding:15px; border:none; border-radius:8px; background:#ff4444; color:#fff; font-family:'Orbitron'; font-weight:bold; cursor:pointer; transition:0.3s; }
+
+        .result-panel { text-align:center; }
+        .stars { font-size:3rem; margin:20px 0; }
+        .star-gold { color:gold; text-shadow:0 0 10px gold; }
+
+        @media(max-width:760px) {
+            .level-grid { grid-template-columns:1fr; }
+            .level-grid .level-card:nth-child(3) { grid-column:1; }
+            .connect-arena { flex-direction:column; }
+            .answer-strip { width:100%; flex-direction:row; flex-wrap:wrap; justify-content:center; }
+            .word-node { font-size:0.75rem; padding:10px; }
+        }
+    </style>
+</head>
+<body>
+<canvas id="star-canvas"></canvas>
+
+<header class="premium-header">
+    <div style="display:flex;align-items:center;gap:20px;">
+        <div class="logo-tag">LGG</div>
+        <div class="header-info">
+            <h2>Grade 12 Mission</h2>
+            <p>English – Tenses</p>
+        </div>
+    </div>
+    <div style="display:flex;gap:15px;align-items:center;">
+        <div id="p1-xp" style="color:var(--neon-cyan);font-size:0.8rem;font-family:'Orbitron';">XP: 0</div>
+        <a href="English.html" class="back-btn" id="header-back-btn">BACK</a>
+        <div class="game-controls" id="game-ctrl-btns" style="display:none;">
+            <button class="ctrl-btn pause-btn" onclick="togglePause()"><i class="fas fa-pause"></i> PAUSE</button>
+            <button class="ctrl-btn exit-btn" onclick="exitToSelection()"><i class="fas fa-sign-out-alt"></i> EXIT</button>
+        </div>
+    </div>
+</header>
+
+<!-- SELECTION SCREEN -->
+<section id="screen-selection" class="screen active">
+    <h1 class="mission-title">MISSION DASHBOARD</h1>
+    <div class="level-grid">
+        <div class="level-card available" onclick="openRules()">
+            <span class="level-tag">AVAILABLE</span>
+            <i class="fas fa-rocket" style="font-size:2rem;margin-top:20px;color:var(--neon-cyan);"></i>
+            <h3>LEVEL 1</h3>
+            <p>Tense Word Connect</p>
+        </div>
+        <div class="level-card available" onclick="window.location.href='englevle2.html'">
+            <span class="level-tag">AVAILABLE</span>
+            <i class="fas fa-bolt" style="font-size:2rem;margin-top:20px;color:var(--neon-cyan);"></i>
+            <h3>LEVEL 2</h3>
+            <p>Tense Quiz Battle ⚡</p>
+        </div>
+        <div class="level-card available" onclick="window.location.href='english-letter.html'">
+            <span class="level-tag">AVAILABLE</span>
+            <i class="fas fa-envelope" style="font-size:2rem;margin-top:20px;color:var(--neon-cyan);"></i>
+            <h3>LEVEL 3</h3>
+            <p>Letter Writing Mission ✉️</p>
+        </div>
+    </div>
+</section>
+
+<!-- RULES MODAL -->
+<div id="modal-rules" class="modal-overlay">
+    <div class="rules-panel">
+        <h2>MISSION BRIEFING: LEVEL 1</h2>
+        <div class="rule-content">
+            <p><strong>🎯 How to Play – Word Connect:</strong><br><br>
+            • <strong>Left side</strong>: Tense Formulas &nbsp;|&nbsp; <strong>Right side</strong>: Tense Names<br>
+            • Click a formula on the LEFT, then click its matching tense name on the RIGHT.<br>
+            • Correct match → answer fills the center slot + score +10!<br>
+            • Wrong match → both nodes shake and turn resets.<br>
+            • Match all 10 pairs to win the mission!<br><br>
+            <strong>📋 Quick Reference:</strong></p>
+            <ul style="list-style:none;margin-top:10px;" id="rule-tense-list"></ul>
+        </div>
+        <p style="margin-bottom:20px;font-weight:bold;color:var(--neon-cyan);">Select Operation Mode:</p>
+        <div class="mode-btns">
+            <button class="btn-mode btn-bot" onclick="startGame('bot')">PLAY WITH BOT 🤖</button>
+            <button class="btn-mode btn-friend" onclick="startGame('friend')">PLAY WITH FRIEND 👥</button>
+        </div>
+    </div>
+</div>
+
+<!-- GAME SCREEN -->
+<section id="screen-game" class="screen">
+    <div class="game-stats">
+        <div id="stat-p1" class="p-stat p1-active">
+            <div id="p1-label">PLAYER 1</div>
+            <div id="score-p1" style="font-size:1.5rem;font-weight:bold;color:var(--neon-cyan);">0</div>
+        </div>
+        <div class="timer-box" id="turn-timer">15</div>
+        <div id="stat-p2" class="p-stat">
+            <div id="p2-label">BOT 🤖</div>
+            <div id="score-p2" style="font-size:1.5rem;font-weight:bold;color:var(--neon-pink);">0</div>
+            <div id="bot-status" style="font-size:0.6rem;color:var(--neon-pink);display:none;">THINKING...</div>
+        </div>
+    </div>
+    <div style="display:flex;gap:20px;justify-content:center;margin-bottom:10px;font-size:0.78rem;color:#aaa;">
+        <span>⬅ Formula (Left)</span>
+        <span style="color:var(--neon-cyan);">CENTER = Answer</span>
+        <span>Tense Name (Right) ➡</span>
+    </div>
+    <div class="connect-wrapper">
+        <div class="connect-arena" id="connect-arena">
+            <div class="connect-col" id="col-left"></div>
+            <div class="answer-strip" id="answer-strip"></div>
+            <div class="connect-col" id="col-right"></div>
+        </div>
+        <svg id="connect-svg"></svg>
+    </div>
+</section>
+
+<!-- PAUSE OVERLAY -->
+<div id="pause-overlay">
+    <div class="pause-panel">
+        <h2>⏸ PAUSED</h2>
+        <p>Mission is on hold. Ready to continue?</p>
+        <div class="pause-actions">
+            <button class="resume-btn" onclick="togglePause()">▶ RESUME</button>
+            <button class="exit-confirm-btn" onclick="exitToSelection()">✕ EXIT MISSION</button>
+        </div>
+    </div>
+</div>
+
+<!-- RESULT MODAL -->
+<div id="modal-result" class="modal-overlay">
+    <div class="rules-panel result-panel">
+        <h1 id="res-title" style="font-family:'Orbitron';font-size:2.2rem;">MISSION COMPLETE</h1>
+        <div class="stars" id="res-stars"></div>
+        <p id="res-message" style="margin-bottom:30px;"></p>
+        <div class="mode-btns">
+            <button class="btn-mode btn-bot" onclick="location.reload()">RETRY MISSION</button>
+            <button class="btn-mode" style="background:var(--success);color:#000;flex:1;padding:15px;border:none;border-radius:8px;font-family:'Orbitron';font-weight:bold;cursor:pointer;" onclick="window.location.href='english-letter.html'">NEXT LEVEL →</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const tenseData = [
+    { formula: "S + V1 + O",               name: "Present Simple",          example: "She reads." },
+    { formula: "S + am/is/are + V-ing",     name: "Present Continuous",      example: "He is running." },
+    { formula: "S + have/has + V3",         name: "Present Perfect",         example: "They have eaten." },
+    { formula: "S + V2 + O",               name: "Past Simple",             example: "She read." },
+    { formula: "S + was/were + V-ing",      name: "Past Continuous",         example: "He was running." },
+    { formula: "S + had + V3",             name: "Past Perfect",            example: "She had left." },
+    { formula: "S + will + V1",            name: "Future Simple",           example: "They will go." },
+    { formula: "S + will be + V-ing",      name: "Future Continuous",       example: "He will be working." },
+    { formula: "S + have/has been + V-ing", name: "Present Perfect Cont.",  example: "She has been sleeping." },
+    { formula: "S + had been + V-ing",     name: "Past Perfect Cont.",      example: "He had been running." }
+];
+
+let gs = {
+    mode:'bot', turn:1, scores:{1:0,2:0},
+    timeLeft:15, timer:null, gameActive:false, paused:false,
+    selectedLeft:null, selectedRight:null,
+    matched:new Set(), totalPairs:tenseData.length
+};
+
+// Stars
+const canvas = document.getElementById('star-canvas');
+const ctx = canvas.getContext('2d');
+let stars = [];
+function initStars() {
+    canvas.width=window.innerWidth; canvas.height=window.innerHeight; stars=[];
+    for(let i=0;i<180;i++) stars.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*1.8,s:Math.random()*0.4});
+}
+function drawStars() {
+    ctx.clearRect(0,0,canvas.width,canvas.height); ctx.fillStyle='#fff';
+    stars.forEach(s=>{ ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill(); s.y+=s.s; if(s.y>canvas.height)s.y=0; });
+    requestAnimationFrame(drawStars);
+}
+window.onload=()=>{ initStars(); drawStars(); };
+window.addEventListener('resize', initStars);
+
+function openRules() {
+    const list = document.getElementById('rule-tense-list');
+    list.innerHTML = tenseData.map(d=>`<li style="margin-bottom:5px;">• <strong>${d.name}</strong> → <span style="color:#aaa">${d.formula}</span></li>`).join('');
+    document.getElementById('modal-rules').classList.add('active');
+}
+
+function startGame(mode) {
+    gs.mode=mode; gs.gameActive=true;
+    document.getElementById('modal-rules').classList.remove('active');
+    document.getElementById('screen-selection').classList.remove('active');
+    document.getElementById('screen-game').classList.add('active');
+    document.getElementById('header-back-btn').style.display='none';
+    document.getElementById('game-ctrl-btns').style.display='flex';
+    document.getElementById('p2-label').innerText = mode==='bot'?'BOT 🤖':'PLAYER 2';
+    setupBoard();
+    startTimer();
+}
+
+function exitToSelection() {
+    clearInterval(gs.timer);
+    document.getElementById('pause-overlay').classList.remove('active');
+    gs={mode:'bot',turn:1,scores:{1:0,2:0},timeLeft:15,timer:null,gameActive:false,paused:false,selectedLeft:null,selectedRight:null,matched:new Set(),totalPairs:tenseData.length};
+    document.getElementById('screen-game').classList.remove('active');
+    document.getElementById('screen-selection').classList.add('active');
+    document.getElementById('header-back-btn').style.display='flex';
+    document.getElementById('game-ctrl-btns').style.display='none';
+    document.getElementById('p1-xp').innerText='XP: 0';
+}
+
+function togglePause() {
+    if(!gs.gameActive) return;
+    gs.paused=!gs.paused;
+    if(gs.paused) {
+        clearInterval(gs.timer);
+        document.getElementById('pause-overlay').classList.add('active');
+        document.querySelector('.pause-btn').innerHTML='<i class="fas fa-play"></i> RESUME';
+    } else {
+        document.getElementById('pause-overlay').classList.remove('active');
+        document.querySelector('.pause-btn').innerHTML='<i class="fas fa-pause"></i> PAUSE';
+        startTimer();
+    }
+}
+
+function setupBoard() {
+    const leftOrder  = [...tenseData].sort(()=>Math.random()-0.5);
+    const rightOrder = [...tenseData].sort(()=>Math.random()-0.5);
+
+    const colLeft=document.getElementById('col-left');
+    const colRight=document.getElementById('col-right');
+    const strip=document.getElementById('answer-strip');
+    colLeft.innerHTML=''; colRight.innerHTML=''; strip.innerHTML='';
+
+    leftOrder.forEach(item => {
+        const idx=tenseData.indexOf(item);
+        const n=document.createElement('div');
+        n.className='word-node'; n.dataset.id=idx; n.dataset.side='left';
+        n.innerText=item.formula;
+        n.onclick=()=>handleClick(n,'left');
+        colLeft.appendChild(n);
+    });
+
+    rightOrder.forEach(item => {
+        const idx=tenseData.indexOf(item);
+        const n=document.createElement('div');
+        n.className='word-node'; n.dataset.id=idx; n.dataset.side='right';
+        n.innerText=item.name;
+        n.onclick=()=>handleClick(n,'right');
+        colRight.appendChild(n);
+    });
+
+    tenseData.forEach((_,i) => {
+        const slot=document.createElement('div');
+        slot.className='answer-slot'; slot.id=`slot-${i}`;
+        slot.innerText='— — —';
+        strip.appendChild(slot);
+    });
+}
+
+function handleClick(node, side) {
+    if(!gs.gameActive||gs.paused) return;
+    if(node.classList.contains('matched')) return;
+    if(gs.mode==='bot'&&gs.turn===2) return;
+
+    const sel = gs.turn===1?'selected-p1':'selected-p2';
+
+    if(side==='left') {
+        document.querySelectorAll('#col-left .word-node').forEach(n=>n.classList.remove('selected-p1','selected-p2'));
+        gs.selectedLeft=node; node.classList.add(sel);
+    } else {
+        document.querySelectorAll('#col-right .word-node').forEach(n=>n.classList.remove('selected-p1','selected-p2'));
+        gs.selectedRight=node; node.classList.add(sel);
+    }
+
+    if(gs.selectedLeft&&gs.selectedRight) checkConnect();
+}
+
+function checkConnect() {
+    const lN=gs.selectedLeft, rN=gs.selectedRight;
+    const lId=parseInt(lN.dataset.id), rId=parseInt(rN.dataset.id);
+
+    if(lId===rId) {
+        setTimeout(()=>{
+            lN.classList.remove('selected-p1','selected-p2'); rN.classList.remove('selected-p1','selected-p2');
+            lN.classList.add('matched'); rN.classList.add('matched');
+            gs.matched.add(lId);
+            const slot=document.getElementById(`slot-${lId}`);
+            if(slot){ slot.innerText=tenseData[lId].example; slot.classList.add('filled'); }
+            drawLine(lN,rN,true);
+            gs.scores[gs.turn]+=10;
+            updateUI();
+            gs.selectedLeft=null; gs.selectedRight=null;
+            if(gs.matched.size===gs.totalPairs) { setTimeout(endGame,600); }
+            else { resetTurnTimer(); if(gs.mode==='bot'&&gs.turn===2) setTimeout(botLogic,1200); }
+        },300);
+    } else {
+        lN.classList.add('wrong-shake'); rN.classList.add('wrong-shake');
+        drawLine(lN,rN,false);
+        setTimeout(()=>{
+            lN.classList.remove('wrong-shake','selected-p1','selected-p2');
+            rN.classList.remove('wrong-shake','selected-p1','selected-p2');
+            document.querySelectorAll('#connect-svg .wrong-line').forEach(l=>l.remove());
+            gs.selectedLeft=null; gs.selectedRight=null;
+            switchTurn();
+        },900);
+    }
+}
+
+function getCenter(el) {
+    const wrap=document.getElementById('connect-arena');
+    const wr=wrap.getBoundingClientRect(), er=el.getBoundingClientRect();
+    return { x:er.left-wr.left+er.width/2, y:er.top-wr.top+er.height/2 };
+}
+
+function drawLine(lN,rN,correct) {
+    const svg=document.getElementById('connect-svg');
+    const p1=getCenter(lN), p2=getCenter(rN);
+    const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',p1.x); line.setAttribute('y1',p1.y);
+    line.setAttribute('x2',p2.x); line.setAttribute('y2',p2.y);
+    line.setAttribute('stroke',correct?'#39ff14':'#ff3131');
+    line.setAttribute('stroke-width',correct?'2.5':'2');
+    line.setAttribute('stroke-dasharray',correct?'0':'6,4');
+    line.setAttribute('opacity',correct?'0.55':'0.8');
+    if(!correct) line.classList.add('wrong-line');
+    svg.appendChild(line);
+}
+
+function botLogic() {
+    if(gs.turn!==2||!gs.gameActive||gs.paused) return;
+    document.getElementById('bot-status').style.display='block';
+    const uL=[...document.querySelectorAll('#col-left .word-node:not(.matched)')];
+    const uR=[...document.querySelectorAll('#col-right .word-node:not(.matched)')];
+    if(!uL.length||!uR.length){ document.getElementById('bot-status').style.display='none'; return; }
+    let lN=uL[Math.floor(Math.random()*uL.length)], rN;
+    if(Math.random()<0.4) rN=uR.find(n=>n.dataset.id===lN.dataset.id);
+    if(!rN) rN=uR[Math.floor(Math.random()*uR.length)];
+    setTimeout(()=>{
+        handleClick(lN,'left');
+        setTimeout(()=>{ handleClick(rN,'right'); document.getElementById('bot-status').style.display='none'; },700);
+    },600);
+}
+
+function startTimer() {
+    clearInterval(gs.timer);
+    gs.timer=setInterval(()=>{
+        if(gs.paused) return;
+        gs.timeLeft--;
+        const el=document.getElementById('turn-timer');
+        el.innerText=gs.timeLeft;
+        if(gs.timeLeft<=5) el.classList.add('timer-warning');
+        else el.classList.remove('timer-warning');
+        if(gs.timeLeft<=0){
+            gs.selectedLeft=null; gs.selectedRight=null;
+            document.querySelectorAll('.word-node').forEach(n=>n.classList.remove('selected-p1','selected-p2'));
+            switchTurn();
+        }
+    },1000);
+}
+
+function resetTurnTimer() {
+    clearInterval(gs.timer);
+    gs.timeLeft=15;
+    const el=document.getElementById('turn-timer');
+    el.innerText='15'; el.classList.remove('timer-warning');
+    startTimer();
+}
+
+function switchTurn() {
+    gs.turn=gs.turn===1?2:1;
+    updateUI(); resetTurnTimer();
+    if(gs.mode==='bot'&&gs.turn===2) setTimeout(botLogic,1200);
+}
+
+function updateUI() {
+    document.getElementById('score-p1').innerText=gs.scores[1];
+    document.getElementById('score-p2').innerText=gs.scores[2];
+    document.getElementById('p1-xp').innerText=`XP: ${gs.scores[1]*5}`;
+    const p1B=document.getElementById('stat-p1'), p2B=document.getElementById('stat-p2');
+    if(gs.turn===1){ p1B.className='p-stat p1-active'; p2B.className='p-stat'; }
+    else { p1B.className='p-stat'; p2B.className='p-stat p2-active'; }
+}
+
+function endGame() {
+    gs.gameActive=false; clearInterval(gs.timer);
+    const p1=gs.scores[1], p2=gs.scores[2];
+    let stars=0;
+    if(p1>=p2) stars=p1>=80?3:p1>=50?2:1;
+    document.getElementById('res-stars').innerHTML='★'.repeat(stars)+'☆'.repeat(3-stars);
+    document.getElementById('res-stars').className=`stars ${stars>0?'star-gold':''}`;
+    document.getElementById('res-title').innerText=p1>=p2?'MISSION SUCCESS':'MISSION FAILED';
+    document.getElementById('res-message').innerText=p1>=p2
+        ?`Commander, you've mastered the tenses! P1: ${p1} vs P2: ${p2}`
+        :`The opponent controlled the sector. P1: ${p1} vs P2: ${p2}`;
+    document.getElementById('modal-result').classList.add('active');
+}
+</script>
+</body>
+</html>

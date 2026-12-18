@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LGG – CS Grade 12 · Level 2 · Operators Mission</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#04050f;
+  --surface:#0a0d1f;
+  --card:#0e1228;
+  --border:#1a2040;
+  --cyan:#00f5ff;
+  --pink:#ff2d8b;
+  --purple:#9b5de5;
+  --gold:#ffd60a;
+  --green:#00ff88;
+  --red:#ff4444;
+  --text:#e8eaf6;
+  --muted:#7986cb;
+  --glow-cyan:0 0 20px #00f5ff66,0 0 40px #00f5ff33;
+  --glow-pink:0 0 20px #ff2d8b66,0 0 40px #ff2d8b33;
+  --glow-green:0 0 20px #00ff8866;
+  --glow-gold:0 0 20px #ffd60a66;
+  --radius:16px;
+  --font-head:'Orbitron',sans-serif;
+  --font-body:'Rajdhani',sans-serif;
+  --font-mono:'Share Tech Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:var(--font-body);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+  background-image:
+    radial-gradient(ellipse 80% 60% at 50% 0%,#0a1a3a 0%,transparent 70%),
+    radial-gradient(ellipse 40% 30% at 80% 80%,#1a0a2e 0%,transparent 60%);
+}
+/* Stars background */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:
+    radial-gradient(1px 1px at 10% 15%,#fff 0%,transparent 100%),
+    radial-gradient(1px 1px at 25% 35%,#fff 0%,transparent 100%),
+    radial-gradient(1px 1px at 40% 10%,#adf 0%,transparent 100%),
+    radial-gradient(1px 1px at 60% 50%,#fff 0%,transparent 100%),
+    radial-gradient(1px 1px at 75% 20%,#fdf 0%,transparent 100%),
+    radial-gradient(1px 1px at 85% 70%,#fff 0%,transparent 100%),
+    radial-gradient(1px 1px at 15% 80%,#adf 0%,transparent 100%),
+    radial-gradient(1px 1px at 50% 90%,#fff 0%,transparent 100%),
+    radial-gradient(2px 2px at 90% 5%,#0ff 0%,transparent 100%),
+    radial-gradient(1px 1px at 5% 55%,#f5f 0%,transparent 100%),
+    radial-gradient(1px 1px at 30% 65%,#fff 0%,transparent 100%),
+    radial-gradient(1px 1px at 70% 85%,#adf 0%,transparent 100%);
+  pointer-events:none;z-index:0;opacity:.6;
+}
+
+/* ── SCREENS ── */
+.screen{display:none;position:relative;z-index:1}
+.screen.active{display:block}
+
+/* ── HEADER ── */
+.game-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 24px;
+  background:linear-gradient(90deg,#060818ee,#0a1030ee);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(12px);
+  position:sticky;top:0;z-index:100;
+}
+.header-brand{
+  font-family:var(--font-head);font-size:.75rem;letter-spacing:.15em;
+  color:var(--cyan);text-shadow:var(--glow-cyan);
+}
+.header-title{
+  font-family:var(--font-head);font-size:1rem;font-weight:700;
+  color:var(--text);letter-spacing:.08em;
+}
+.header-controls{display:flex;gap:10px;align-items:center}
+
+/* ── BUTTONS ── */
+.btn{
+  font-family:var(--font-head);font-size:.7rem;letter-spacing:.1em;
+  padding:10px 22px;border:none;border-radius:8px;cursor:pointer;
+  transition:all .25s;position:relative;overflow:hidden;
+  text-transform:uppercase;font-weight:700;
+}
+.btn::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,#fff2,transparent);
+  opacity:0;transition:.25s;
+}
+.btn:hover::after{opacity:1}
+.btn-cyan{
+  background:linear-gradient(135deg,#00c8ff,#0077ff);
+  color:#000;box-shadow:var(--glow-cyan);
+}
+.btn-cyan:hover{transform:translateY(-2px);box-shadow:0 0 30px #00f5ffaa}
+.btn-pink{
+  background:linear-gradient(135deg,#ff2d8b,#ff006e);
+  color:#fff;box-shadow:var(--glow-pink);
+}
+.btn-pink:hover{transform:translateY(-2px);box-shadow:0 0 30px #ff2d8baa}
+.btn-ghost{
+  background:transparent;color:var(--muted);
+  border:1px solid var(--border);
+}
+.btn-ghost:hover{border-color:var(--cyan);color:var(--cyan);box-shadow:var(--glow-cyan)}
+.btn-gold{
+  background:linear-gradient(135deg,#ffd60a,#ff9d00);
+  color:#000;box-shadow:var(--glow-gold);
+}
+.btn-gold:hover{transform:translateY(-2px)}
+.btn-green{
+  background:linear-gradient(135deg,#00ff88,#00cc66);
+  color:#000;box-shadow:var(--glow-green);
+}
+.btn-sm{padding:7px 14px;font-size:.6rem}
+
+/* ── CONTAINERS ── */
+.page-wrap{max-width:960px;margin:0 auto;padding:40px 20px}
+.section-head{text-align:center;margin-bottom:40px}
+.section-head h1{
+  font-family:var(--font-head);font-size:2rem;font-weight:900;
+  background:linear-gradient(90deg,var(--cyan),var(--purple),var(--pink));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:12px;letter-spacing:.05em;
+}
+.section-head p{color:var(--muted);font-size:1.1rem;line-height:1.6;max-width:600px;margin:0 auto}
+
+/* ── TOPIC CARDS (Level 2 selection) ── */
+.topic-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:40px}
+.topic-card{
+  background:var(--card);border:1px solid var(--border);border-radius:20px;
+  padding:40px 30px;text-align:center;cursor:pointer;
+  transition:all .3s;position:relative;overflow:hidden;
+}
+.topic-card::before{
+  content:'';position:absolute;inset:0;border-radius:20px;
+  background:linear-gradient(135deg,transparent,#00f5ff0a);
+  opacity:0;transition:.3s;
+}
+.topic-card:hover::before{opacity:1}
+.topic-card:hover{
+  border-color:var(--cyan);
+  box-shadow:var(--glow-cyan),0 20px 60px #0003;
+  transform:translateY(-6px);
+}
+.topic-card.pink:hover{
+  border-color:var(--pink);
+  box-shadow:var(--glow-pink),0 20px 60px #0003;
+}
+.topic-card.pink::before{background:linear-gradient(135deg,transparent,#ff2d8b0a)}
+.topic-icon{font-size:3.5rem;margin-bottom:16px}
+.topic-card h2{font-family:var(--font-head);font-size:1.1rem;color:var(--cyan);margin-bottom:10px;letter-spacing:.06em}
+.topic-card.pink h2{color:var(--pink)}
+.topic-card p{color:var(--muted);font-size:.95rem;line-height:1.5}
+
+/* ── RULE PAGE ── */
+.rule-page .section-head h1{font-size:1.8rem}
+.op-cards-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));
+  gap:16px;margin:28px 0;
+}
+.op-card{
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:20px 12px;text-align:center;transition:all .3s;
+}
+.op-card:hover{border-color:var(--cyan);box-shadow:var(--glow-cyan);transform:scale(1.05)}
+.op-card .op-sym{
+  font-family:var(--font-mono);font-size:1.8rem;color:var(--cyan);
+  text-shadow:var(--glow-cyan);margin-bottom:8px;
+}
+.op-card .op-label{font-size:.85rem;color:var(--muted);font-weight:600}
+.game-rule-box{
+  background:linear-gradient(135deg,#0a1a0a,#0a1428);
+  border:1px solid #1a3a1a;border-radius:14px;padding:24px 28px;
+  margin:24px 0;text-align:center;
+}
+.game-rule-box p{color:var(--green);font-size:1rem;font-family:var(--font-mono);line-height:1.6}
+.rule-btns{display:flex;gap:16px;justify-content:center;margin-top:32px;flex-wrap:wrap}
+
+/* ── GAME AREA ── */
+.game-area{padding:20px}
+.game-info-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:14px 24px;margin-bottom:24px;flex-wrap:wrap;gap:12px;
+}
+.player-score{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:10px 18px;border-radius:10px;border:1px solid var(--border);
+  min-width:100px;transition:.3s;
+}
+.player-score.active{
+  border-color:var(--cyan);
+  box-shadow:var(--glow-cyan);
+  background:#00f5ff11;
+}
+.player-score.active.pink-active{
+  border-color:var(--pink);
+  box-shadow:var(--glow-pink);
+  background:#ff2d8b11;
+}
+.player-label{font-size:.65rem;letter-spacing:.1em;color:var(--muted);font-family:var(--font-head)}
+.player-name{font-size:.85rem;font-weight:700;color:var(--text)}
+.player-pts{font-family:var(--font-head);font-size:1.4rem;color:var(--cyan)}
+.player-score.pink-active .player-pts{color:var(--pink)}
+.timer-wrap{text-align:center}
+.timer-label{font-size:.6rem;letter-spacing:.15em;color:var(--muted);font-family:var(--font-head)}
+.timer-val{
+  font-family:var(--font-head);font-size:2rem;font-weight:900;
+  color:var(--gold);text-shadow:var(--glow-gold);
+  transition:color .3s;
+}
+.timer-val.danger{color:var(--red);text-shadow:0 0 20px #ff4444aa;animation:pulse .5s infinite alternate}
+@keyframes pulse{from{opacity:1}to{opacity:.6}}
+
+/* ── CARD GRID ── */
+.cards-grid{
+  display:grid;
+  gap:14px;margin:0 auto;
+}
+.cards-grid.grid-14{grid-template-columns:repeat(7,1fr)}
+.cards-grid.grid-12{grid-template-columns:repeat(6,1fr)}
+@media(max-width:700px){
+  .cards-grid.grid-14,.cards-grid.grid-12{grid-template-columns:repeat(4,1fr)}
+}
+
+/* ── FLIP CARD ── */
+.flip-card{
+  perspective:600px;height:90px;cursor:pointer;
+}
+.flip-card-inner{
+  position:relative;width:100%;height:100%;
+  transition:transform .5s cubic-bezier(.4,2,.6,1);
+  transform-style:preserve-3d;
+}
+.flip-card.flipped .flip-card-inner{transform:rotateY(180deg)}
+.flip-card.matched .flip-card-inner{transform:rotateY(180deg)}
+.flip-card.matched{opacity:0;pointer-events:none;transition:opacity .5s .3s,transform .5s cubic-bezier(.4,2,.6,1)}
+.flip-card-front,.flip-card-back{
+  position:absolute;inset:0;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  backface-visibility:hidden;font-weight:700;
+}
+.flip-card-front{
+  background:linear-gradient(135deg,#0e1228,#151b35);
+  border:1px solid var(--border);
+  font-family:var(--font-head);font-size:1.4rem;color:var(--purple);
+  text-shadow:0 0 10px var(--purple);
+}
+.flip-card-front::after{content:'?'}
+.flip-card-back{
+  background:linear-gradient(135deg,#001a30,#002040);
+  border:1px solid var(--cyan);
+  transform:rotateY(180deg);
+  font-family:var(--font-mono);font-size:.9rem;color:var(--cyan);
+  text-align:center;padding:8px;line-height:1.3;
+  text-shadow:var(--glow-cyan);
+}
+.flip-card.type-meaning .flip-card-back{
+  background:linear-gradient(135deg,#200030,#1a0028);
+  border-color:var(--pink);color:var(--pink);
+  text-shadow:var(--glow-pink);font-family:var(--font-body);font-size:.8rem;font-weight:600;
+}
+.flip-card.highlight .flip-card-inner{
+  filter:drop-shadow(0 0 12px var(--gold));
+}
+
+/* ── OVERLAYS ── */
+.overlay{
+  position:fixed;inset:0;z-index:200;
+  display:flex;align-items:center;justify-content:center;
+  background:#00000099;backdrop-filter:blur(8px);
+}
+.overlay.hidden{display:none}
+.modal{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:24px;padding:40px;max-width:500px;width:90%;
+  text-align:center;position:relative;
+  box-shadow:0 0 60px #00f5ff22,0 40px 80px #0008;
+  animation:modalIn .4s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes modalIn{from{opacity:0;transform:scale(.85) translateY(30px)}to{opacity:1;transform:none}}
+.modal h2{font-family:var(--font-head);font-size:1.4rem;color:var(--cyan);margin-bottom:16px}
+.modal p{color:var(--muted);margin-bottom:24px;line-height:1.6}
+.modal-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.stars{font-size:2.5rem;margin:16px 0;letter-spacing:8px}
+.result-score{font-family:var(--font-head);font-size:2.5rem;color:var(--cyan);text-shadow:var(--glow-cyan);margin:8px 0}
+.winner-tag{
+  display:inline-block;padding:6px 20px;border-radius:50px;
+  background:linear-gradient(90deg,var(--gold),#ff9d00);
+  color:#000;font-family:var(--font-head);font-size:.75rem;letter-spacing:.1em;margin-bottom:16px;
+}
+
+/* ── QUIZ ── */
+.quiz-wrap{max-width:720px;margin:0 auto;padding:30px 20px}
+.quiz-progress{
+  height:4px;background:var(--border);border-radius:2px;margin-bottom:30px;overflow:hidden;
+}
+.quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--pink));border-radius:2px;transition:.4s}
+.quiz-q-num{font-size:.75rem;letter-spacing:.15em;color:var(--muted);font-family:var(--font-head);margin-bottom:8px}
+.quiz-question{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:28px;margin-bottom:20px;
+}
+.quiz-question h3{font-family:var(--font-head);font-size:.95rem;color:var(--text);margin-bottom:16px;letter-spacing:.05em}
+.code-block{
+  background:#020510;border:1px solid #1a2a40;border-radius:10px;
+  padding:16px;font-family:var(--font-mono);font-size:.95rem;color:#7ee6ff;
+  line-height:1.7;margin:12px 0;white-space:pre;overflow-x:auto;
+}
+.quiz-opts{display:flex;flex-direction:column;gap:10px}
+.quiz-opt{
+  background:var(--card);border:1.5px solid var(--border);border-radius:10px;
+  padding:14px 20px;cursor:pointer;font-family:var(--font-body);font-weight:600;
+  font-size:1rem;color:var(--text);transition:all .2s;text-align:left;
+  display:flex;align-items:center;gap:12px;
+}
+.quiz-opt:hover:not(.answered){border-color:var(--cyan);box-shadow:var(--glow-cyan);color:var(--cyan)}
+.quiz-opt.correct{border-color:var(--green);background:#00ff8811;color:var(--green)}
+.quiz-opt.wrong{border-color:var(--red);background:#ff444411;color:var(--red)}
+.quiz-opt-letter{
+  width:28px;height:28px;border-radius:6px;
+  background:var(--border);display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-head);font-size:.7rem;flex-shrink:0;
+}
+.quiz-feedback{
+  padding:14px 20px;border-radius:10px;font-weight:600;font-size:.95rem;
+  margin-top:8px;display:none;
+}
+.quiz-feedback.show{display:block}
+.quiz-feedback.correct{background:#00ff8822;color:var(--green);border:1px solid var(--green)}
+.quiz-feedback.wrong{background:#ff444422;color:var(--red);border:1px solid var(--red)}
+.quiz-nav{display:flex;justify-content:flex-end;margin-top:20px}
+.quiz-score-panel{text-align:center;padding:40px}
+.quiz-score-panel h2{font-family:var(--font-head);font-size:1.6rem;color:var(--cyan);margin-bottom:12px}
+.score-big{font-family:var(--font-head);font-size:4rem;color:var(--gold);text-shadow:var(--glow-gold);line-height:1}
+
+/* ── CODE SNIPPET BOX ── */
+.code-challenge{
+  background:#020510;border:1px solid #1a2a40;border-radius:14px;
+  padding:24px;font-family:var(--font-mono);font-size:.9rem;
+  color:#7ee6ff;line-height:1.9;margin:20px 0;overflow-x:auto;
+}
+.code-challenge .kw{color:#c792ea}
+.code-challenge .fn{color:#82aaff}
+.code-challenge .str{color:#c3e88d}
+.code-challenge .num{color:#f78c6c}
+.code-challenge .op{color:#89ddff}
+.code-challenge .cm{color:#546e7a;font-style:italic}
+
+/* ── BACK LINK ── */
+.back-link{
+  display:inline-flex;align-items:center;gap:8px;
+  color:var(--muted);font-size:.85rem;cursor:pointer;
+  padding:8px 0;transition:.2s;margin-bottom:24px;border:none;background:none;
+  font-family:var(--font-body);
+}
+.back-link:hover{color:var(--cyan)}
+
+/* ── MISC ── */
+.badge{
+  display:inline-block;padding:4px 12px;border-radius:50px;font-size:.65rem;
+  font-family:var(--font-head);letter-spacing:.1em;
+  background:#00f5ff22;color:var(--cyan);border:1px solid #00f5ff44;
+}
+.divider{height:1px;background:var(--border);margin:24px 0}
+.centered{text-align:center}
+.mt-8{margin-top:8px}.mt-16{margin-top:16px}.mt-24{margin-top:24px}.mt-32{margin-top:32px}
+.gap-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.lgg-logo{
+  font-family:var(--font-head);font-size:1.3rem;font-weight:900;
+  background:linear-gradient(90deg,var(--cyan),var(--pink));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.btn-back {
+    background: transparent;
+    border: 1px solid var(--neon-purple);
+    color: white;
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: 0.3s;
+    font-size: 0.9rem;
+}
+
+.btn-back:hover {
+    background: var(--neon-purple);
+    box-shadow: 0 0 10px var(--neon-purple);
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════
+     SCREEN 0 — LEVEL 2 TOPIC SELECTION
+═════════════════════════════════════════════════ -->
+<div id="screen-level2" class="screen active">
+  <div class="game-header">
+    <div class="lgg-logo">LGG</div>
+    <div class="header-title">Computer Science · Grade 12</div>
+    <div class="badge">LEVEL 2</div>
+  </div>
+   <header>
+    <div style="display:flex; align-items:center; gap:15px;">
+        <button class="btn-back" onclick="goBack()">← Back</button>
+    </div>
+
+    <div class="header-controls">
+        
+    </div>
+</header>
+  <div class="page-wrap">
+    <div class="section-head">
+      <h1>Level 2 – Operators Mission</h1>
+      <p>In this level, students will learn <strong>Arithmetic Operators</strong> and <strong>Relational Operators</strong> in Python through matching games and output-based quiz challenges.</p>
+    </div>
+    <div class="topic-grid">
+      <div class="topic-card" onclick="showScreen('screen-arith-rule')">
+        <div class="topic-icon">➕</div>
+        <h2>Arithmetic Operators</h2>
+        <p>Master the 7 math operators used in Python: addition, subtraction, multiplication, division, modulus, exponent, and floor division.</p>
+        <div style="margin-top:20px"><span class="badge">7 Pairs · Matching + Quiz</span></div>
+      </div>
+      <div class="topic-card pink" onclick="showScreen('screen-relat-rule')">
+        <div class="topic-icon">⚖️</div>
+        <h2>Relational Operators</h2>
+        <p>Explore the 6 comparison operators that return True or False when comparing values in Python.</p>
+        <div style="margin-top:20px"><span class="badge" style="background:#ff2d8b22;color:var(--pink);border-color:#ff2d8b44">6 Pairs · Matching + Quiz</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════
+     SCREEN 1 — ARITHMETIC RULE PAGE
+═════════════════════════════════════════════════ -->
+<div id="screen-arith-rule" class="screen rule-page">
+  <div class="game-header">
+    <div class="lgg-logo">LGG</div>
+    <div class="header-title">Level 2 · Arithmetic Operators</div>
+    <div class="badge">RULES</div>
+  </div>
+  <div class="page-wrap">
+    <button class="back-link" onclick="showScreen('screen-level2')">← Back to Topics</button>
+    <div class="section-head">
+      <h1>Arithmetic Operators</h1>
+      <p>Arithmetic operators are used to perform <strong>mathematical calculations</strong> in Python. These are the building blocks of computation!</p>
+    </div>
+    <div class="op-cards-grid" id="arith-op-cards"></div>
+    <div class="divider"></div>
+    <div class="game-rule-box">
+      <p>🎮 GAME RULE<br><br>Flip the cards and match the <strong>operator symbol</strong> with its correct <strong>meaning</strong>.<br>15 seconds per turn. Match all 7 pairs to win!</p>
+    </div>
+    <div class="rule-btns">
+      <button class="btn btn-cyan" onclick="startGame('arith','bot')">🤖 Play with Bot</button>
+      <button class="btn btn-pink" onclick="startGame('arith','friend')">👥 Play with Friend</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════
+     SCREEN 2 — ARITHMETIC GAME
+═════════════════════════════════════════════════ -->
+<div id="screen-arith-game" class="screen">
+  <div class="game-header">
+    <div class="header-brand">LEVEL 2 · ARITHMETIC</div>
+    <div class="header-title" id="arith-game-title">Operators Matching</div>
+    <div class="header-controls">
+      <button class="btn btn-ghost btn-sm" id="arith-pause-btn" onclick="togglePause('arith')">⏸ Pause</button>
+      <button class="btn btn-ghost btn-sm" onclick="exitGame('arith')">✕ Exit</button>
+    </div>
+  </div>
+  <div class="game-area">
+    <div class="game-info-bar">
+      <div id="arith-p1-score" class="player-score active">
+        <div class="player-label">PLAYER 1</div>
+        <div class="player-name" id="arith-p1-name">You</div>
+        <div class="player-pts" id="arith-p1-pts">0</div>
+      </div>
+      <div class="timer-wrap">
+        <div class="timer-label">TIME</div>
+        <div class="timer-val" id="arith-timer">15</div>
+      </div>
+      <div id="arith-p2-score" class="player-score pink-active" style="border-color:var(--border);background:transparent;box-shadow:none">
+        <div class="player-label">PLAYER 2</div>
+        <div class="player-name" id="arith-p2-name">Bot</div>
+        <div class="player-pts" id="arith-p2-pts">0</div>
+      </div>
+    </div>
+    <div class="cards-grid grid-14" id="arith-card-grid"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════
+     SCREEN 3 — ARITHMETIC QUIZ
+═════════════════════════════════════════════════ -->
+<div id="screen-arith-quiz" class="screen">
+  <div class="game-header">
+    <div class="header-brand">LEVEL 2 · ARITHMETIC</div>
+    <div class="header-title">Code Output Quiz</div>
+    <div class="badge">MISSION 2</div>
+  </div>
+  <div class="quiz-wrap" id="arith-quiz-content"></div>
+</div>
+
+<!-- ════════════════════════════════════════════════
+     SCREEN 4 — RELATIONAL RULE PAGE
+═════════════════════════════════════════════════ -->
+<div id="screen-relat-rule" class="screen rule-page">
+  <div class="game-header">
+    <div class="lgg-logo">LGG</div>
+    <div class="header-title">Level 2 · Relational Operators</div>
+    <div class="badge">RULES</div>
+  </div>
+  <div class="page-wrap">
+    <button class="back-link" onclick="showScreen('screen-level2')">← Back to Topics</button>
+    <div class="section-head">
+      <h1>Relational Operators</h1>
+      <p>Relational operators <strong>compare two values</strong> and return <strong>True</strong> or <strong>False</strong>. They are the foundation of decision-making in programs!</p>
+    </div>
+    <div class="op-cards-grid" id="relat-op-cards"></div>
+    <div class="divider"></div>
+    <div class="game-rule-box" style="background:linear-gradient(135deg,#1a000f,#1a0028);border-color:#3a0030">
+      <p style="color:var(--pink)">🎮 GAME RULE<br><br>Flip the cards and match the <strong>relational operator</strong> with its correct <strong>meaning</strong>.<br>15 seconds per turn. Match all 6 pairs to win!</p>
+    </div>
+    <div class="rule-btns">
+      <button class="btn btn-cyan" onclick="startGame('relat','bot')">🤖 Play with Bot</button>
+      <button class="btn btn-pink" onclick="startGame('relat','friend')">👥 Play with Friend</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════
+     SCREEN 5 — RELATIONAL GAME
+═════════════════════════════════════════════════ -->
+<div id="screen-relat-game" class="screen">
+  <div class="game-header">
+    <div class="header-brand">LEVEL 2 · RELATIONAL</div>
+    <div class="header-title" id="relat-game-title">Operators Matching</div>
+    <div class="header-controls">
+      <button class="btn btn-ghost btn-sm" id="relat-pause-btn" onclick="togglePause('relat')">⏸ Pause</button>
+      <button class="btn btn-ghost btn-sm" onclick="exitGame('relat')">✕ Exit</button>
+    </div>
+  </div>
+  <div class="game-area">
+    <div class="game-info-bar">
+      <div id="relat-p1-score" class="player-score active">
+        <div class="player-label">PLAYER 1</div>
+        <div class="player-name" id="relat-p1-name">You</div>
+        <div class="player-pts" id="relat-p1-pts">0</div>
+      </div>
+      <div class="timer-wrap">
+        <div class="timer-label">TIME</div>
+        <div class="timer-val" id="relat-timer">15</div>
+      </div>
+      <div id="relat-p2-score" class="player-score pink-active" style="border-color:var(--border);background:transparent;box-shadow:none">
+        <div class="player-label">PLAYER 2</div>
+        <div class="player-name" id="relat-p2-name">Bot</div>
+        <div class="player-pts" id="relat-p2-pts">0</div>
+      </div>
+    </div>
+    <div class="cards-grid grid-12" id="relat-card-grid"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════
+     SCREEN 6 — RELATIONAL QUIZ
+═════════════════════════════════════════════════ -->
+<div id="screen-relat-quiz" class="screen">
+  <div class="game-header">
+    <div class="header-brand">LEVEL 2 · RELATIONAL</div>
+    <div class="header-title">Code Output Quiz</div>
+    <div class="badge">MISSION 2</div>
+  </div>
+  <div class="quiz-wrap" id="relat-quiz-content"></div>
+</div>
+
+<!-- ════════════════════════════════════════════════
+     OVERLAYS
+═════════════════════════════════════════════════ -->
+<!-- Pause -->
+<div id="pause-overlay" class="overlay hidden">
+  <div class="modal">
+    <div style="font-size:3rem;margin-bottom:12px">⏸</div>
+    <h2>Mission Paused</h2>
+    <p>Take a breath. The timer is frozen.</p>
+    <div class="modal-btns">
+      <button class="btn btn-cyan" id="resume-btn">▶ Resume</button>
+      <button class="btn btn-ghost" id="exit-from-pause-btn">✕ Exit</button>
+    </div>
+  </div>
+</div>
+<!-- Result -->
+<div id="result-overlay" class="overlay hidden">
+  <div class="modal">
+    <div id="result-content"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════
+const ARITH_OPS = [
+  {sym:'+',  label:'Addition'},
+  {sym:'-',  label:'Subtraction'},
+  {sym:'*',  label:'Multiplication'},
+  {sym:'/',  label:'Division'},
+  {sym:'%',  label:'Modulus'},
+  {sym:'**', label:'Exponent'},
+  {sym:'//', label:'Floor Division'},
+];
+const RELAT_OPS = [
+  {sym:'==', label:'Equal to'},
+  {sym:'>',  label:'Greater than'},
+  {sym:'<',  label:'Less than'},
+  {sym:'>=', label:'Greater than or Equal to'},
+  {sym:'<=', label:'Less than or Equal to'},
+  {sym:'!=', label:'Not Equal to'},
+];
+
+const ARITH_QUIZ = [
+  {
+    q:'If <code>a = 100</code> and <code>b = 10</code>, what is the output of:',
+    code:'print("The Sum =", a+b)',
+    opts:['The Sum = 110','The Sum = 100','The Sum = 90','The Sum = 10'],
+    ans:0,
+    explain:'a + b = 100 + 10 = 110'
+  },
+  {
+    q:'If <code>a = 100</code> and <code>b = 10</code>, what is the output of:',
+    code:'print("The Difference =", a-b)',
+    opts:['The Difference = 10','The Difference = 90','The Difference = 110','The Difference = 100'],
+    ans:1,
+    explain:'a - b = 100 - 10 = 90'
+  },
+  {
+    q:'If <code>a = 100</code> and <code>b = 10</code>, what is the output of:',
+    code:'print("The Product =", a*b)',
+    opts:['The Product = 10','The Product = 110','The Product = 1000','The Product = 100'],
+    ans:2,
+    explain:'a * b = 100 × 10 = 1000'
+  },
+  {
+    q:'If <code>a = 100</code> and <code>b = 10</code>, what is the output of:',
+    code:'print("The Quotient =", a/b)',
+    opts:['The Quotient = 10','The Quotient = 10.0','The Quotient = 100','The Quotient = 1000'],
+    ans:1,
+    explain:'a / b = 100 / 10 = 10.0 (Python division always returns float)'
+  },
+  {
+    q:'If <code>a = 100</code>, what is the output of:',
+    code:'print("The Modulus =", a%30)',
+    opts:['The Modulus = 10','The Modulus = 3','The Modulus = 30','The Modulus = 0'],
+    ans:0,
+    explain:'100 % 30 = 10  (100 = 3×30 + 10, remainder is 10)'
+  },
+  {
+    q:'If <code>a = 100</code>, what is the output of:',
+    code:'print("The Exponent =", a**2)',
+    opts:['The Exponent = 200','The Exponent = 100','The Exponent = 10000','The Exponent = 1000'],
+    ans:2,
+    explain:'a ** 2 = 100² = 10000'
+  },
+  {
+    q:'If <code>a = 100</code>, what is the output of:',
+    code:'print("The Floor Div =", a//30)',
+    opts:['The Floor Div = 10','The Floor Div = 3','The Floor Div = 33','The Floor Div = 30'],
+    ans:1,
+    explain:'100 // 30 = 3  (integer part of 100 ÷ 30 = 3.33…)'
+  },
+];
+
+const RELAT_QUIZ = [
+  {
+    q:'If <code>a = 35</code> and <code>b = 56</code>, what is the result of:',
+    code:'print("a==b =", a==b)',
+    opts:['True','False','35','56'],
+    ans:1,
+    explain:'35 == 56 is False because they are different values.'
+  },
+  {
+    q:'If <code>a = 35</code> and <code>b = 56</code>, what is the result of:',
+    code:'print("a>b =", a>b)',
+    opts:['True','False','35','None'],
+    ans:1,
+    explain:'35 > 56 is False because 35 is less than 56.'
+  },
+  {
+    q:'If <code>a = 35</code> and <code>b = 56</code>, what is the result of:',
+    code:'print("a<b =", a<b)',
+    opts:['False','True','0','56'],
+    ans:1,
+    explain:'35 < 56 is True because 35 is less than 56.'
+  },
+  {
+    q:'If <code>a = 35</code> and <code>b = 56</code>, what is the result of:',
+    code:'print("a>=b =", a>=b)',
+    opts:['True','False','35','Equal'],
+    ans:1,
+    explain:'35 >= 56 is False. 35 is neither greater than nor equal to 56.'
+  },
+  {
+    q:'If <code>a = 35</code> and <code>b = 56</code>, what is the result of:',
+    code:'print("a<=b =", a<=b)',
+    opts:['False','True','35','56'],
+    ans:1,
+    explain:'35 <= 56 is True. 35 is less than 56.'
+  },
+  {
+    q:'If <code>a = 35</code> and <code>b = 56</code>, what is the result of:',
+    code:'print("a!=b =", a!=b)',
+    opts:['True','False','35','None'],
+    ans:0,
+    explain:'35 != 56 is True because they are not equal.'
+  },
+  {
+    q:'Study the code below. If user enters <code>a=10</code> and <code>b=10</code>, what will <code>a==b</code> print?',
+    code:`a = int(input("Enter a Value for A:"))
+b = int(input("Enter a Value for B:"))
+print("The a==b =", a==b)`,
+    opts:['True','False','10','Error'],
+    ans:0,
+    explain:'10 == 10 is True. Both values are identical.'
+  },
+];
+
+// ══════════════════════════════════════════
+// SCREEN NAVIGATION
+// ══════════════════════════════════════════
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ══════════════════════════════════════════
+// BUILD RULE OP CARDS
+// ══════════════════════════════════════════
+function buildOpCards(data, containerId){
+  const c=document.getElementById(containerId);
+  c.innerHTML=data.map(op=>`
+    <div class="op-card">
+      <div class="op-sym">${op.sym}</div>
+      <div class="op-label">${op.label}</div>
+    </div>
+  `).join('');
+}
+buildOpCards(ARITH_OPS,'arith-op-cards');
+buildOpCards(RELAT_OPS,'relat-op-cards');
+
+// ══════════════════════════════════════════
+// GAME STATE
+// ══════════════════════════════════════════
+const state={};
+function initState(topic){
+  return {
+    topic,
+    mode:null,
+    cards:[],
+    flipped:[],
+    matched:[],
+    scores:[0,0],
+    currentPlayer:0,
+    timer:15,
+    interval:null,
+    paused:false,
+    botMemory:{},
+    lockBoard:false,
+  };
+}
+
+// ══════════════════════════════════════════
+// START GAME
+// ══════════════════════════════════════════
+function startGame(topic, mode){
+  state[topic]=initState(topic);
+  const s=state[topic];
+  s.mode=mode;
+
+  const ops=topic==='arith'?ARITH_OPS:RELAT_OPS;
+  // Build card array: pairs of {id, type:'op'|'meaning', pairId, sym, label}
+  const cards=[];
+  ops.forEach((op,i)=>{
+    cards.push({id:'op_'+i, type:'op', pairId:i, text:op.sym});
+    cards.push({id:'mn_'+i, type:'meaning', pairId:i, text:op.label});
+  });
+  // Shuffle
+  for(let i=cards.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [cards[i],cards[j]]=[cards[j],cards[i]];
+  }
+  s.cards=cards;
+
+  const nameEl1=document.getElementById(topic+'-p1-name');
+  const nameEl2=document.getElementById(topic+'-p2-name');
+  nameEl1.textContent='Player 1';
+  nameEl2.textContent=mode==='bot'?'🤖 Bot':'Player 2';
+
+  renderCards(topic);
+  updateScoreUI(topic);
+  setActivePlayer(topic,0);
+  showScreen('screen-'+topic+'-game');
+  startTimer(topic);
+
+  if(mode==='bot' && s.currentPlayer===1) botTurn(topic);
+}
+
+// ══════════════════════════════════════════
+// RENDER CARDS
+// ══════════════════════════════════════════
+function renderCards(topic){
+  const s=state[topic];
+  const grid=document.getElementById(topic+'-card-grid');
+  grid.innerHTML=s.cards.map(card=>`
+    <div class="flip-card ${card.type==='meaning'?'type-meaning':''}" 
+         id="card-${topic}-${card.id}" 
+         onclick="flipCard('${topic}','${card.id}')">
+      <div class="flip-card-inner">
+        <div class="flip-card-front"></div>
+        <div class="flip-card-back">${card.text}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════
+// FLIP CARD
+// ══════════════════════════════════════════
+function flipCard(topic, cardId){
+  const s=state[topic];
+  if(s.paused||s.lockBoard) return;
+  if(s.mode==='bot'&&s.currentPlayer===1) return;// bot's turn
+  const card=s.cards.find(c=>c.id===cardId);
+  if(!card||s.matched.includes(card.pairId)) return;
+  if(s.flipped.find(c=>c.id===cardId)) return;
+  if(s.flipped.length>=2) return;
+
+  revealCard(topic, card);
+  s.flipped.push(card);
+  // Remember for bot
+  s.botMemory[cardId]={pairId:card.pairId,type:card.type};
+
+  if(s.flipped.length===2) checkMatch(topic);
+}
+
+function revealCard(topic, card){
+  const el=document.getElementById('card-'+topic+'-'+card.id);
+  if(el) el.classList.add('flipped');
+}
+function hideCard(topic, card){
+  const el=document.getElementById('card-'+topic+'-'+card.id);
+  if(el) el.classList.remove('flipped');
+}
+function markMatched(topic, pair){
+  const s=state[topic];
+  s.cards.filter(c=>c.pairId===pair).forEach(c=>{
+    const el=document.getElementById('card-'+topic+'-'+c.id);
+    if(el) el.classList.add('matched');
+  });
+}
+
+// ══════════════════════════════════════════
+// CHECK MATCH
+// ══════════════════════════════════════════
+function checkMatch(topic){
+  const s=state[topic];
+  s.lockBoard=true;
+  const [a,b]=s.flipped;
+  const isMatch=a.pairId===b.pairId && a.type!==b.type;
+  if(isMatch){
+    s.matched.push(a.pairId);
+    s.scores[s.currentPlayer]++;
+    updateScoreUI(topic);
+    markMatched(topic,a.pairId);
+    s.flipped=[];
+    s.lockBoard=false;
+    resetTimer(topic);
+    if(s.matched.length===s.cards.length/2){
+      setTimeout(()=>showResult(topic),600);
+      return;
+    }
+    // Same player continues
+    if(s.mode==='bot'&&s.currentPlayer===1) setTimeout(()=>botTurn(topic),800);
+  } else {
+    setTimeout(()=>{
+      hideCard(topic,a);
+      hideCard(topic,b);
+      s.flipped=[];
+      s.lockBoard=false;
+      switchPlayer(topic);
+    },900);
+  }
+}
+
+// ══════════════════════════════════════════
+// TIMER
+// ══════════════════════════════════════════
+function startTimer(topic){
+  const s=state[topic];
+  clearInterval(s.interval);
+  s.timer=15;
+  updateTimerUI(topic);
+  s.interval=setInterval(()=>{
+    if(s.paused) return;
+    s.timer--;
+    updateTimerUI(topic);
+    if(s.timer<=0){
+      // Hide any flipped unmatched
+      s.flipped.forEach(c=>hideCard(topic,c));
+      s.flipped=[];
+      s.lockBoard=false;
+      switchPlayer(topic);
+    }
+  },1000);
+}
+function resetTimer(topic){
+  const s=state[topic];
+  clearInterval(s.interval);
+  s.timer=15;
+  updateTimerUI(topic);
+  s.interval=setInterval(()=>{
+    if(s.paused) return;
+    s.timer--;
+    updateTimerUI(topic);
+    if(s.timer<=0){
+      s.flipped.forEach(c=>hideCard(topic,c));
+      s.flipped=[];
+      s.lockBoard=false;
+      switchPlayer(topic);
+    }
+  },1000);
+}
+function updateTimerUI(topic){
+  const el=document.getElementById(topic+'-timer');
+  const s=state[topic];
+  el.textContent=s.timer;
+  if(s.timer<=5) el.classList.add('danger'); else el.classList.remove('danger');
+}
+
+// ══════════════════════════════════════════
+// SWITCH PLAYER
+// ══════════════════════════════════════════
+function switchPlayer(topic){
+  const s=state[topic];
+  s.currentPlayer=s.currentPlayer===0?1:0;
+  setActivePlayer(topic,s.currentPlayer);
+  resetTimer(topic);
+  if(s.mode==='bot'&&s.currentPlayer===1) setTimeout(()=>botTurn(topic),600);
+}
+
+function setActivePlayer(topic,p){
+  const s1=document.getElementById(topic+'-p1-score');
+  const s2=document.getElementById(topic+'-p2-score');
+  if(p===0){
+    s1.classList.add('active');s1.style.borderColor='';s1.style.background='';s1.style.boxShadow='';
+    s2.classList.remove('active');s2.style.borderColor='var(--border)';s2.style.background='transparent';s2.style.boxShadow='none';
+  } else {
+    s2.classList.add('active','pink-active');s2.style.borderColor='';s2.style.background='';s2.style.boxShadow='';
+    s1.classList.remove('active');s1.style.borderColor='var(--border)';s1.style.background='transparent';s1.style.boxShadow='none';
+  }
+}
+
+function updateScoreUI(topic){
+  const s=state[topic];
+  document.getElementById(topic+'-p1-pts').textContent=s.scores[0];
+  document.getElementById(topic+'-p2-pts').textContent=s.scores[1];
+}
+
+// ══════════════════════════════════════════
+// BOT LOGIC
+// ══════════════════════════════════════════
+function botTurn(topic){
+  const s=state[topic];
+  if(s.paused||s.currentPlayer!==1) return;
+
+  // Try to find a known match in memory
+  const memEntries=Object.entries(s.botMemory);
+  let found=null;
+  for(let i=0;i<memEntries.length;i++){
+    const [idA,dataA]=memEntries[i];
+    if(s.matched.includes(dataA.pairId)) continue;
+    for(let j=i+1;j<memEntries.length;j++){
+      const [idB,dataB]=memEntries[j];
+      if(dataA.pairId===dataB.pairId && dataA.type!==dataB.type && !s.matched.includes(dataB.pairId)){
+        found=[s.cards.find(c=>c.id===idA),s.cards.find(c=>c.id===idB)];
+        break;
+      }
+    }
+    if(found) break;
+  }
+
+  if(found){
+    // Bot picks known match
+    setTimeout(()=>{
+      revealCard(topic,found[0]);
+      s.flipped.push(found[0]);
+      setTimeout(()=>{
+        revealCard(topic,found[1]);
+        s.flipped.push(found[1]);
+        checkMatch(topic);
+      },700);
+    },600);
+  } else {
+    // Pick 2 random unknown cards
+    const unflipped=s.cards.filter(c=>
+      !s.matched.includes(c.pairId) &&
+      !s.flipped.find(f=>f.id===c.id)
+    );
+    if(unflipped.length<2) return;
+    const r1=unflipped[Math.floor(Math.random()*unflipped.length)];
+    const remaining=unflipped.filter(c=>c.id!==r1.id);
+    const r2=remaining[Math.floor(Math.random()*remaining.length)];
+    setTimeout(()=>{
+      revealCard(topic,r1);
+      s.flipped.push(r1);
+      s.botMemory[r1.id]={pairId:r1.pairId,type:r1.type};
+      setTimeout(()=>{
+        revealCard(topic,r2);
+        s.flipped.push(r2);
+        s.botMemory[r2.id]={pairId:r2.pairId,type:r2.type};
+        checkMatch(topic);
+      },700);
+    },700);
+  }
+}
+
+// ══════════════════════════════════════════
+// PAUSE / RESUME
+// ══════════════════════════════════════════
+let activePauseTopic=null;
+function togglePause(topic){
+  activePauseTopic=topic;
+  const s=state[topic];
+  if(!s.paused){
+    s.paused=true;
+    document.getElementById('pause-overlay').classList.remove('hidden');
+    document.getElementById(topic+'-pause-btn').textContent='▶ Resume';
+  } else {
+    resumeGame(topic);
+  }
+}
+function resumeGame(t){
+  const topic=t||activePauseTopic;
+  const s=state[topic];
+  s.paused=false;
+  document.getElementById('pause-overlay').classList.add('hidden');
+  document.getElementById(topic+'-pause-btn').textContent='⏸ Pause';
+  if(s.mode==='bot'&&s.currentPlayer===1) botTurn(topic);
+}
+document.getElementById('resume-btn').onclick=()=>resumeGame();
+document.getElementById('exit-from-pause-btn').onclick=()=>{
+  const topic=activePauseTopic;
+  document.getElementById('pause-overlay').classList.add('hidden');
+  exitGame(topic);
+};
+
+// ══════════════════════════════════════════
+// EXIT GAME
+// ══════════════════════════════════════════
+function exitGame(topic){
+  const s=state[topic];
+  clearInterval(s.interval);
+  s.paused=false;
+  showScreen('screen-level2');
+}
+
+// ══════════════════════════════════════════
+// SHOW RESULT MODAL
+// ══════════════════════════════════════════
+function showResult(topic){
+  const s=state[topic];
+  clearInterval(s.interval);
+  const ops=topic==='arith'?'Arithmetic Operators':'Relational Operators';
+  const total=topic==='arith'?7:6;
+  const [s1,s2]=s.scores;
+  let winnerHtml='';
+  if(s.mode==='bot'){
+    winnerHtml=s1>s2?'<div class="winner-tag">🏆 YOU WIN!</div>':
+                s2>s1?'<div class="winner-tag" style="background:linear-gradient(90deg,var(--pink),#ff006e);color:#fff">🤖 BOT WINS</div>':
+                '<div class="winner-tag" style="background:linear-gradient(90deg,var(--purple),#6600ff);color:#fff">🤝 DRAW!</div>';
+  } else {
+    winnerHtml=s1>s2?'<div class="winner-tag">🏆 Player 1 Wins!</div>':
+                s2>s1?'<div class="winner-tag" style="background:linear-gradient(90deg,var(--pink),#ff006e);color:#fff">🏆 Player 2 Wins!</div>':
+                '<div class="winner-tag" style="background:linear-gradient(90deg,var(--purple),#6600ff);color:#fff">🤝 DRAW!</div>';
+  }
+  const pct=s1/total;
+  const stars=pct===1?'⭐⭐⭐':pct>=0.6?'⭐⭐':pct>0?'⭐':'';
+  document.getElementById('result-content').innerHTML=`
+    <div style="font-size:2rem;margin-bottom:8px">🎯</div>
+    <h2>Mission Complete!</h2>
+    <p style="margin-bottom:8px">Great! You completed the<br><strong style="color:var(--cyan)">${ops} Mission</strong></p>
+    ${winnerHtml}
+    <div class="stars">${stars}</div>
+    <div style="display:flex;gap:30px;justify-content:center;margin:16px 0">
+      <div><div class="player-label">PLAYER 1</div><div class="result-score">${s1}</div></div>
+      ${s.mode==='bot'?'<div><div class="player-label">BOT</div><div class="result-score" style="color:var(--pink)">'+(s2)+'</div></div>':'<div><div class="player-label">PLAYER 2</div><div class="result-score" style="color:var(--pink)">'+(s2)+'</div></div>'}
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-ghost btn-sm" onclick="closeResult();startGame('${topic}','${s.mode}')">🔄 Retry Mission</button>
+      <button class="btn btn-ghost btn-sm" onclick="closeResult();showScreen('screen-level2')">← Topics</button>
+      <button class="btn btn-cyan btn-sm" onclick="closeResult();startQuiz('${topic}')">📝 Continue to Quiz →</button>
+    </div>
+  `;
+  document.getElementById('result-overlay').classList.remove('hidden');
+}
+function closeResult(){document.getElementById('result-overlay').classList.add('hidden');}
+
+// ══════════════════════════════════════════
+// QUIZ ENGINE
+// ══════════════════════════════════════════
+const quizState={};
+function startQuiz(topic){
+  const qData=topic==='arith'?ARITH_QUIZ:RELAT_QUIZ;
+  quizState[topic]={current:0,score:0,answered:false,data:qData};
+  renderQuiz(topic);
+  showScreen('screen-'+topic+'-quiz');
+}
+
+function renderQuiz(topic){
+  const qs=quizState[topic];
+  const q=qs.data[qs.current];
+  const letters=['A','B','C','D'];
+  const progressPct=((qs.current)/qs.data.length)*100;
+  const container=document.getElementById(topic+'-quiz-content');
+
+  if(qs.current>=qs.data.length){
+    // Show score
+    const pct=qs.score/qs.data.length;
+    const stars=pct===1?'⭐⭐⭐':pct>=.6?'⭐⭐':pct>0?'⭐':'';
+    const nextTopic=topic==='arith'?'relat':null;
+    container.innerHTML=`
+      <div class="quiz-score-panel">
+        <div style="font-size:3rem;margin-bottom:16px">🏁</div>
+        <h2>Quiz Complete!</h2>
+        <div class="stars" style="font-size:3rem">${stars}</div>
+        <div class="score-big">${qs.score} / ${qs.data.length}</div>
+        <p style="margin:16px 0;color:var(--muted)">
+          ${pct===1?'Perfect score! Excellent work!':pct>=.6?'Great job! Keep practising!':'Keep studying and try again!'}
+        </p>
+        <div class="gap-row mt-24">
+          <button class="btn btn-ghost" onclick="startQuiz('${topic}')">🔄 Retry Quiz</button>
+          <button class="btn btn-ghost" onclick="showScreen('screen-level2')">← Topics</button>
+          ${nextTopic?`<button class="btn btn-cyan" onclick="showScreen('screen-${nextTopic}-rule')">Next Topic →</button>`:'<button class="btn btn-gold" onclick="showScreen(\'screen-level2\')">🏆 Finish Level</button>'}
+        </div>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML=`
+    <div class="quiz-progress"><div class="quiz-progress-fill" style="width:${progressPct}%"></div></div>
+    <div class="quiz-q-num">Question ${qs.current+1} of ${qs.data.length}</div>
+    <div class="quiz-question">
+      <h3>${q.q}</h3>
+      ${q.code?`<div class="code-block">${q.code}</div>`:''}
+    </div>
+    <div class="quiz-opts">
+      ${q.opts.map((opt,i)=>`
+        <button class="quiz-opt" id="opt-${topic}-${i}" onclick="selectOpt('${topic}',${i})">
+          <span class="quiz-opt-letter">${letters[i]}</span>
+          <span>${opt}</span>
+        </button>
+      `).join('')}
+    </div>
+    <div class="quiz-feedback" id="quiz-fb-${topic}"></div>
+    <div class="quiz-nav" id="quiz-nav-${topic}" style="display:none">
+      <button class="btn btn-cyan" onclick="nextQuestion('${topic}')">
+        ${qs.current+1<qs.data.length?'Next Question →':'See Results'}
+      </button>
+    </div>
+  `;
+}
+
+function selectOpt(topic,idx){
+  const qs=quizState[topic];
+  if(qs.answered) return;
+  qs.answered=true;
+  const q=qs.data[qs.current];
+  const correct=q.ans===idx;
+  if(correct) qs.score++;
+  const opts=document.querySelectorAll(`[id^="opt-${topic}-"]`);
+  opts.forEach((el,i)=>{
+    if(i===q.ans) el.classList.add('correct');
+    else if(i===idx&&!correct) el.classList.add('wrong');
+  });
+  const fb=document.getElementById('quiz-fb-'+topic);
+  fb.className='quiz-feedback show '+(correct?'correct':'wrong');
+  fb.innerHTML=correct?`✅ Correct! ${q.explain}`:`❌ Incorrect. ${q.explain}`;
+  document.getElementById('quiz-nav-'+topic).style.display='flex';
+}
+
+function nextQuestion(topic){
+  quizState[topic].current++;
+  quizState[topic].answered=false;
+  renderQuiz(topic);
+}
+ function goBack() {
+    window.location.href = "csc12thgaradehome.html"; // change if needed
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+// Nothing else needed — page starts on screen-level2
+</script>
+</body>
+</html>

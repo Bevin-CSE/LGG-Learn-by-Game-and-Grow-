@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LGG | Excel Basics Master</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&family=Roboto+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-blue: #00f2ff;
+            --neon-purple: #bc13fe;
+            --neon-pink: #ff00de;
+            --dark-bg: #05050a;
+            --card-bg: rgba(15, 15, 30, 0.95);
+            --excel-green: #217346;
+            --excel-light-green: #2ecc71;
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Rajdhani', sans-serif; }
+
+        body {
+            background-color: var(--dark-bg);
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(0, 242, 255, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(188, 19, 254, 0.05) 0%, transparent 40%),
+                url('https://www.transparenttextures.com/patterns/stardust.png');
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- HEADER --- */
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 40px; background: rgba(0, 0, 0, 0.85);
+            border-bottom: 2px solid var(--neon-blue);
+            box-shadow: 0 0 20px rgba(0, 242, 255, 0.3);
+            position: sticky; top: 0; z-index: 1000; backdrop-filter: blur(10px);
+        }
+
+        .header-left { display: flex; align-items: center; gap: 20px; }
+        .back-btn {
+            background: transparent; border: 2px solid var(--neon-blue);
+            color: var(--neon-blue); padding: 8px 20px; border-radius: 5px;
+            text-decoration: none; font-family: 'Orbitron'; font-weight: bold;
+            font-size: 0.8rem; transition: 0.3s; box-shadow: 0 0 10px var(--neon-blue);
+        }
+        .back-btn:hover { background: var(--neon-blue); color: black; box-shadow: 0 0 25px var(--neon-blue); }
+        .lgg-logo { font-family: 'Orbitron'; font-size: 1.8rem; font-weight: 900; color: white; text-shadow: 0 0 10px var(--neon-purple); }
+        .header-center h1 { font-family: 'Orbitron'; font-size: 1.2rem; letter-spacing: 4px; color: white; }
+        .header-right { text-align: right; border-right: 4px solid var(--neon-pink); padding-right: 15px; }
+        .header-right div:first-child { color: var(--neon-pink); font-weight: bold; font-size: 1rem; }
+
+        /* --- DASHBOARD --- */
+        .container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
+
+        .dashboard {
+            display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--card-bg); padding: 12px; border-radius: 10px;
+            border: 1px solid var(--glass-border); text-align: center; position: relative;
+        }
+        .stat-card.locked { opacity: 0.4; filter: grayscale(1); }
+        .stat-card.active-lvl { border-color: var(--neon-blue); box-shadow: 0 0 15px var(--neon-blue); }
+        .stat-label { font-size: 0.7rem; color: #aaa; text-transform: uppercase; }
+        .stat-value { font-family: 'Orbitron'; font-size: 1.1rem; color: var(--neon-blue); display: block; margin-top: 5px; }
+        .lock-icon { position: absolute; top: 5px; right: 5px; font-size: 0.7rem; }
+
+        /* --- TEACHING PANEL --- */
+        .teaching-panel {
+            background: var(--card-bg); border-radius: 15px; padding: 20px;
+            border-left: 5px solid var(--neon-purple); margin-bottom: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+        .teaching-panel h2 { font-family: 'Orbitron'; color: var(--neon-blue); margin-bottom: 10px; }
+        .task-box { background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px; border: 1px dashed #555; }
+        .task-item { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; transition: 0.3s; }
+        .task-item.completed { color: var(--excel-light-green); text-decoration: line-through; opacity: 0.7; }
+        .task-item.current { color: var(--neon-pink); font-weight: bold; }
+
+        /* --- MINI EXCEL SIMULATOR --- */
+        .excel-sim {
+            background: #fff; color: #333; border-radius: 8px; overflow: hidden;
+            border: 4px solid var(--excel-green); box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            display: flex; flex-direction: column; position: relative;
+        }
+
+        /* Ribbon */
+        .excel-ribbon { background: var(--excel-green); color: white; display: flex; padding: 0 10px; }
+        .ribbon-tab { padding: 8px 15px; font-size: 0.85rem; cursor: pointer; transition: 0.2s; }
+        .ribbon-tab:hover { background: rgba(255,255,255,0.1); }
+        .ribbon-tab.active { background: white; color: var(--excel-green); font-weight: bold; }
+
+        /* Formula Bar */
+        .excel-formula-area { background: #f3f3f3; border-bottom: 1px solid #ccc; display: flex; align-items: center; padding: 5px; gap: 5px; }
+        #name-box { width: 60px; border: 1px solid #ccc; padding: 2px 5px; text-align: center; font-family: 'Roboto Mono'; background: white; }
+        .fx { font-style: italic; font-weight: bold; color: #999; padding: 0 10px; }
+        #formula-input { flex: 1; border: 1px solid #ccc; padding: 2px 10px; font-family: 'Roboto Mono'; outline: none; }
+
+        /* Grid */
+        .excel-main { position: relative; overflow: auto; background: #e1e1e1; height: 350px; }
+        .excel-table { border-collapse: collapse; table-layout: fixed; width: 100%; background: white; }
+        .excel-table th { background: #f3f3f3; border: 1px solid #ccc; font-weight: normal; font-size: 0.8rem; height: 25px; color: #666; }
+        .excel-table td { border: 1px solid #ccc; height: 30px; position: relative; transition: 0.2s; }
+        .excel-table td.selected { outline: 2px solid var(--excel-green); z-index: 5; }
+        .excel-table input { width: 100%; height: 100%; border: none; outline: none; padding: 0 5px; font-size: 0.9rem; background: transparent; }
+        .row-num { width: 40px; text-align: center; }
+
+        /* Drawing/Image Overlay */
+        #drawing-canvas { position: absolute; top: 0; left: 40px; pointer-events: none; z-index: 10; }
+        .inserted-img { position: absolute; width: 40px; height: 40px; pointer-events: none; z-index: 8; }
+
+        /* Footer */
+        .excel-footer { background: #f3f3f3; border-top: 1px solid #ccc; padding: 5px 20px; display: flex; gap: 15px; font-size: 0.8rem; }
+        .sheet-tab { background: white; color: var(--excel-green); padding: 2px 15px; border: 1px solid #ccc; border-bottom: none; font-weight: bold; }
+
+        /* --- LEVEL SPECIFIC UI --- */
+        .tool-panel { position: absolute; right: 10px; top: 120px; background: white; border: 2px solid var(--excel-green); padding: 10px; border-radius: 5px; z-index: 100; display: none; color: black;}
+        .tool-panel h4 { font-size: 0.8rem; margin-bottom: 5px; }
+        .tool-btn { display: block; width: 100%; margin-bottom: 5px; padding: 5px; cursor: pointer; font-size: 0.8rem; }
+
+        #chart-overlay {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: white; border: 2px solid #333; padding: 20px; z-index: 100; display: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3); border-radius: 10px;
+        }
+        .bar-chart { display: flex; align-items: flex-end; gap: 20px; height: 150px; border-bottom: 2px solid #333; padding: 10px; }
+        .bar { width: 30px; background: var(--excel-green); position: relative; transition: height 1s; }
+        .bar::after { content: attr(data-label); position: absolute; bottom: -25px; left: 0; width: 100%; font-size: 0.7rem; text-align: center; }
+
+        /* --- MODALS --- */
+        .overlay {
+            display: none; position: fixed; top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.9); z-index: 2000; justify-content: center; align-items: center;
+        }
+        .modal {
+            background: #111; border: 2px solid var(--neon-blue); padding: 40px;
+            border-radius: 20px; text-align: center; max-width: 500px;
+            box-shadow: 0 0 50px rgba(0, 242, 255, 0.2);
+        }
+        .modal h2 { font-family: 'Orbitron'; margin-bottom: 15px; color: var(--neon-blue); }
+        .btn-glow {
+            background: var(--neon-blue); color: black; border: none; padding: 12px 30px;
+            border-radius: 25px; font-family: 'Orbitron'; font-weight: bold; cursor: pointer;
+            margin-top: 20px; transition: 0.3s;
+        }
+        .btn-glow:hover { box-shadow: 0 0 20px var(--neon-blue); transform: scale(1.05); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-left">
+            <a href="ComputerScience.html" class="back-btn">BACK</a>
+            <div class="lgg-logo">LGG</div>
+        </div>
+        <div class="header-center">
+            <h1>LEARN THROUGH GAME</h1>
+        </div>
+        <div class="header-right">
+            <div>Computer Science Grade 6</div>
+            <div>Excel Basics</div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Stats Dashboard -->
+        <div class="dashboard">
+            <div class="stat-card active-lvl" id="card-1">
+                <span class="stat-label">Level 1</span>
+                <span class="stat-value" id="s1">0</span>
+            </div>
+            <div class="stat-card locked" id="card-2">
+                <span class="lock-icon">🔒</span>
+                <span class="stat-label">Level 2</span>
+                <span class="stat-value" id="s2">-</span>
+            </div>
+            <div class="stat-card locked" id="card-3">
+                <span class="lock-icon">🔒</span>
+                <span class="stat-label">Level 3</span>
+                <span class="stat-value" id="s3">-</span>
+            </div>
+            <div class="stat-card locked" id="card-4">
+                <span class="lock-icon">🔒</span>
+                <span class="stat-label">Level 4</span>
+                <span class="stat-value" id="s4">-</span>
+            </div>
+            <div class="stat-card locked" id="card-5">
+                <span class="lock-icon">🔒</span>
+                <span class="stat-label">Level 5</span>
+                <span class="stat-value" id="s5">-</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Average</span>
+                <span class="stat-value" id="s-avg">0%</span>
+            </div>
+        </div>
+
+        <!-- Teaching Section -->
+        <div class="teaching-panel">
+            <h2 id="lvl-title">Level 1: Excel Interface</h2>
+            <p id="lvl-desc" style="margin-bottom:15px; color:#ccc;">Rows are horizontal (1,2..), Columns are vertical (A,B..). A cell is where they meet!</p>
+            <div class="task-box" id="task-container">
+                <!-- Tasks loaded by JS -->
+            </div>
+        </div>
+
+        <!-- Mini Excel Simulator -->
+        <div class="excel-sim" id="excel-sim">
+            <div class="excel-ribbon">
+                <div class="ribbon-tab active" onclick="switchTab('Home')">Home</div>
+                <div class="ribbon-tab" onclick="switchTab('Insert')">Insert</div>
+                <div class="ribbon-tab" onclick="switchTab('Formula')">Formula</div>
+                <div class="ribbon-tab" onclick="switchTab('Data')">Data</div>
+                <div class="ribbon-tab" onclick="switchTab('Draw')">Draw</div>
+            </div>
+            
+            <div class="excel-formula-area">
+                <input type="text" id="name-box" readonly value="A1">
+                <span class="fx">fx</span>
+                <input type="text" id="formula-input" placeholder="Type here..." onkeyup="syncInput(this.value)">
+            </div>
+
+            <div class="excel-main" id="excel-main">
+                <canvas id="drawing-canvas"></canvas>
+                <table class="excel-table" id="excel-table">
+                    <thead>
+                        <tr id="grid-header"></tr>
+                    </thead>
+                    <tbody id="grid-body"></tbody>
+                </table>
+            </div>
+
+            <div class="excel-footer">
+                <div class="sheet-tab">Sheet1</div>
+                <div style="color:#888;">+ Ready</div>
+            </div>
+
+            <!-- Context Tools -->
+            <div id="insert-tools" class="tool-panel">
+                <h4>Insert Icons</h4>
+                <button class="tool-btn" onclick="insertItem('⭐')">Star</button>
+                <button class="tool-btn" onclick="insertItem('🍎')">Apple</button>
+                <button class="tool-btn" onclick="insertItem('🎂')">Birthday</button>
+            </div>
+
+            <div id="draw-tools" class="tool-panel">
+                <h4>Drawing Tools</h4>
+                <button class="tool-btn" onclick="setDrawMode('line')">Line</button>
+                <button class="tool-btn" onclick="setDrawMode('circle')">Circle</button>
+                <button class="tool-btn" onclick="clearCanvas()">Clear</button>
+            </div>
+
+            <div id="chart-overlay">
+                <h3 style="color:black; margin-bottom:10px;">Fruit Comparison</h3>
+                <div class="bar-chart" id="bar-chart"></div>
+                <button class="btn-glow" onclick="closeChart()">Close Chart</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Message Modal -->
+    <div class="overlay" id="msg-overlay">
+        <div class="modal">
+            <h2 id="modal-title">Great Job!</h2>
+            <p id="modal-text"></p>
+            <button class="btn-glow" id="modal-btn" onclick="proceedNext()">Continue</button>
+        </div>
+    </div>
+
+    <!-- Final Modal -->
+    <div class="overlay" id="final-overlay">
+        <div class="modal" style="border-color: var(--neon-pink);">
+            <div style="font-size: 4rem; margin-bottom: 10px;">🏆</div>
+            <h2 style="color: var(--neon-pink);">MISSION COMPLETE</h2>
+            <p id="final-text"></p>
+            <div id="grade-btn-container"></div>
+        </div>
+    </div>
+
+    <script>
+        const state = {
+            currentLevel: 1,
+            scores: [0, 0, 0, 0, 0],
+            unlockedLevels: 1,
+            currentTaskIdx: 0,
+            selectedCell: 'A1',
+            cellData: {},
+            drawMode: null,
+            isDrawing: false
+        };
+
+        const levelTasks = {
+            1: [
+                { id: 'click_a1', text: 'Click on cell A1', type: 'click', target: 'A1' },
+                { id: 'click_c2', text: 'Select cell C2', type: 'click', target: 'C2' },
+                { id: 'type_name', text: 'Type "Name" in A1', type: 'type', target: 'A1', val: 'Name' },
+                { id: 'type_abi', text: 'Type "Abi" in A2', type: 'type', target: 'A2', val: 'Abi' },
+                { id: 'type_25', text: 'Type "25" in B2', type: 'type', target: 'B2', val: '25' }
+            ],
+            2: [
+                { id: 't2_a1', text: 'Enter 10 in A1', type: 'type', target: 'A1', val: '10' },
+                { id: 't2_a2', text: 'Enter 20 in A2', type: 'type', target: 'A2', val: '20' },
+                { id: 't2_form', text: 'In A3, type "=A1+A2"', type: 'type', target: 'A3', val: '=A1+A2' }
+            ],
+            3: [
+                { id: 't3_val1', text: 'Enter 5 in B1', type: 'type', target: 'B1', val: '5' },
+                { id: 't3_val2', text: 'Enter 3 in B2', type: 'type', target: 'B2', val: '3' },
+                { id: 't3_val3', text: 'Enter 7 in B3', type: 'type', target: 'B3', val: '7' },
+                { id: 't3_chart', text: 'Go to INSERT and click any Icon to compare', type: 'chart' }
+            ],
+            4: [
+                { id: 't4_ins', text: 'Go to INSERT and click "Star"', type: 'insert', item: '⭐' },
+                { id: 't4_draw', text: 'Go to DRAW and use "Circle" tool', type: 'draw' }
+            ],
+            5: [
+                { id: 't5_title', text: 'Type "JUNE" in A1', type: 'type', target: 'A1', val: 'JUNE' },
+                { id: 't5_day', text: 'Type "Mon" in A2', type: 'type', target: 'A2', val: 'Mon' },
+                { id: 't5_date', text: 'Type "1" in A3', type: 'type', target: 'A3', val: '1' }
+            ]
+        };
+
+        const levelInfo = {
+            1: { title: "Excel Interface", desc: "Understand Columns (A, B...) and Rows (1, 2...). Click and type!" },
+            2: { title: "Basic Addition", desc: "Excel is a calculator! Use formulas like =A1+A2." },
+            3: { title: "Bar Graphs", desc: "Visualize your data. Let's build a Fruit chart." },
+            4: { title: "Insert & Draw", desc: "Decorate your sheet. Add images and draw freely." },
+            5: { title: "Final Project: Calendar", desc: "Use all your skills to build a June 2026 calendar." }
+        };
+
+        // --- GRID INITIALIZATION ---
+        function initGrid() {
+            const header = document.getElementById('grid-header');
+            const body = document.getElementById('grid-body');
+            header.innerHTML = '<th></th>';
+            for (let i = 0; i < 6; i++) {
+                header.innerHTML += `<th>${String.fromCharCode(65 + i)}</th>`;
+            }
+
+            body.innerHTML = '';
+            for (let r = 1; r <= 10; r++) {
+                let rowHtml = `<td class="row-num">${r}</td>`;
+                for (let c = 0; c < 6; c++) {
+                    const cellId = `${String.fromCharCode(65 + c)}${r}`;
+                    rowHtml += `<td id="cell-${cellId}" onclick="selectCell('${cellId}')">
+                        <input type="text" id="input-${cellId}" onfocus="selectCell('${cellId}')" oninput="cellInput('${cellId}', this.value)">
+                    </td>`;
+                }
+                body.appendChild(document.createElement('tr')).innerHTML = rowHtml;
+            }
+
+            // Init Canvas
+            const canvas = document.getElementById('drawing-canvas');
+            canvas.width = document.getElementById('excel-table').offsetWidth - 40;
+            canvas.height = 350;
+        }
+
+        // --- CORE GAME LOGIC ---
+        function loadLevel(lvl) {
+            state.currentLevel = lvl;
+            state.currentTaskIdx = 0;
+            document.getElementById('lvl-title').innerText = levelInfo[lvl].title;
+            document.getElementById('lvl-desc').innerText = levelInfo[lvl].desc;
+            renderTasks();
+            updateDashboardUI();
+        }
+
+        function renderTasks() {
+            const container = document.getElementById('task-container');
+            container.innerHTML = '';
+            levelTasks[state.currentLevel].forEach((t, index) => {
+                const div = document.createElement('div');
+                div.className = `task-item ${index === state.currentTaskIdx ? 'current' : ''} ${index < state.currentTaskIdx ? 'completed' : ''}`;
+                div.innerHTML = `<span>${index < state.currentTaskIdx ? '✓' : '○'}</span> ${t.text}`;
+                container.appendChild(div);
+            });
+        }
+
+        function selectCell(id) {
+            document.querySelectorAll('td').forEach(td => td.classList.remove('selected'));
+            document.getElementById(`cell-${id}`).classList.add('selected');
+            state.selectedCell = id;
+            document.getElementById('name-box').value = id;
+            document.getElementById('formula-input').value = state.cellData[id] || '';
+            
+            checkProgress('click', id);
+        }
+
+        function cellInput(id, val) {
+            state.cellData[id] = val;
+            document.getElementById('formula-input').value = val;
+            
+            // Level 2 Formula Logic
+            if (state.currentLevel === 2 && id === 'A3' && val === '=A1+A2') {
+                document.getElementById('input-A3').value = "30";
+            }
+
+            checkProgress('type', id, val);
+        }
+
+        function syncInput(val) {
+            const input = document.getElementById(`input-${state.selectedCell}`);
+            if (input) {
+                input.value = val;
+                cellInput(state.selectedCell, val);
+            }
+        }
+
+        function checkProgress(type, id, val = '') {
+            const tasks = levelTasks[state.currentLevel];
+            const currentTask = tasks[state.currentTaskIdx];
+
+            if (!currentTask) return;
+
+            let success = false;
+            if (currentTask.type === type && currentTask.target === id) {
+                if (type === 'click') success = true;
+                if (type === 'type' && val.toLowerCase() === currentTask.val.toLowerCase()) success = true;
+            }
+            
+            // Special Level 3 Chart Logic
+            if (state.currentLevel === 3 && type === 'insert' && currentTask.type === 'chart') {
+                showChart();
+                success = true;
+            }
+
+            if (success) {
+                state.currentTaskIdx++;
+                renderTasks();
+                if (state.currentTaskIdx >= tasks.length) {
+                    completeLevel();
+                }
+            }
+        }
+
+        function completeLevel() {
+            state.scores[state.currentLevel - 1] = 100;
+            const avg = calculateAverage();
+            
+            const overlay = document.getElementById('msg-overlay');
+            const title = document.getElementById('modal-title');
+            const text = document.getElementById('modal-text');
+
+            title.innerText = "Level Complete!";
+            text.innerText = "Great job! You earned 100 points and are eligible for the next level.";
+            overlay.style.display = 'flex';
+        }
+
+        function proceedNext() {
+            document.getElementById('msg-overlay').style.display = 'none';
+            if (state.currentLevel < 5) {
+                state.unlockedLevels++;
+                loadLevel(state.currentLevel + 1);
+            } else {
+                showFinalSummary();
+            }
+        }
+
+        function calculateAverage() {
+            let total = state.scores.reduce((a, b) => a + b, 0);
+            let avg = Math.round(total / 5);
+            document.getElementById('s-avg').innerText = avg + "%";
+            return avg;
+        }
+
+        function updateDashboardUI() {
+            for (let i = 1; i <= 5; i++) {
+                const card = document.getElementById(`card-${i}`);
+                const val = document.getElementById(`s${i}`);
+                if (i <= state.unlockedLevels) {
+                    card.classList.remove('locked');
+                    const lock = card.querySelector('.lock-icon');
+                    if (lock) lock.remove();
+                    val.innerText = state.scores[i - 1];
+                }
+                card.classList.remove('active-lvl');
+            }
+            document.getElementById(`card-${state.currentLevel}`).classList.add('active-lvl');
+        }
+
+        // --- TOOL FUNCTIONS ---
+        function switchTab(name) {
+            document.querySelectorAll('.ribbon-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.getElementById('insert-tools').style.display = (name === 'Insert') ? 'block' : 'none';
+            document.getElementById('draw-tools').style.display = (name === 'Draw') ? 'block' : 'none';
+            
+            const canvas = document.getElementById('drawing-canvas');
+            canvas.style.pointerEvents = (name === 'Draw') ? 'auto' : 'none';
+        }
+
+        function insertItem(emoji) {
+            const cell = document.getElementById(`cell-${state.selectedCell}`);
+            const rect = cell.getBoundingClientRect();
+            const parentRect = document.getElementById('excel-main').getBoundingClientRect();
+            
+            const img = document.createElement('div');
+            img.className = 'inserted-img';
+            img.innerText = emoji;
+            img.style.left = (cell.offsetLeft + 10) + 'px';
+            img.style.top = cell.offsetTop + 'px';
+            img.style.fontSize = '1.5rem';
+            document.getElementById('excel-main').appendChild(img);
+
+            if (state.currentLevel === 3) checkProgress('insert', '', emoji);
+            if (state.currentLevel === 4) {
+                if (emoji === '⭐') {
+                    checkProgress('insert', '', emoji);
+                }
+            }
+        }
+
+        function showChart() {
+            const overlay = document.getElementById('chart-overlay');
+            const chart = document.getElementById('bar-chart');
+            chart.innerHTML = '';
+            
+            const data = [
+                { l: 'Apple', v: state.cellData['B1'] || 5 },
+                { l: 'Mango', v: state.cellData['B2'] || 3 },
+                { l: 'Orange', v: state.cellData['B3'] || 7 }
+            ];
+
+            data.forEach(d => {
+                const bar = document.createElement('div');
+                bar.className = 'bar';
+                bar.setAttribute('data-label', d.l);
+                bar.style.height = '0px';
+                chart.appendChild(bar);
+                setTimeout(() => { bar.style.height = (d.v * 15) + 'px'; }, 100);
+            });
+
+            overlay.style.display = 'block';
+        }
+
+        function closeChart() { document.getElementById('chart-overlay').style.display = 'none'; }
+
+        // --- DRAWING ENGINE ---
+        const canvas = document.getElementById('drawing-canvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.onmousedown = (e) => {
+            if (!state.drawMode) return;
+            state.isDrawing = true;
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            ctx.beginPath();
+            ctx.strokeStyle = '#ff00de';
+            ctx.lineWidth = 3;
+
+            if (state.drawMode === 'circle') {
+                ctx.arc(x, y, 20, 0, Math.PI * 2);
+                ctx.stroke();
+                if (state.currentLevel === 4) {
+                    state.currentTaskIdx++;
+                    renderTasks();
+                    completeLevel();
+                }
+            }
+        };
+
+        function setDrawMode(mode) { state.drawMode = mode; }
+        function clearCanvas() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+
+        // --- FINAL SUMMARY ---
+        function showFinalSummary() {
+            const avg = calculateAverage();
+            const overlay = document.getElementById('final-overlay');
+            const text = document.getElementById('final-text');
+            const btnContainer = document.getElementById('grade-btn-container');
+
+            if (avg >= 50) {
+                text.innerHTML = `You scored an average of <b>${avg}%</b>.<br>Congratulations! You completed Grade 6 Excel Basics.<br>You are eligible for Grade 7.`;
+                btnContainer.innerHTML = `<button class="btn-glow" onclick="window.location.href='#'">GO TO GRADE 7</button>`;
+            } else {
+                text.innerHTML = `You scored an average of <b>${avg}%</b>.<br>Practice more before going to Grade 7.`;
+                btnContainer.innerHTML = `<button class="btn-glow" onclick="location.reload()">REPLAY LEVELS</button>`;
+            }
+            overlay.style.display = 'flex';
+        }
+
+        // Initialize
+        initGrid();
+        loadLevel(1);
+
+    </script>
+</body>
+</html>
